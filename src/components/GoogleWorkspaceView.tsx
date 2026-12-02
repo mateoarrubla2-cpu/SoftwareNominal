@@ -10,6 +10,7 @@ import {
 import {
   getAccessToken,
   getCurrentGoogleUser,
+  explainFirebaseAuthError,
   googleSignIn,
   initAuth,
   logoutGoogle,
@@ -83,11 +84,7 @@ export function GoogleWorkspaceView({
         onNotify('Conectado con Google Workspace (Drive, Sheets, Docs y Gmail)');
       }
     } catch (err) {
-      setAuthError(
-        err instanceof Error
-          ? err.message
-          : 'No se pudo completar el inicio de sesión con Google.',
-      );
+      setAuthError(explainFirebaseAuthError(err));
     } finally {
       setIsLoggingIn(false);
     }

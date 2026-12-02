@@ -53,6 +53,9 @@ provider.setCustomParameters({
   prompt: 'select_account',
 });
 
+const identityProvider = new GoogleAuthProvider();
+identityProvider.setCustomParameters({ prompt: 'select_account' });
+
 let isSigningIn = false;
 let cachedAccessToken: string | null = null;
 
@@ -94,6 +97,35 @@ export const googleSignIn = async (): Promise<{
     isSigningIn = false;
   }
 };
+
+export const googleIdentitySignIn = async (): Promise<{
+  idToken: string;
+  email: string;
+  displayName: string;
+}> => {
+  const result = await signInWithPopup(auth, identityProvider);
+  const idToken = await result.user.getIdToken();
+  return {
+    idToken,
+    email: result.user.email ?? '',
+    displayName: result.user.displayName ?? '',
+  };
+};
+
+export function explainFirebaseAuthError(error: unknown): string {
+  const firebaseError = error as { code?: string; message?: string };
+  if (firebaseError?.code === 'auth/unauthorized-domain') {
+    const hostname = typeof window !== 'undefined' ? window.location.hostname : '(dominio actual)';
+    return `Firebase bloqueó el inicio de sesión desde “${hostname}”. Debes autorizar ese dominio en Firebase Console → Authentication → Settings → Authorized domains. Agrega solo el hostname, sin protocolo ni puerto (por ejemplo, localhost). En producción añade también el dominio publicado. Luego recarga la app e intenta nuevamente.`;
+  }
+  if (firebaseError?.code === 'auth/popup-blocked') {
+    return 'El navegador bloqueó la ventana de Google. Permite ventanas emergentes para este sitio e inténtalo nuevamente.';
+  }
+  if (firebaseError?.code === 'auth/popup-closed-by-user') {
+    return 'Se cerró la ventana de Google antes de terminar el inicio de sesión.';
+  }
+  return firebaseError?.message ?? 'No se pudo completar el inicio de sesión con Google.';
+}
 
 export const getAccessToken = async (): Promise<string | null> => {
   return cachedAccessToken;
