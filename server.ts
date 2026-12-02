@@ -1,6 +1,8 @@
 import fs from 'node:fs';
+import 'dotenv/config';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
 import express from 'express';
 import {
   createBlankPayrollWorkspace,
@@ -26,6 +28,7 @@ import type {
   EventualityStatus,
   EventualityType,
   LegislationParams,
+  NaturalPersonAccount,
   PayrollDatabase,
   PayrollFrequency,
   PayrollPeriod,
@@ -48,6 +51,111 @@ const __dirname = path.dirname(__filename);
 
 const DATA_DIR = path.join(__dirname, 'data');
 const DB_PATH = path.join(DATA_DIR, 'payroll-db.json');
+const ACCOUNTS_PATH = path.join(DATA_DIR, 'auth-users.json');
+const FIREBASE_WEB_API_KEY = process.env.FIREBASE_WEB_API_KEY
+  ?? (JSON.parse(fs.readFileSync(path.join(__dirname, 'firebase-applet-config.json'), 'utf8')) as { apiKey?: string }).apiKey
+  ?? '';
+
+interface StoredAccount extends NaturalPersonAccount {
+  passwordSalt: string;
+  passwordHash: string;
+  authProvider?: 'password' | 'google';
+}
+
+interface AuthenticatedActor {
+  role: UserRole;
+  actorId: string;
+  email: string;
+  fullName: string;
+  expiresAt: number;
+}
+
+type AuthenticatedRequest = express.Request & { authenticatedActor?: AuthenticatedActor };
+
+const authSessions = new Map<string, AuthenticatedActor>();
+let naturalAccountsCache: StoredAccount[] | null = null;
+
+function readNaturalAccounts(): StoredAccount[] {
+  if (naturalAccountsCache) return naturalAccountsCache;
+  if (!fs.existsSync(ACCOUNTS_PATH)) {
+    naturalAccountsCache = [];
+    return naturalAccountsCache;
+  }
+  try {
+    const stored = JSON.parse(fs.readFileSync(ACCOUNTS_PATH, 'utf8')) as unknown;
+    naturalAccountsCache = Array.isArray(stored) ? stored as StoredAccount[] : [];
+  } catch {
+    naturalAccountsCache = [];
+  }
+  return naturalAccountsCache;
+}
+
+function saveNaturalAccounts(accounts: StoredAccount[]): void {
+  if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+  const temporaryPath = `${ACCOUNTS_PATH}.tmp`;
+  fs.writeFileSync(temporaryPath, JSON.stringify(accounts, null, 2), { mode: 0o600 });
+  fs.renameSync(temporaryPath, ACCOUNTS_PATH);
+  naturalAccountsCache = accounts;
+}
+
+function publicNaturalAccount(account: StoredAccount): NaturalPersonAccount {
+  const { passwordSalt: _salt, passwordHash: _hash, ...publicAccount } = account;
+  return publicAccount;
+}
+
+function passwordMatches(password: string, salt: string, expectedHash: string): boolean {
+  const actualHash = scryptSync(password, salt, 64);
+  const expected = Buffer.from(expectedHash, 'hex');
+  return actualHash.length === expected.length && timingSafeEqual(actualHash, expected);
+}
+
+interface CiiuActivity {
+  code: string;
+  description: string;
+  function: string;
+}
+
+let ciiuCatalogCache: { activities: CiiuActivity[]; expiresAt: number } | null = null;
+let ciiuCatalogRequest: Promise<CiiuActivity[]> | null = null;
+
+async function loadCiiuCatalog(): Promise<CiiuActivity[]> {
+  if (ciiuCatalogCache && ciiuCatalogCache.expiresAt > Date.now()) {
+    return ciiuCatalogCache.activities;
+  }
+  if (ciiuCatalogRequest) return ciiuCatalogRequest;
+
+  ciiuCatalogRequest = (async () => {
+    const url = new URL('https://www.datos.gov.co/resource/nuke-fusu.json');
+    url.searchParams.set('$limit', '1000');
+    url.searchParams.set('$where', "status = '1'");
+    url.searchParams.set('$order', 'code');
+    const response = await fetch(url, { signal: AbortSignal.timeout(12000) });
+    if (!response.ok) throw new Error(`El catálogo oficial respondió HTTP ${response.status}.`);
+
+    const rows = (await response.json()) as Array<{
+      code?: string;
+      description?: string;
+      status?: string;
+    }>;
+    const activities = rows
+      .filter((row) => row.code && row.description && row.status !== '0')
+      .map((row) => ({
+        code: String(row.code).trim(),
+        description: String(row.description).trim().replace(/\.$/, ''),
+        function: String(row.description).trim().replace(/\.$/, ''),
+      }));
+    if (!activities.length) throw new Error('El catálogo oficial no devolvió actividades.');
+
+    ciiuCatalogCache = { activities, expiresAt: Date.now() + 24 * 60 * 60 * 1000 };
+    return activities;
+  })();
+
+  try {
+    return await ciiuCatalogRequest;
+  } finally {
+    ciiuCatalogRequest = null;
+  }
+}
 
 function ensurePlatformDatabase(): SenaPlatformState {
   if (!fs.existsSync(DATA_DIR)) {
@@ -93,6 +201,18 @@ function parseActorContext(req: express.Request): {
   requestedWorkspaceId: string;
   demoUser: string;
 } {
+  const authenticatedActor = (req as AuthenticatedRequest).authenticatedActor;
+  if (authenticatedActor) {
+    return {
+      role: authenticatedActor.role,
+      actorId: authenticatedActor.actorId,
+      requestedWorkspaceId: String(
+        req.header('x-workspace-id') ?? req.query.workspaceId ?? '',
+      ).trim(),
+      demoUser: authenticatedActor.email,
+    };
+  }
+
   const rawRole = String(
     req.header('x-demo-role') ?? req.query.role ?? 'ADMINISTRADOR',
   ).toUpperCase();
@@ -123,6 +243,7 @@ function resolveEffectiveActorId(
     if (state.instructors.some((i) => i.id === actorId)) return actorId;
     return state.instructors[0]?.id ?? '';
   }
+  if (role === 'PERSONA_NATURAL') return actorId;
   if (state.students.some((s) => s.id === actorId)) return actorId;
   return state.students[0]?.id ?? '';
 }
@@ -215,6 +336,7 @@ function canReadWorkspace(
 ): boolean {
   if (!workspaceId || !state.workspaces[workspaceId]) return false;
   if (role === 'ADMINISTRADOR') return true;
+  if (role === 'PERSONA_NATURAL') return workspaceId === `person:${effectiveActorId}`;
   if (role === 'ESTUDIANTE') {
     return workspaceId === `student:${effectiveActorId}`;
   }
@@ -242,6 +364,7 @@ function canWriteWorkspace(
 ): boolean {
   if (!workspaceId || !state.workspaces[workspaceId]) return false;
   if (role === 'ADMINISTRADOR') return true;
+  if (role === 'PERSONA_NATURAL') return workspaceId === `person:${effectiveActorId}`;
   if (role === 'ESTUDIANTE') {
     return workspaceId === `student:${effectiveActorId}`;
   }
@@ -270,7 +393,14 @@ function resolveWorkspaceOrFail(
   const effectiveActorId = resolveEffectiveActorId(state, ctx.role, ctx.actorId);
 
   let workspaceId = ctx.requestedWorkspaceId;
-  if (ctx.role === 'ESTUDIANTE') {
+  if (ctx.role === 'PERSONA_NATURAL') {
+    const ownWorkspaceId = `person:${effectiveActorId}`;
+    if (workspaceId && workspaceId !== ownWorkspaceId) {
+      res.status(403).json({ error: 'Una persona natural solo puede operar en su propio espacio.' });
+      return null;
+    }
+    workspaceId = ownWorkspaceId;
+  } else if (ctx.role === 'ESTUDIANTE') {
     const ownWorkspaceId = `student:${effectiveActorId}`;
     if (workspaceId && workspaceId !== ownWorkspaceId) {
       res.status(403).json({
@@ -313,7 +443,7 @@ function resolveWorkspaceOrFail(
     actorLabel =
       state.instructors.find((i) => i.id === effectiveActorId)?.email ??
       'instructor@misena.edu.co';
-  } else if (ctx.role === 'ESTUDIANTE') {
+  } else if (ctx.role === 'ESTUDIANTE' || ctx.role === 'PERSONA_NATURAL') {
     actorLabel =
       state.students.find((s) => s.id === effectiveActorId)?.email ??
       'estudiante@soy.sena.edu.co';
@@ -341,6 +471,7 @@ function buildScopedPlatformResponse(
   let scopedInstructors: SenaInstructor[] = [];
   let scopedFichas: SenaFicha[] = [];
   let scopedStudents: SenaStudent[] = [];
+  let scopedNaturalPersons: NaturalPersonAccount[] = [];
   const scopedWorkspaces: Record<string, PayrollDatabase> = {};
   const workspaceSummaries: Record<string, WorkspaceSummary> = {};
 
@@ -377,7 +508,7 @@ function buildScopedPlatformResponse(
         workspaceSummaries[key] = summarizeWorkspace(synced);
       }
     }
-  } else {
+  } else if (role === 'ESTUDIANTE') {
     // ESTUDIANTE: strictly isolated to own student record, own ficha metadata, and own workspace
     const selfStudent = state.students.find((s) => s.id === actorId);
     scopedStudents = selfStudent ? [selfStudent] : [];
@@ -398,10 +529,24 @@ function buildScopedPlatformResponse(
         workspaceSummaries[key] = summarizeWorkspace(synced);
       }
     }
+  } else {
+    const account = readNaturalAccounts().find((item) => item.id === actorId && item.active);
+    if (account) {
+      scopedNaturalPersons = [publicNaturalAccount(account)];
+      const key = `person:${account.id}`;
+      const workspace = state.workspaces[key];
+      if (workspace) {
+        const synced = syncDraftPeriodsAndDocs(workspace);
+        scopedWorkspaces[key] = synced;
+        workspaceSummaries[key] = summarizeWorkspace(synced);
+      }
+    }
   }
 
   let activeWorkspaceId = '';
-  if (role === 'ESTUDIANTE') {
+  if (role === 'PERSONA_NATURAL') {
+    activeWorkspaceId = actorId ? `person:${actorId}` : '';
+  } else if (role === 'ESTUDIANTE') {
     activeWorkspaceId = actorId ? `student:${actorId}` : '';
   } else if (reqWs && scopedWorkspaces[reqWs]) {
     activeWorkspaceId = reqWs;
@@ -442,6 +587,9 @@ function buildScopedPlatformResponse(
     instructors: scopedInstructors,
     fichas: scopedFichas,
     students: scopedStudents,
+    naturalPersons: role === 'ADMINISTRADOR'
+      ? readNaturalAccounts().filter((account) => account.active).map(publicNaturalAccount)
+      : scopedNaturalPersons,
     workspaces: scopedWorkspaces,
     workspaceSummaries,
   };
@@ -451,8 +599,411 @@ async function startServer() {
   const app = express();
   app.use(express.json({ limit: '2mb' }));
 
+  app.post('/api/auth/login', (req, res) => {
+    const email = String(req.body?.email ?? '').trim().toLowerCase();
+    const password = String(req.body?.password ?? '');
+    const state = ensurePlatformDatabase();
+    let actor: Omit<AuthenticatedActor, 'expiresAt'> | null = null;
+
+    const isProduction = process.env.NODE_ENV === 'production';
+    const adminPassword = process.env.ADMIN_PASSWORD ?? (isProduction ? '' : 'admin123');
+    const instructorDefaultPassword = process.env.INSTRUCTOR_DEMO_PASSWORD ?? (isProduction ? '' : 'inst123');
+    const studentDefaultPassword = process.env.STUDENT_DEMO_PASSWORD ?? (isProduction ? '' : 'est123');
+    let instructorPasswords: Record<string, string> = {};
+    let studentPasswords: Record<string, string> = {};
+    try {
+      instructorPasswords = JSON.parse(process.env.INSTRUCTOR_PASSWORDS_JSON ?? '{}') as Record<string, string>;
+      studentPasswords = JSON.parse(process.env.STUDENT_PASSWORDS_JSON ?? '{}') as Record<string, string>;
+    } catch {
+      res.status(500).json({ error: 'La configuración de credenciales del servidor no es válida.' });
+      return;
+    }
+
+    if (
+      email === String(process.env.ADMIN_EMAIL ?? 'admin@inamoc.edu.co').toLowerCase() &&
+      adminPassword.length > 0 && password === adminPassword
+    ) {
+      actor = {
+        role: 'ADMINISTRADOR',
+        actorId: 'ADMIN',
+        email,
+        fullName: 'Administrador del Sistema',
+      };
+    } else {
+      const personalAccount = readNaturalAccounts().find(
+        (item) => item.email.toLowerCase() === email && item.active && item.authProvider !== 'google',
+      );
+      const instructor = state.instructors.find(
+        (item) => item.email.toLowerCase() === email && item.active,
+      );
+      const student = state.students.find(
+        (item) => item.email.toLowerCase() === email && item.active,
+      );
+
+      const expectedInstructorPassword = instructorPasswords[email] ?? (!isProduction ? instructorDefaultPassword : '');
+      const expectedStudentPassword = studentPasswords[email] ?? (!isProduction ? studentDefaultPassword : '');
+
+      if (personalAccount && passwordMatches(password, personalAccount.passwordSalt, personalAccount.passwordHash)) {
+        actor = {
+          role: 'PERSONA_NATURAL',
+          actorId: personalAccount.id,
+          email: personalAccount.email,
+          fullName: personalAccount.fullName,
+        };
+      } else if (instructor && expectedInstructorPassword.length > 0 && password === expectedInstructorPassword) {
+        actor = {
+          role: 'INSTRUCTOR',
+          actorId: instructor.id,
+          email: instructor.email,
+          fullName: instructor.fullName,
+        };
+      } else if (student && expectedStudentPassword.length > 0 && password === expectedStudentPassword) {
+        actor = {
+          role: 'ESTUDIANTE',
+          actorId: student.id,
+          email: student.email,
+          fullName: student.fullName,
+        };
+      }
+    }
+
+    if (!actor) {
+      res.status(401).json({ error: 'Correo o contraseña incorrectos, o cuenta inactiva.' });
+      return;
+    }
+
+    const token = randomUUID();
+    authSessions.set(token, { ...actor, expiresAt: Date.now() + 8 * 60 * 60 * 1000 });
+    const cookieOptions = [
+      `auth_session=${token}`,
+      'HttpOnly',
+      'SameSite=Strict',
+      'Path=/',
+      'Max-Age=28800',
+      ...(isProduction ? ['Secure'] : []),
+    ];
+    res.setHeader('Set-Cookie', cookieOptions.join('; '));
+    res.json({
+      user: {
+        id: actor.actorId,
+        email: actor.email,
+        full_name: actor.fullName,
+        role: actor.role,
+      },
+    });
+  });
+
+  app.post('/api/auth/register', (req, res) => {
+    const fullName = String(req.body?.fullName ?? '').trim().replace(/\s+/g, ' ');
+    const documentId = String(req.body?.documentId ?? '').trim();
+    const email = String(req.body?.email ?? '').trim().toLowerCase();
+    const phone = String(req.body?.phone ?? '').trim();
+    const password = String(req.body?.password ?? '');
+    const passwordConfirmation = String(req.body?.passwordConfirmation ?? '');
+    const acceptedTerms = req.body?.acceptedTerms === true;
+
+    if (fullName.length < 3 || documentId.length < 5 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      res.status(400).json({ error: 'Ingresa nombre completo, documento y un correo válido.' });
+      return;
+    }
+    if (password.length < 8) {
+      res.status(400).json({ error: 'La contraseña debe tener al menos 8 caracteres.' });
+      return;
+    }
+    if (password !== passwordConfirmation) {
+      res.status(400).json({ error: 'Las contraseñas no coinciden.' });
+      return;
+    }
+    if (!acceptedTerms) {
+      res.status(400).json({ error: 'Debes aceptar el aviso de tratamiento de datos para continuar.' });
+      return;
+    }
+
+    const platform = ensurePlatformDatabase();
+    const accounts = readNaturalAccounts();
+    const normalizedDocument = documentId.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const emailInUse = accounts.some((account) => account.email.toLowerCase() === email)
+      || platform.instructors.some((instructor) => instructor.email.toLowerCase() === email)
+      || platform.students.some((student) => student.email.toLowerCase() === email)
+      || email === String(process.env.ADMIN_EMAIL ?? 'admin@inamoc.edu.co').toLowerCase();
+    const documentInUse = accounts.some(
+      (account) => account.documentId.toLowerCase().replace(/[^a-z0-9]/g, '') === normalizedDocument,
+    );
+    if (emailInUse) {
+      res.status(409).json({ error: 'Ya existe una cuenta registrada con ese correo.' });
+      return;
+    }
+    if (documentInUse) {
+      res.status(409).json({ error: 'Ya existe una cuenta registrada con ese documento.' });
+      return;
+    }
+
+    const id = `PN-${randomUUID()}`;
+    const passwordSalt = randomBytes(16).toString('hex');
+    const passwordHash = scryptSync(password, passwordSalt, 64).toString('hex');
+    const account: StoredAccount = {
+      id,
+      fullName,
+      documentId,
+      email,
+      phone,
+      createdAt: new Date().toISOString(),
+      active: true,
+      passwordSalt,
+      passwordHash,
+      authProvider: 'password',
+    };
+
+    accounts.push(account);
+    saveNaturalAccounts(accounts);
+    platform.workspaces[`person:${id}`] = createBlankPayrollWorkspace({
+      companyName: `Espacio personal · ${fullName}`,
+    });
+    savePlatformDatabase(platform);
+
+    const token = randomUUID();
+    authSessions.set(token, {
+      role: 'PERSONA_NATURAL',
+      actorId: id,
+      email,
+      fullName,
+      expiresAt: Date.now() + 8 * 60 * 60 * 1000,
+    });
+    const isProduction = process.env.NODE_ENV === 'production';
+    res.setHeader('Set-Cookie', [
+      `auth_session=${token}`,
+      'HttpOnly',
+      'SameSite=Strict',
+      'Path=/',
+      'Max-Age=28800',
+      ...(isProduction ? ['Secure'] : []),
+    ].join('; '));
+    res.status(201).json({
+      user: { id, email, full_name: fullName, role: 'PERSONA_NATURAL' },
+    });
+  });
+
+  app.post('/api/auth/google', async (req, res) => {
+    const idToken = String(req.body?.idToken ?? '').trim();
+    const firebaseWebApiKey = FIREBASE_WEB_API_KEY;
+    if (!idToken) {
+      res.status(400).json({ error: 'Google no devolvió un token de identidad.' });
+      return;
+    }
+    if (!firebaseWebApiKey) {
+      res.status(503).json({ error: 'Falta configurar FIREBASE_WEB_API_KEY en el servidor.' });
+      return;
+    }
+
+    try {
+      const verifyResponse = await fetch(
+        `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(firebaseWebApiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ idToken }),
+          signal: AbortSignal.timeout(10000),
+        },
+      );
+      const verifyPayload = await verifyResponse.json().catch(() => ({})) as {
+        users?: Array<{
+          localId?: string;
+          email?: string;
+          emailVerified?: boolean;
+          displayName?: string;
+          phoneNumber?: string;
+          providerUserInfo?: Array<{ providerId?: string }>;
+        }>;
+        error?: { message?: string };
+      };
+      const verifiedUser = verifyPayload.users?.[0];
+      const hasGoogleProvider = verifiedUser?.providerUserInfo?.some(
+        (provider) => provider.providerId === 'google.com',
+      );
+      if (!verifyResponse.ok || !verifiedUser?.localId || !verifiedUser.email || !verifiedUser.emailVerified || !hasGoogleProvider) {
+        res.status(401).json({ error: 'Firebase no pudo validar una cuenta Google verificada.' });
+        return;
+      }
+
+      const email = verifiedUser.email.trim().toLowerCase();
+      if (email === String(process.env.ADMIN_EMAIL ?? 'admin@inamoc.edu.co').toLowerCase()) {
+        res.status(403).json({ error: 'El correo administrativo debe ingresar por su método institucional configurado.' });
+        return;
+      }
+      const platform = ensurePlatformDatabase();
+      let role: UserRole = 'PERSONA_NATURAL';
+      let actorId = `PN-${verifiedUser.localId}`;
+      let fullName = verifiedUser.displayName?.trim() || email.split('@')[0];
+      const existingInstructor = platform.instructors.find((item) => item.email.toLowerCase() === email && item.active);
+      const existingStudent = platform.students.find((item) => item.email.toLowerCase() === email && item.active);
+      const existingNaturalAccount = readNaturalAccounts().find((item) => item.email.toLowerCase() === email && item.active);
+
+      if (existingInstructor) {
+        role = 'INSTRUCTOR';
+        actorId = existingInstructor.id;
+        fullName = existingInstructor.fullName;
+      } else if (existingStudent) {
+        role = 'ESTUDIANTE';
+        actorId = existingStudent.id;
+        fullName = existingStudent.fullName;
+      } else {
+        const accounts = readNaturalAccounts();
+        if (existingNaturalAccount) {
+          actorId = existingNaturalAccount.id;
+          fullName = existingNaturalAccount.fullName;
+        } else {
+          const accountId = actorId;
+          const randomSalt = randomBytes(16).toString('hex');
+          accounts.push({
+            id: accountId,
+            fullName,
+            documentId: '',
+            email,
+            phone: verifiedUser.phoneNumber ?? '',
+            createdAt: new Date().toISOString(),
+            active: true,
+            authProvider: 'google',
+            passwordSalt: randomSalt,
+            passwordHash: scryptSync(randomBytes(32).toString('hex'), randomSalt, 64).toString('hex'),
+          });
+          saveNaturalAccounts(accounts);
+          platform.workspaces[`person:${accountId}`] = createBlankPayrollWorkspace({
+            companyName: `Espacio personal · ${fullName}`,
+          });
+          savePlatformDatabase(platform);
+        }
+      }
+
+      const sessionToken = randomUUID();
+      authSessions.set(sessionToken, {
+        role,
+        actorId,
+        email,
+        fullName,
+        expiresAt: Date.now() + 8 * 60 * 60 * 1000,
+      });
+      const isProduction = process.env.NODE_ENV === 'production';
+      res.setHeader('Set-Cookie', [
+        `auth_session=${sessionToken}`,
+        'HttpOnly',
+        'SameSite=Strict',
+        'Path=/',
+        'Max-Age=28800',
+        ...(isProduction ? ['Secure'] : []),
+      ].join('; '));
+      res.json({ user: { id: actorId, email, full_name: fullName, role } });
+    } catch (error) {
+      res.status(503).json({
+        error: error instanceof Error ? `No se pudo validar Google: ${error.message}` : 'No se pudo validar la cuenta de Google.',
+      });
+    }
+  });
+
+  app.use('/api', (req, res, next) => {
+    if (req.path === '/auth/login' || req.path === '/auth/register' || req.path === '/auth/google') {
+      next();
+      return;
+    }
+
+    const token = String(req.headers.cookie ?? '')
+      .split(';')
+      .map((part) => part.trim())
+      .find((part) => part.startsWith('auth_session='))
+      ?.slice('auth_session='.length) ?? '';
+    const actor = authSessions.get(token);
+    if (!actor || actor.expiresAt <= Date.now()) {
+      if (token) authSessions.delete(token);
+      res.status(401).json({ error: 'La sesión no es válida o expiró. Inicia sesión nuevamente.' });
+      return;
+    }
+
+    (req as AuthenticatedRequest).authenticatedActor = actor;
+    next();
+  });
+
+  app.get('/api/auth/session', (req, res) => {
+    const actor = (req as AuthenticatedRequest).authenticatedActor;
+    if (!actor) {
+      res.status(401).json({ error: 'Sesión no autenticada.' });
+      return;
+    }
+    res.json({
+      user: { id: actor.actorId, email: actor.email, full_name: actor.fullName, role: actor.role },
+    });
+  });
+
+  app.post('/api/auth/logout', (req, res) => {
+    const token = String(req.headers.cookie ?? '')
+      .split(';')
+      .map((part) => part.trim())
+      .find((part) => part.startsWith('auth_session='))
+      ?.slice('auth_session='.length) ?? '';
+    authSessions.delete(token);
+    res.setHeader('Set-Cookie', 'auth_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0');
+    res.status(204).end();
+  });
+
+  app.use('/api/sena', (req, res, next) => {
+    const actor = (req as AuthenticatedRequest).authenticatedActor;
+    if (actor?.role !== 'PERSONA_NATURAL') {
+      next();
+      return;
+    }
+    const match = req.path.match(/^\/workspaces\/([^/]+)\/reset-blank$/);
+    const requestedWorkspace = match ? decodeURIComponent(match[1]) : '';
+    if (req.method === 'POST' && requestedWorkspace === `person:${actor.actorId}`) {
+      next();
+      return;
+    }
+    res.status(403).json({ error: 'Esta función es solo para cuentas SENA de administración o docencia.' });
+  });
+
+  app.get('/api/catalogs/ciiu', async (req, res) => {
+    try {
+      const activities = await loadCiiuCatalog();
+      const query = String(req.query.q ?? '').trim();
+      const normalize = (value: string) =>
+        value
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase();
+      const normalizedQuery = normalize(query);
+      const matches = normalizedQuery
+        ? activities.filter((activity) => {
+            const codeMatch = activity.code.toLowerCase().includes(normalizedQuery);
+            const description = normalize(activity.description);
+            const allTermsMatch = normalizedQuery
+              .split(/\s+/)
+              .filter(Boolean)
+              .every((term) => description.includes(term));
+            return codeMatch || allTermsMatch;
+          })
+        : activities;
+
+      res.setHeader('Cache-Control', 'private, max-age=300');
+      res.json({
+        source: 'Datos Abiertos Colombia · Positiva · basado en catálogos DANE/DIAN',
+        sourceUrl: 'https://www.datos.gov.co/d/nuke-fusu',
+        dataset: 'nuke-fusu',
+        total: matches.length,
+        activities: matches.slice(0, 40),
+      });
+    } catch (error) {
+      res.status(503).json({
+        error:
+          error instanceof Error
+            ? `No se pudo consultar el catálogo oficial CIIU: ${error.message}`
+            : 'No se pudo consultar el catálogo oficial CIIU.',
+      });
+    }
+  });
+
   // Lightweight actor list for the RBAC role simulator dropdown
-  app.get('/api/demo/actors', (_req, res) => {
+  app.get('/api/demo/actors', (req, res) => {
+    if (parseActorContext(req).role !== 'ADMINISTRADOR') {
+      res.status(403).json({ error: 'Solo el administrador puede consultar el directorio de actores.' });
+      return;
+    }
     const state = ensurePlatformDatabase();
     res.json({
       instructors: state.instructors.map((i) => ({

@@ -1,196 +1,123 @@
-// JSDoc conversion of AuthContext.tsx with role-based environments
-import { createContext, useContext, useEffect, useState, useCallback, ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from 'react';
+import type { AuthState, LoginCredentials, LoginResponse, NaturalPersonRegistration, User } from '../types/auth.ts';
 
-/** @typedef {import('../types/auth').UserRole} UserRole */
-/** @typedef {import('../types/auth').User} User */
-/** @typedef {import('../types/auth').AuthState} AuthState */
-/** @typedef {import('../types/auth').LoginCredentials} LoginCredentials */
-
-/**
- * @typedef {Object} RoleEnvironment
- * @param {string} roleEnvironment.title - Title displayed in header
- * @param {string} roleEnvironment.welcomeMessage - Welcome message
- * @param {string[]} roleEnvironment.availableSections - Sections available for this role
- * @param {string} roleEnvironment.logoutText - Text for logout button
- */
-
-/** @type {RoleEnvironment} */
-const roleEnvironments = {
-  ADMINISTRADOR: {
-    title: 'Panel Administrativo',
-    welcomeMessage: 'Bienvenido administrador',
-    availableSections: [
-      'dashboard',
-      'empresa',
-      'legislacion',
-      'instructores',
-      'fichas',
-      'estudiantes',
-      'espacios',
-      'empleados',
-      'beneficios',
-      'periodos',
-      'recibos',
-      'vacaciones',
-      'eventualidades',
-      'liquidaciones',
-      'auditorias'
-    ],
-    logoutText: 'Cerrar sesión'
-  },
-  INSTRUCTOR: {
-    title: 'Panel Instructor',
-    welcomeMessage: 'Bienvenido instructor',
-    availableSections: [
-      'dashboard',
-      'fichas',
-      'estudiantes',
-      'vacaciones',
-      'eventualidades',
-      'liquidaciones'
-    ],
-    logoutText: 'Cerrar sesión'
-  },
-  ESTUDIANTE: {
-    title: 'Panel Estudiante',
-    welcomeMessage: 'Bienvenido estudiante',
-    availableSections: [
-      'dashboard',
-      'vacaciones',
-      'eventualidades'
-    ],
-    logoutText: 'Cerrar sesión'
-  }
-};
-
-/**
- * @typedef {AuthState} AuthState
- */
-
-/** @typedef {Object} LoginResponse */
-@typedef {User} User;
-
-/**
- * @param {LoginCredentials} credentials
- * @returns {Promise<void>}
- */
-export function login(credentials) {
-  /** @type {User} */
-  let user;
-  /** @type {string} */
-  let token;
-
-  // Demo credentials
-  if (credentials.email === 'admin@inamoc.edu.co' && credentials.password === 'admin123') {
-    user = {
-      id: '1',
-      email: credentials.email,
-      full_name: 'Administrador del Sistema',
-      role: 'ADMINISTRADOR',
-    };
-    token = 'demo_token_admin_' + Date.now();
-  } else if (credentials.email === 'instructor@inamoc.edu.co' && credentials.password === 'inst123') {
-    user = {
-      id: '2',
-      email: credentials.email,
-      full_name: 'María González',
-      role: 'INSTRUCTOR',
-    };
-    token = 'demo_token_instructor_' + Date.now();
-  } else if (credentials.email === 'estudiante@inamoc.edu.co' && credentials.password === 'est123') {
-    user = {
-      id: '3',
-      email: credentials.email,
-      full_name: 'Carlos Rodríguez',
-      role: 'ESTUDIANTE',
-    };
-    token = 'demo_token_student_' + Date.now();
-  } else {
-    throw new Error('Credenciales inválidas. Use: admin@inamoc.edu.co / admin123, instructor@inamoc.edu.co / inst123, o estudiante@inamoc.edu.co / est123');
-  }
-
-  /** @type {AuthState} */
-  const authState = {
-    user,
-    isAuthenticated: true,
-    isLoading: false,
-    token,
-  };
-
-  // Store in localStorage
-  localStorage.setItem('inamoc_token', token);
-  localStorage.setItem('inamoc_user', JSON.stringify(user));
-
-  return authState;
+interface AuthContextValue {
+  state: AuthState;
+  login: (credentials: LoginCredentials) => Promise<User>;
+  registerNaturalPerson: (details: NaturalPersonRegistration) => Promise<User>;
+  loginWithGoogle: (idToken: string) => Promise<User>;
+  logout: () => Promise<void>;
 }
 
-/**
- * @returns {AuthState}
- */
-function loadAuthStateFromStorage() {
-  const token = localStorage.getItem('inamoc_token');
-  const userStr = localStorage.getItem('inamoc_user');
+const AuthContext = createContext<AuthContextValue | null>(null);
 
-  if (token && userStr) {
-    try {
-      const user = JSON.parse(userStr) as User;
-      return {
-        user,
-        isAuthenticated: true,
-        isLoading: false,
-        token,
-      };
-    } catch {
-      localStorage.removeItem('inamoc_token');
-      localStorage.removeItem('inamoc_user');
-    }
+function loadStoredAuth(): AuthState {
+  const rawUser = localStorage.getItem('inamoc_user');
+  if (!rawUser) {
+    return { user: null, isAuthenticated: false, isLoading: false, token: null };
   }
-
-  return {
-    user: null,
-    isAuthenticated: false,
-    isLoading: true,
-    token: null,
+  try {
+    const user = JSON.parse(rawUser) as User;
+    return {
+      user,
+      isAuthenticated: false,
+      isLoading: true,
+      token: null,
+    };
+  } catch {
+    localStorage.removeItem('inamoc_user');
+    return { user: null, isAuthenticated: false, isLoading: false, token: null };
   }
 }
 
-/**
- * @returns {void}
- */
-export function logout() {
-  localStorage.removeItem('inamoc_token');
-  localStorage.removeItem('inamoc_user');
-}
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<AuthState>(loadStoredAuth);
 
-/**
- * @typedef {import('react').ReactElement} ReactElement
- */
-
-/**
- * @param {ReactNode} children
- */
-export function AuthProvider({ children }) {
-  /** @type {AuthState} */
-  const [state, setState] = useState(loadAuthStateFromStorage);
-
-  /** @type {Function} */
-  const login = React.useCallback((credentials) => {
-    const authState = login(credentials);
-    setState(authState);
+  useEffect(() => {
+    if (!state.user) return;
+    let cancelled = false;
+    fetch('/api/auth/session')
+      .then(async (response) => {
+        if (!response.ok) throw new Error('La sesión expiró');
+        return (await response.json()) as { user: User };
+      })
+      .then(({ user }) => {
+        if (!cancelled) {
+          localStorage.setItem('inamoc_user', JSON.stringify(user));
+          setState({ user, isAuthenticated: true, isLoading: false, token: null });
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          localStorage.removeItem('inamoc_token');
+          localStorage.removeItem('inamoc_user');
+          setState({ user: null, isAuthenticated: false, isLoading: false, token: null });
+        }
+      });
+    return () => { cancelled = true; };
   }, []);
 
-  /** @type {Function} */
-  const logout = React.useCallback(() => {
-    logout();
+  const login = useCallback(async (credentials: LoginCredentials) => {
+    const response = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(credentials),
+    });
+    const payload = (await response.json().catch(() => ({}))) as LoginResponse & { error?: string };
+    if (!response.ok || !payload.user) {
+      throw new Error(payload.error ?? 'No fue posible iniciar sesión. Revisa tus credenciales.');
+    }
+
+    localStorage.setItem('inamoc_user', JSON.stringify(payload.user));
+    setState({ user: payload.user, isAuthenticated: true, isLoading: false, token: null });
+    return payload.user;
+  }, []);
+
+  const registerNaturalPerson = useCallback(async (details: NaturalPersonRegistration) => {
+    const response = await fetch('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(details),
+    });
+    const payload = (await response.json().catch(() => ({}))) as LoginResponse & { error?: string };
+    if (!response.ok || !payload.user) {
+      throw new Error(payload.error ?? 'No fue posible crear la cuenta.');
+    }
+    localStorage.setItem('inamoc_user', JSON.stringify(payload.user));
+    setState({ user: payload.user, isAuthenticated: true, isLoading: false, token: null });
+    return payload.user;
+  }, []);
+
+  const loginWithGoogle = useCallback(async (idToken: string) => {
+    const response = await fetch('/api/auth/google', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ idToken }),
+    });
+    const payload = (await response.json().catch(() => ({}))) as LoginResponse & { error?: string };
+    if (!response.ok || !payload.user) {
+      throw new Error(payload.error ?? 'No fue posible validar tu cuenta de Google.');
+    }
+    localStorage.setItem('inamoc_user', JSON.stringify(payload.user));
+    setState({ user: payload.user, isAuthenticated: true, isLoading: false, token: null });
+    return payload.user;
+  }, []);
+
+  const logout = useCallback(async () => {
+    await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
+    localStorage.removeItem('inamoc_user');
+    setState({ user: null, isAuthenticated: false, isLoading: false, token: null });
   }, []);
 
   return (
-    <AuthContext.Provider value={{
-      state,
-      login,
-      logout,
-      setUser: (user) => setState(prev => ({ ...prev, user })),
-    }}>
+    <AuthContext.Provider value={{ state, login, loginWithGoogle, registerNaturalPerson, logout }}>
       {children}
     </AuthContext.Provider>
   );
@@ -198,8 +125,6 @@ export function AuthProvider({ children }) {
 
 export function useAuth() {
   const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
+  if (!context) throw new Error('useAuth debe usarse dentro de AuthProvider');
   return context;
 }

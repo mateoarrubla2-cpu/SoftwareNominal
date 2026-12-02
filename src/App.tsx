@@ -13,16 +13,19 @@ import {
   GraduationCap,
   HardDrive,
   Layers,
+  LogOut,
   Menu,
   Receipt,
   RotateCcw,
-  Scale,
   Settings,
   ShieldAlert,
   UserMinus,
   Users,
-  X,
-} from 'lucide-react';
+   X,
+ } from 'lucide-react';
+
+ import { Login } from './pages/Login.tsx';
+import { useAuth } from './contexts/AuthContext.tsx';
 import { AdminSenaView } from './components/AdminSenaView.tsx';
 import { AuditLogsView } from './components/AuditLogsView.tsx';
 import { CalendarView } from './components/CalendarView.tsx';
@@ -90,28 +93,40 @@ const PAYROLL_NAV: { id: PayrollTab; label: string; icon: typeof Receipt }[] = [
   { id: 'calendario', label: 'Calendario Laboral', icon: CalendarRange },
   { id: 'despidos', label: 'Despidos y Liquidación', icon: UserMinus },
   { id: 'electronica', label: 'Nómina Electrónica XML', icon: FileCode2 },
-  { id: 'legislacion', label: 'Legislación Actual', icon: Scale },
+  { id: 'legislacion', label: 'Legislación Actual', icon: RotateCcw },
   { id: 'empleados', label: 'Trabajadores', icon: Users },
   { id: 'reportes', label: 'Reportes PDF / Excel', icon: FileBarChart2 },
   { id: 'drive', label: 'Google Workspace', icon: HardDrive },
   { id: 'auditoria', label: 'Bitácora de Auditoría', icon: ShieldAlert },
 ];
 
+const PAYROLL_TABS_BY_ROLE: Record<UserRole, PayrollTab[]> = {
+  ADMINISTRADOR: PAYROLL_NAV.map((item) => item.id),
+  INSTRUCTOR: [
+    'pagas', 'desprendibles', 'prestaciones', 'vacaciones', 'eventualidades',
+    'calendario', 'despidos', 'electronica', 'legislacion', 'empleados',
+    'reportes', 'drive', 'auditoria',
+  ],
+  ESTUDIANTE: [
+    'pagas', 'desprendibles', 'prestaciones', 'vacaciones', 'eventualidades',
+    'calendario', 'empleados', 'reportes',
+  ],
+  PERSONA_NATURAL: [
+    'pagas', 'desprendibles', 'prestaciones', 'vacaciones', 'eventualidades',
+    'calendario', 'empleados', 'reportes',
+  ],
+};
+
 const EMPTY_FALLBACK_WORKSPACE: PayrollDatabase = createBlankPayrollWorkspace();
 
 export default function App() {
+  const auth = useAuth();
+  const role: UserRole = auth.state.user?.role ?? 'ADMINISTRADOR';
+  const actorId = auth.state.user?.id ?? 'ADMIN';
+  const isPersonalRole = role === 'ESTUDIANTE' || role === 'PERSONA_NATURAL';
   const [platform, setPlatform] = useState<ScopedPlatformResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  // RBAC Simulator state (Admin / Instructor / Estudiante)
-  const [role, setRole] = useState<UserRole>('ADMINISTRADOR');
-  const [selectedInstructorId, setSelectedInstructorId] = useState<string>('INST-001');
-  const [selectedStudentId, setSelectedStudentId] = useState<string>('EST-001');
-
-  // Known actors cache for RBAC switcher dropdowns (server still strictly scopes /api/platform)
-  const [knownInstructors, setKnownInstructors] = useState<{ id: string; fullName: string }[]>([]);
-  const [knownStudents, setKnownStudents] = useState<{ id: string; fullName: string }[]>([]);
 
   const [activeTab, setActiveTab] = useState<AppTab>('admin-sena');
   const [selectedWorkspaceId, setSelectedWorkspaceId] = useState<string>('');
@@ -130,50 +145,17 @@ export default function App() {
     }, 3400);
   }
 
-  function getActorIdForRole(targetRole: UserRole): string {
-    if (targetRole === 'ADMINISTRADOR') return 'ADMIN';
-    if (targetRole === 'INSTRUCTOR') return selectedInstructorId;
-    return selectedStudentId;
-  }
-
-  function getDemoEmail(
-    targetRole: UserRole,
-    actorId: string,
-    plat: ScopedPlatformResponse | null,
-  ): string {
-    if (targetRole === 'ADMINISTRADOR') return 'admin.centro@misena.edu.co';
-    if (targetRole === 'INSTRUCTOR') {
-      return (
-        plat?.instructors.find((i) => i.id === actorId)?.email ??
-        'instructor@misena.edu.co'
-      );
-    }
-    return (
-      plat?.students.find((s) => s.id === actorId)?.email ??
-      'aprendiz@soy.sena.edu.co'
-    );
-  }
-
-  async function fetchPlatform(
-    targetRole: UserRole = role,
-    targetActorId: string = getActorIdForRole(targetRole),
-    targetWorkspaceId: string = selectedWorkspaceId,
-  ) {
+  async function fetchPlatform(targetWorkspaceId: string = selectedWorkspaceId) {
     try {
       setError(null);
-      const params = new URLSearchParams({
-        role: targetRole,
-        actorId: targetActorId,
-      });
-      if (targetWorkspaceId && targetRole !== 'ESTUDIANTE') {
+      const params = new URLSearchParams();
+      if (targetWorkspaceId && !isPersonalRole) {
         params.set('workspaceId', targetWorkspaceId);
       }
 
       const res = await fetch(`/api/platform?${params.toString()}`, {
         headers: {
-          'x-demo-role': targetRole,
-          'x-actor-id': targetActorId,
-          ...(targetWorkspaceId && targetRole !== 'ESTUDIANTE'
+          ...(targetWorkspaceId && !isPersonalRole
             ? { 'x-workspace-id': targetWorkspaceId }
             : {}),
         },
@@ -184,23 +166,6 @@ export default function App() {
       }
       const data = (await res.json()) as ScopedPlatformResponse;
       setPlatform(data);
-
-      const actorsRes = await fetch('/api/demo/actors');
-      if (actorsRes.ok) {
-        const actorsData = (await actorsRes.json()) as {
-          instructors: { id: string; fullName: string }[];
-          students: { id: string; fullName: string }[];
-        };
-        setKnownInstructors(actorsData.instructors);
-        setKnownStudents(actorsData.students);
-      } else if (targetRole === 'ADMINISTRADOR') {
-        setKnownInstructors(
-          data.instructors.map((i) => ({ id: i.id, fullName: i.fullName })),
-        );
-        setKnownStudents(
-          data.students.map((s) => ({ id: s.id, fullName: s.fullName })),
-        );
-      }
 
       const effectiveWsId =
         data.activeWorkspaceId || Object.keys(data.workspaces)[0] || '';
@@ -220,49 +185,30 @@ export default function App() {
   }
 
   useEffect(() => {
-    fetchPlatform('ADMINISTRADOR', 'ADMIN', '');
+    if (auth.state.isLoading) return;
+    setMobileMenuOpen(false);
+    if (!auth.state.user) {
+      setPlatform(null);
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    setActiveTab(
+      auth.state.user.role === 'ADMINISTRADOR'
+        ? 'admin-sena'
+        : auth.state.user.role === 'INSTRUCTOR'
+          ? 'instructor-fichas'
+          : 'pagas',
+    );
+    setPreviewPayslip(null);
+    void fetchPlatform('');
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [auth.state.user?.id, auth.state.isLoading]);
 
   useEffect(() => {
     setExportDriveNotifier((msg) => showToast(msg));
     return () => setExportDriveNotifier(null);
   }, []);
-
-  async function handleSwitchRole(nextRole: UserRole) {
-    setRole(nextRole);
-    setPreviewPayslip(null);
-    const nextActorId =
-      nextRole === 'ADMINISTRADOR'
-        ? 'ADMIN'
-        : nextRole === 'INSTRUCTOR'
-          ? selectedInstructorId || knownInstructors[0]?.id || 'INST-001'
-          : selectedStudentId || knownStudents[0]?.id || 'EST-001';
-
-    if (nextRole === 'INSTRUCTOR') {
-      setSelectedInstructorId(nextActorId);
-      setActiveTab('instructor-fichas');
-    } else if (nextRole === 'ESTUDIANTE') {
-      setSelectedStudentId(nextActorId);
-      setActiveTab('pagas');
-    } else {
-      setActiveTab('admin-sena');
-    }
-
-    await fetchPlatform(nextRole, nextActorId, '');
-  }
-
-  async function handleSwitchInstructor(instId: string) {
-    setSelectedInstructorId(instId);
-    setActiveTab('instructor-fichas');
-    await fetchPlatform('INSTRUCTOR', instId, '');
-  }
-
-  async function handleSwitchStudent(studentId: string) {
-    setSelectedStudentId(studentId);
-    setActiveTab('pagas');
-    await fetchPlatform('ESTUDIANTE', studentId, `student:${studentId}`);
-  }
 
   async function mutate(
     url: string,
@@ -271,18 +217,13 @@ export default function App() {
     successToast?: string,
     overrideWorkspaceId?: string,
   ) {
-    const actorId = getActorIdForRole(role);
     const workspaceId = overrideWorkspaceId ?? selectedWorkspaceId;
-    const demoUser = getDemoEmail(role, actorId, platform);
 
     const res = await fetch(url, {
       method,
       headers: {
         'Content-Type': 'application/json',
-        'x-demo-role': role,
-        'x-actor-id': actorId,
         'x-workspace-id': workspaceId,
-        'x-demo-user': demoUser,
       },
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
@@ -296,16 +237,6 @@ export default function App() {
 
     const updated = (await res.json()) as ScopedPlatformResponse;
     setPlatform(updated);
-
-    const actorsRes = await fetch('/api/demo/actors');
-    if (actorsRes.ok) {
-      const actorsData = (await actorsRes.json()) as {
-        instructors: { id: string; fullName: string }[];
-        students: { id: string; fullName: string }[];
-      };
-      setKnownInstructors(actorsData.instructors);
-      setKnownStudents(actorsData.students);
-    }
 
     const nextWsId =
       updated.activeWorkspaceId || Object.keys(updated.workspaces)[0] || '';
@@ -323,6 +254,18 @@ export default function App() {
     }
 
     if (successToast) showToast(successToast);
+  }
+
+  if (auth.state.isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 text-base font-medium text-slate-700">
+        Validando sesión…
+      </div>
+    );
+  }
+
+  if (!auth.state.isAuthenticated || !auth.state.user) {
+    return <Login />;
   }
 
   if (loading) {
@@ -377,11 +320,11 @@ export default function App() {
   ).length;
 
   const activeInstructor = platform.instructors.find(
-    (i) => i.id === selectedInstructorId,
+    (i) => i.id === actorId,
   ) ?? platform.instructors[0];
 
   const activeStudent = platform.students.find(
-    (s) => s.id === selectedStudentId,
+    (s) => s.id === actorId,
   ) ?? platform.students[0];
 
   const selectedFichaId = selectedWorkspaceId.startsWith('ficha:')
@@ -408,13 +351,18 @@ export default function App() {
 
   const roleSubtitle =
     role === 'ADMINISTRADOR'
-      ? 'Administrador SENA'
+      ? auth.state.user.full_name
       : role === 'INSTRUCTOR'
         ? activeInstructor?.fullName ?? 'Instructor SENA'
-        : activeStudent?.fullName ?? 'Estudiante SENA';
+        : role === 'PERSONA_NATURAL'
+          ? auth.state.user.full_name
+          : activeStudent?.fullName ?? 'Estudiante SENA';
+  const visiblePayrollNav = PAYROLL_NAV.filter((item) =>
+    PAYROLL_TABS_BY_ROLE[role].includes(item.id),
+  );
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex">
+    <div className="min-h-screen bg-[#eef3f3] text-[#17243a] flex">
       {mobileMenuOpen && (
         <div
           className="fixed inset-0 z-40 bg-slate-900/40 lg:hidden"
@@ -453,76 +401,13 @@ export default function App() {
             </button>
           </div>
 
-          {/* RBAC Role Switcher Demo (3 Roles) */}
-          <div className="p-3 border-b border-slate-200 bg-slate-50/70 space-y-2">
-            <p className="text-xs font-medium text-slate-500 px-1">
-              Simulador de Rol SENA (RBAC)
+          <div className="mx-3 mt-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-3">
+            <p className="truncate text-sm font-semibold text-slate-900">
+              {auth.state.user.full_name}
             </p>
-            <div className="grid grid-cols-3 gap-1 p-1 bg-slate-200/70 rounded-md">
-              <button
-                type="button"
-                onClick={() => handleSwitchRole('ADMINISTRADOR')}
-                className={`py-1.5 text-[11px] font-medium rounded transition-colors cursor-pointer ${
-                  role === 'ADMINISTRADOR'
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Admin
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSwitchRole('INSTRUCTOR')}
-                className={`py-1.5 text-[11px] font-medium rounded transition-colors cursor-pointer ${
-                  role === 'INSTRUCTOR'
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Instructor
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSwitchRole('ESTUDIANTE')}
-                className={`py-1.5 text-[11px] font-medium rounded transition-colors cursor-pointer ${
-                  role === 'ESTUDIANTE'
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Estudiante
-              </button>
-            </div>
-
-            {role === 'INSTRUCTOR' && knownInstructors.length > 0 && (
-              <select
-                value={selectedInstructorId}
-                onChange={(e) => handleSwitchInstructor(e.target.value)}
-                className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-600"
-                aria-label="Seleccionar instructor"
-              >
-                {knownInstructors.map((inst) => (
-                  <option key={inst.id} value={inst.id}>
-                    {inst.fullName}
-                  </option>
-                ))}
-              </select>
-            )}
-
-            {role === 'ESTUDIANTE' && knownStudents.length > 0 && (
-              <select
-                value={selectedStudentId}
-                onChange={(e) => handleSwitchStudent(e.target.value)}
-                className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-600"
-                aria-label="Seleccionar estudiante"
-              >
-                {knownStudents.map((st) => (
-                  <option key={st.id} value={st.id}>
-                    {st.fullName}
-                  </option>
-                ))}
-              </select>
-            )}
+            <p className="mt-0.5 text-sm text-slate-600">
+              {role === 'ADMINISTRADOR' ? 'Administrador' : role === 'INSTRUCTOR' ? 'Instructor' : role === 'PERSONA_NATURAL' ? 'Persona natural' : 'Estudiante'}
+            </p>
           </div>
 
           {/* Primary Role Navigation */}
@@ -585,13 +470,13 @@ export default function App() {
               </>
             )}
 
-            {role === 'ESTUDIANTE' && (
+            {isPersonalRole && (
               <div className="pb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                Mi Panel de Práctica
+                {role === 'PERSONA_NATURAL' ? 'Mi espacio personal' : 'Mi Panel de Práctica'}
               </div>
             )}
 
-            {PAYROLL_NAV.map((item) => {
+            {visiblePayrollNav.map((item) => {
               const Icon = item.icon;
               const isActive = activeTab === item.id;
               return (
@@ -639,7 +524,9 @@ export default function App() {
               {db.company.name}
             </p>
             <p className="text-xs text-slate-500 font-mono truncate">
-              {role === 'ESTUDIANTE' && platform.fichas[0]
+              {role === 'PERSONA_NATURAL'
+                ? 'Espacio privado · persona natural'
+                : role === 'ESTUDIANTE' && platform.fichas[0]
                 ? `Ficha ${platform.fichas[0].code} · ${platform.fichas[0].name}`
                 : `${db.employees.length} trabajadores en panel`}
             </p>
@@ -693,6 +580,18 @@ export default function App() {
               </button>
             ) : null}
           </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              void auth.logout();
+            }}
+            className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            <LogOut className="h-4 w-4" />
+            Cerrar sesión
+          </button>
         </div>
       </aside>
 
@@ -785,13 +684,14 @@ export default function App() {
           </div>
         )}
 
-        <main className="flex-1 p-4 sm:p-8 max-w-[1400px] w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-350 w-full mx-auto">
           {activeTab === 'admin-sena' && role === 'ADMINISTRADOR' && (
             <AdminSenaView
               stats={platform.globalStats}
               instructors={platform.instructors}
               fichas={platform.fichas}
               students={platform.students}
+              naturalPersons={platform.naturalPersons ?? []}
               workspaceSummaries={platform.workspaceSummaries}
               onCreateInstructor={(payload: Omit<SenaInstructor, 'id' | 'createdAt'>) =>
                 mutate(

@@ -1,159 +1,146 @@
-import * as React from 'react';
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useAuth } from '@/contexts/AuthContext';
-import { Building2, Mail, Lock, Eye, EyeOff, ArrowRight } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
-import { Card, CardBody } from '@/components/ui/Card';
+import { useState, type FormEvent } from 'react';
+import { ArrowRight, Building2, Eye, EyeOff, Lock, Mail, ShieldCheck, UserRound } from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext.tsx';
+import { Button } from '../components/ui/Button.tsx';
+import { Card, CardBody } from '../components/ui/Card.tsx';
+import { Input } from '../components/ui/Input.tsx';
+import { GoogleSignInButton } from '../components/GoogleSignInButton.tsx';
+import { explainFirebaseAuthError, googleIdentitySignIn } from '../lib/googleAuth.ts';
 
 const demoCredentials = [
-  { role: 'Administrador', email: 'admin@inamoc.edu.co', password: 'admin123', color: 'bg-emerald-500' },
-  { role: 'Instructor', email: 'instructor@inamoc.edu.co', password: 'inst123', color: 'bg-blue-500' },
-  { role: 'Estudiante', email: 'estudiante@inamoc.edu.co', password: 'est123', color: 'bg-amber-500' },
+  { role: 'Administrador', email: 'admin@inamoc.edu.co', password: 'admin123', color: 'bg-emerald-700' },
+  { role: 'Instructor', email: 'alejandro.restrepo@misena.edu.co', password: 'inst123', color: 'bg-blue-700' },
+  { role: 'Estudiante SENA', email: 'laura.gomez@soy.sena.edu.co', password: 'est123', color: 'bg-amber-700' },
 ];
 
+type LoginMode = 'login' | 'register';
+
 export function Login() {
+  const [mode, setMode] = useState<LoginMode>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [passwordConfirmation, setPasswordConfirmation] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [documentId, setDocumentId] = useState('');
+  const [phone, setPhone] = useState('');
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [error, setError] = useState('');
-  const navigate = useNavigate();
-  const { login } = useAuth();
+  const { login, loginWithGoogle, registerNaturalPerson } = useAuth();
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault();
     setError('');
     setIsLoading(true);
-
     try {
-      await login({ email, password });
-      navigate('/dashboard', { replace: true });
-    } catch (err: any) {
-      setError(err.message || 'Error al iniciar sesión');
+      if (mode === 'login') {
+        await login({ email, password });
+      } else {
+        await registerNaturalPerson({ fullName, documentId, email, phone, password, passwordConfirmation, acceptedTerms });
+      }
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : 'No fue posible completar la solicitud.');
     } finally {
       setIsLoading(false);
     }
-  };
+  }
+
+  async function handleGoogleSignIn() {
+    setError('');
+    setIsGoogleLoading(true);
+    try {
+      const google = await googleIdentitySignIn();
+      await loginWithGoogle(google.idToken);
+    } catch (requestError) {
+      setError(explainFirebaseAuthError(requestError));
+    } finally {
+      setIsGoogleLoading(false);
+    }
+  }
+
+  function changeMode(nextMode: LoginMode) {
+    setMode(nextMode);
+    setError('');
+    setPassword('');
+    setPasswordConfirmation('');
+  }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4">
-      <div className="w-full max-w-md">
-        {/* Brand */}
-        <div className="flex flex-col items-center text-center mb-8">
-          <div className="w-16 h-16 rounded-2xl bg-white border border-slate-200 flex items-center justify-center shadow-sm mb-4">
-            <Building2 className="w-8 h-8 text-emerald-700" />
+    <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4 py-8">
+      <div className="w-full max-w-lg">
+        <div className="mb-7 flex flex-col items-center text-center">
+          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <Building2 className="h-7 w-7 text-emerald-800" aria-hidden="true" />
           </div>
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">INAMOC Nómina</h1>
-            <p className="text-sm text-slate-500 mt-1">Sistema de Gestión de Nómina SENA</p>
-          </div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-950">INAMOC Nómina</h1>
+          <p className="mt-1 text-base text-slate-700">Acceso SENA y espacio independiente para personas naturales</p>
         </div>
 
-        {/* Login Card */}
         <Card className="shadow-lg">
-          <CardBody className="pb-8">
+          <CardBody className="pb-7">
+            <div className="mb-6 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1" role="tablist" aria-label="Tipo de acceso">
+              <button type="button" role="tab" aria-selected={mode === 'login'} onClick={() => changeMode('login')} className={`min-h-11 rounded-lg px-3 text-sm font-semibold ${mode === 'login' ? 'bg-white text-slate-950 shadow-sm' : 'text-slate-700 hover:text-slate-950'}`}>Iniciar sesión</button>
+              <button type="button" role="tab" aria-selected={mode === 'register'} onClick={() => changeMode('register')} className={`min-h-11 rounded-lg px-3 text-sm font-semibold ${mode === 'register' ? 'bg-white text-slate-950 shadow-sm' : 'text-slate-700 hover:text-slate-950'}`}>Crear cuenta personal</button>
+            </div>
+
+            <div className="mb-5 flex items-start gap-3 rounded-xl border border-teal-200 bg-teal-50/70 p-3.5">
+              {mode === 'register' ? <UserRound className="mt-0.5 h-5 w-5 shrink-0 text-teal-800" /> : <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-teal-800" />}
+              <div>
+                <p className="text-sm font-semibold text-slate-900">{mode === 'register' ? 'Acceso para cualquier persona natural' : 'Usa correo institucional o personal'}</p>
+                <p className="mt-0.5 text-sm leading-5 text-slate-700">{mode === 'register' ? 'Tu cuenta tendrá un espacio de nómina privado e independiente. No necesitas correo SENA.' : 'Las personas naturales pueden iniciar con su correo personal; las cuentas SENA conservan sus espacios y permisos.'}</p>
+              </div>
+            </div>
+
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-slate-700">Correo electrónico</label>
-                <Input
-                  leftIcon={<Mail className="w-4 h-4" />}
-                  type="email"
-                  placeholder="correo@inamoc.edu.co"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="pl-10"
-                  error={error && !password ? 'Ingresa tus credenciales' : undefined}
-                />
-              </div>
-
-              <div className="relative space-y-2">
-                <label className="text-sm font-medium text-slate-700">Contraseña</label>
-                <Input
-                  leftIcon={<Lock className="w-4 h-4" />}
-                  type={showPassword ? 'text' : 'password'}
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="pl-10 pr-10"
-                  error={error && !email ? 'Ingresa tus credenciales' : undefined}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-3.5 text-slate-400 hover:text-slate-600 transition-colors"
-                  aria-label="Mostrar contraseña"
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-
-              {error && (
-                <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-red-50 border border-red-100">
-                  <svg className="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                  <span className="text-sm text-red-700">{error}</span>
-                </div>
+              {mode === 'register' && (
+                <>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="space-y-1.5"><label htmlFor="natural-full-name" className="text-sm font-semibold text-slate-800">Nombre completo</label><Input id="natural-full-name" type="text" autoComplete="name" placeholder="Nombre y apellidos" value={fullName} onChange={(event) => setFullName(event.target.value)} required minLength={3} /></div>
+                    <div className="space-y-1.5"><label htmlFor="natural-document" className="text-sm font-semibold text-slate-800">Documento de identidad</label><Input id="natural-document" type="text" autoComplete="off" placeholder="Cédula o documento" value={documentId} onChange={(event) => setDocumentId(event.target.value)} required minLength={5} /></div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="space-y-1.5"><label htmlFor="natural-email" className="text-sm font-semibold text-slate-800">Correo electrónico</label><Input id="natural-email" leftIcon={<Mail className="h-4 w-4" />} type="email" autoComplete="email" placeholder="tu.correo@gmail.com" value={email} onChange={(event) => setEmail(event.target.value)} required /></div>
+                    <div className="space-y-1.5"><label htmlFor="natural-phone" className="text-sm font-semibold text-slate-800">Teléfono <span className="font-normal text-slate-600">(opcional)</span></label><Input id="natural-phone" type="tel" autoComplete="tel" placeholder="300 000 0000" value={phone} onChange={(event) => setPhone(event.target.value)} /></div>
+                  </div>
+                </>
               )}
 
-              <Button
-                type="submit"
-                variant="primary"
-                size="lg"
-                fullWidth
-                isLoading={isLoading}
-                className="mt-2"
-              >
-                Iniciar sesión <ArrowRight className="w-4 h-4" />
-              </Button>
+              {mode === 'login' && <div className="space-y-1.5"><label htmlFor="login-email" className="text-sm font-semibold text-slate-800">Correo electrónico</label><Input id="login-email" leftIcon={<Mail className="h-4 w-4" />} type="email" autoComplete="email" placeholder="nombre@correo.com" value={email} onChange={(event) => setEmail(event.target.value)} required /></div>}
+
+              <div className="relative space-y-1.5">
+                <label htmlFor="login-password" className="text-sm font-semibold text-slate-800">{mode === 'register' ? 'Crea una contraseña' : 'Contraseña'}</label>
+                <Input id="login-password" leftIcon={<Lock className="h-4 w-4" />} type={showPassword ? 'text' : 'password'} autoComplete={mode === 'register' ? 'new-password' : 'current-password'} placeholder={mode === 'register' ? 'Mínimo 8 caracteres' : 'Tu contraseña'} value={password} onChange={(event) => setPassword(event.target.value)} className="pr-12" minLength={mode === 'register' ? 8 : undefined} required />
+                <button type="button" onClick={() => setShowPassword((visible) => !visible)} className="absolute right-3 top-8 rounded p-1 text-slate-600 hover:text-slate-950" aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}>{showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button>
+              </div>
+
+              {mode === 'register' && (
+                <>
+                  <div className="space-y-1.5"><label htmlFor="password-confirmation" className="text-sm font-semibold text-slate-800">Confirma la contraseña</label><Input id="password-confirmation" type={showPassword ? 'text' : 'password'} autoComplete="new-password" placeholder="Escríbela nuevamente" value={passwordConfirmation} onChange={(event) => setPasswordConfirmation(event.target.value)} required minLength={8} /></div>
+                  <label className="flex items-start gap-2.5 text-sm leading-5 text-slate-700"><input type="checkbox" checked={acceptedTerms} onChange={(event) => setAcceptedTerms(event.target.checked)} required className="mt-1 h-4 w-4 accent-teal-800" /><span>Acepto el tratamiento de mis datos personales para crear y administrar mi espacio de trabajo.</span></label>
+                </>
+              )}
+
+              {error && <div className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-3 text-sm leading-5 text-rose-950" role="alert">{error}</div>}
+              <Button type="submit" variant="primary" size="lg" fullWidth isLoading={isLoading}>{mode === 'register' ? 'Crear mi espacio personal' : 'Iniciar sesión'} <ArrowRight className="h-4 w-4" /></Button>
             </form>
 
-            {/* Divider */}
-            <div className="relative my-6">
-              <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t border-slate-200"></span>
-              </div>
-              <span className="relative flex justify-center text-xs uppercase font-medium text-slate-400 bg-white px-2">
-                o continúa con
-              </span>
-            </div>
+            <div className="relative my-6"><div className="absolute inset-0 flex items-center"><span className="w-full border-t border-slate-200" /></div><span className="relative flex justify-center bg-white px-2 text-xs font-medium uppercase text-slate-600">o continúa con Google</span></div>
+            <div className="flex justify-center"><GoogleSignInButton onClick={handleGoogleSignIn} disabled={isGoogleLoading} label={isGoogleLoading ? 'Verificando cuenta…' : 'Continuar con Google'} /></div>
+            <p className="mt-3 text-center text-xs leading-5 text-slate-600">Google crea o recupera tu espacio personal. Las cuentas SENA reconocidas conservan su rol institucional.</p>
 
-            {/* Demo credentials info */}
-            <div className="space-y-2">
-              <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">Acceso rápido:</p>
-              <div className="space-y-1.5">
-                {demoCredentials.map((cred) => (
-                  <div
-                    key={cred.email}
-                    className="flex items-center gap-3 px-3 py-2 rounded-lg border border-slate-200 bg-slate-50/50 cursor-pointer hover:bg-slate-100 transition-colors group"
-                    onClick={() => {
-                      setEmail(cred.email);
-                      setPassword(cred.password);
-                    }}
-                  >
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white ${cred.color} shadow-sm`}>
-                      <span className="text-[10px] font-bold">{cred.role.charAt(0)}</span>
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs font-medium text-slate-700 truncate">{cred.role}</p>
-                      <p className="text-[10px] text-slate-500 truncate">{cred.email}</p>
-                    </div>
-                    <div className="text-xs text-slate-400">{cred.password}</div>
-                  </div>
-                ))}
+            {import.meta.env.DEV && (
+              <div className="mt-6 border-t border-slate-200 pt-4">
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-600">Cuentas de demostración</p>
+                <div className="grid gap-1.5 sm:grid-cols-3">
+                  {demoCredentials.map((credential) => <button type="button" key={credential.email} onClick={() => { setMode('login'); setEmail(credential.email); setPassword(credential.password); setError(''); }} className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-left hover:bg-slate-100"><span className={`mb-1 inline-block h-2 w-2 rounded-full ${credential.color}`} /><span className="block text-xs font-semibold text-slate-800">{credential.role}</span><span className="block truncate text-[10px] text-slate-600">{credential.email}</span></button>)}
+                </div>
               </div>
-            </div>
+            )}
           </CardBody>
         </Card>
-
-        {/* Footer */}
-        <div className="mt-6 text-center">
-          <p className="text-xs text-slate-500">
-            © {new Date().getFullYear()} INAMOC - Sistema de Nómina SENA
-          </p>
-        </div>
+        <p className="mt-5 text-center text-xs text-slate-600">© {new Date().getFullYear()} INAMOC · Nómina SENA</p>
       </div>
     </div>
   );

@@ -1,4 +1,5 @@
-export type UserRole = 'ADMINISTRADOR' | 'INSTRUCTOR' | 'ESTUDIANTE';
+import type { UserRole } from './payroll.ts';
+export type { UserRole } from './payroll.ts';
 
 export interface User {
   id: string;
@@ -20,21 +21,32 @@ export interface LoginCredentials {
   password: string;
 }
 
+export interface NaturalPersonRegistration {
+  fullName: string;
+  documentId: string;
+  email: string;
+  phone: string;
+  password: string;
+  passwordConfirmation: string;
+  acceptedTerms: boolean;
+}
+
 export interface LoginResponse {
   user: User;
-  token: string;
 }
 
 export const ROLE_LABELS: Record<UserRole, string> = {
   ADMINISTRADOR: 'Administrador',
   INSTRUCTOR: 'Instructor',
   ESTUDIANTE: 'Estudiante',
+  PERSONA_NATURAL: 'Persona natural',
 };
 
 export const ROLE_COLORS: Record<UserRole, string> = {
   ADMINISTRADOR: 'bg-emerald-500/10 text-emerald-700 border-emerald-200',
   INSTRUCTOR: 'bg-blue-500/10 text-blue-700 border-blue-200',
   ESTUDIANTE: 'bg-amber-500/10 text-amber-700 border-amber-200',
+  PERSONA_NATURAL: 'bg-violet-500/10 text-violet-800 border-violet-200',
 };
 
 export const DEFAULT_USER: User = {
