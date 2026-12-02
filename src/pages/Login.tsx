@@ -54,6 +54,7 @@ export function Login() {
       const google = await googleIdentitySignIn();
       await loginWithGoogle(google.idToken);
     } catch (requestError) {
+      console.error('[Login] Google sign-in error real:', requestError);
       setError(explainGoogleAuthError(requestError));
     } finally {
       setIsGoogleLoading(false);

@@ -225,6 +225,7 @@ export function GoogleDriveView({
         onNotify('Conectado con Google Drive correctamente');
       }
     } catch (err) {
+      console.error('[GoogleDriveView] Google sign-in error real:', err);
       setAuthError(explainGoogleAuthError(err));
     } finally {
       setIsLoggingIn(false);

@@ -66,6 +66,7 @@ export function GoogleWorkspaceView({
         onNotify('Conectado con Google Workspace (Drive, Sheets, Docs y Gmail)');
       }
     } catch (err) {
+      console.error('[GoogleWorkspaceView] Google sign-in error real:', err);
       setAuthError(explainGoogleAuthError(err));
     } finally {
       setIsLoggingIn(false);
