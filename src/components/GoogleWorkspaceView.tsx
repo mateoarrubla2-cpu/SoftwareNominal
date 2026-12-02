@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import type { User } from 'firebase/auth';
 import {
   FileSpreadsheet,
   FileText,
@@ -9,11 +8,8 @@ import {
 } from 'lucide-react';
 import {
   getAccessToken,
-  getCurrentGoogleUser,
-  explainFirebaseAuthError,
+  explainGoogleAuthError,
   googleSignIn,
-  initAuth,
-  logoutGoogle,
 } from '../lib/googleAuth.ts';
 import type {
   LegislationParams,
@@ -44,32 +40,19 @@ export function GoogleWorkspaceView({
   const [activeSubTab, setActiveSubTab] = useState<WorkspaceTab>('drive');
   const [needsAuth, setNeedsAuth] = useState(true);
   const [token, setToken] = useState<string | null>(null);
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<{ email: string; displayName: string } | null>(null);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
   useEffect(() => {
-    void getAccessToken().then((existing) => {
+    const checkToken = async () => {
+      const existing = await getAccessToken();
       if (existing) {
         setToken(existing);
-        setUser(getCurrentGoogleUser());
         setNeedsAuth(false);
       }
-    });
-
-    const unsub = initAuth(
-      (signedUser, activeToken) => {
-        setUser(signedUser);
-        setToken(activeToken);
-        setNeedsAuth(false);
-      },
-      () => {
-        setUser(null);
-        setToken(null);
-        setNeedsAuth(true);
-      },
-    );
-    return () => unsub();
+    };
+    void checkToken();
   }, []);
 
   async function handleLogin() {
@@ -79,19 +62,17 @@ export function GoogleWorkspaceView({
       const result = await googleSignIn();
       if (result) {
         setToken(result.accessToken);
-        setUser(result.user);
         setNeedsAuth(false);
         onNotify('Conectado con Google Workspace (Drive, Sheets, Docs y Gmail)');
       }
     } catch (err) {
-      setAuthError(explainFirebaseAuthError(err));
+      setAuthError(explainGoogleAuthError(err));
     } finally {
       setIsLoggingIn(false);
     }
   }
 
   async function handleLogout() {
-    await logoutGoogle();
     setToken(null);
     setUser(null);
     setNeedsAuth(true);
@@ -106,7 +87,7 @@ export function GoogleWorkspaceView({
     );
   }
 
-  const activeUser = user ?? getCurrentGoogleUser();
+  const activeUser = user ?? null;
 
   if (needsAuth || !token) {
     return (

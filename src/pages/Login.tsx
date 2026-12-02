@@ -5,7 +5,7 @@ import { Button } from '../components/ui/Button.tsx';
 import { Card, CardBody } from '../components/ui/Card.tsx';
 import { Input } from '../components/ui/Input.tsx';
 import { GoogleSignInButton } from '../components/GoogleSignInButton.tsx';
-import { explainFirebaseAuthError, googleIdentitySignIn } from '../lib/googleAuth.ts';
+import { explainGoogleAuthError, googleIdentitySignIn } from '../lib/googleAuth.ts';
 
 const demoCredentials = [
   { role: 'Administrador', email: 'admin@inamoc.edu.co', password: 'admin123', color: 'bg-emerald-700' },
@@ -54,7 +54,7 @@ export function Login() {
       const google = await googleIdentitySignIn();
       await loginWithGoogle(google.idToken);
     } catch (requestError) {
-      setError(explainFirebaseAuthError(requestError));
+      setError(explainGoogleAuthError(requestError));
     } finally {
       setIsGoogleLoading(false);
     }

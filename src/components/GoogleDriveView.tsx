@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
-import type { User } from 'firebase/auth';
 import {
   ChevronRight,
   CloudUpload,
@@ -27,11 +26,8 @@ import {
 } from '../lib/exportEngine.ts';
 import {
   getAccessToken,
-  getCurrentGoogleUser,
   googleSignIn,
-  explainFirebaseAuthError,
-  initAuth,
-  logoutGoogle,
+  explainGoogleAuthError,
 } from '../lib/googleAuth.ts';
 import {
   createDriveFolder,
@@ -119,7 +115,7 @@ export function GoogleDriveView({
 }: GoogleDriveViewProps) {
   const [needsAuth, setNeedsAuth] = useState(!embeddedToken);
   const [token, setToken] = useState<string | null>(embeddedToken ?? null);
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<{ email: string; displayName: string } | null>(null);
   const [about, setAbout] = useState<DriveAboutResponse | null>(null);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -152,19 +148,14 @@ export function GoogleDriveView({
       setNeedsAuth(false);
       return;
     }
-    const unsub = initAuth(
-      (signedUser, activeToken) => {
-        setUser(signedUser);
-        setToken(activeToken);
+    const checkToken = async () => {
+      const existing = await getAccessToken();
+      if (existing) {
+        setToken(existing);
         setNeedsAuth(false);
-      },
-      () => {
-        setUser(null);
-        setToken(null);
-        setNeedsAuth(true);
-      },
-    );
-    return () => unsub();
+      }
+    };
+    void checkToken();
   }, [embeddedToken]);
 
   const loadDriveData = useCallback(
@@ -230,19 +221,17 @@ export function GoogleDriveView({
       const result = await googleSignIn();
       if (result) {
         setToken(result.accessToken);
-        setUser(result.user);
         setNeedsAuth(false);
         onNotify('Conectado con Google Drive correctamente');
       }
     } catch (err) {
-      setAuthError(explainFirebaseAuthError(err));
+      setAuthError(explainGoogleAuthError(err));
     } finally {
       setIsLoggingIn(false);
     }
   }
 
   async function handleLogout() {
-    await logoutGoogle();
     setToken(null);
     setUser(null);
     setAbout(null);
@@ -411,7 +400,7 @@ export function GoogleDriveView({
     }
   }
 
-  const activeUser = user ?? getCurrentGoogleUser();
+  const activeUser = user ?? null;
 
   if (needsAuth || !token) {
     return (

@@ -1,141 +1,166 @@
-import { initializeApp } from 'firebase/app';
-import {
-  getAuth,
-  GoogleAuthProvider,
-  onAuthStateChanged,
-  signInWithPopup,
-  type User,
-} from 'firebase/auth';
 import firebaseConfig from '../../firebase-applet-config.json';
 
+const CLIENT_ID = firebaseConfig.oAuthClientId
+  ?? '1092265636021-8btr2oeh6kr71k34rg2h9jv5epufam50.apps.googleusercontent.com';
+
 export const SCOPES = [
+  'openid',
+  'email',
+  'profile',
   'https://www.googleapis.com/auth/drive',
-  'https://www.googleapis.com/auth/drive.activity',
-  'https://www.googleapis.com/auth/drive.activity.readonly',
-  'https://www.googleapis.com/auth/drive.appdata',
-  'https://www.googleapis.com/auth/drive.apps.readonly',
   'https://www.googleapis.com/auth/drive.file',
-  'https://www.googleapis.com/auth/drive.install',
-  'https://www.googleapis.com/auth/drive.meet.readonly',
-  'https://www.googleapis.com/auth/drive.metadata',
-  'https://www.googleapis.com/auth/drive.metadata.readonly',
-  'https://www.googleapis.com/auth/drive.photos.readonly',
   'https://www.googleapis.com/auth/drive.readonly',
-  'https://www.googleapis.com/auth/drive.scripts',
-  'https://www.googleapis.com/auth/documents',
-  'https://www.googleapis.com/auth/documents.readonly',
-  'https://mail.google.com/',
-  'https://www.googleapis.com/auth/gmail.addons.current.action.compose',
-  'https://www.googleapis.com/auth/gmail.addons.current.message.action',
-  'https://www.googleapis.com/auth/gmail.addons.current.message.metadata',
-  'https://www.googleapis.com/auth/gmail.addons.current.message.readonly',
-  'https://www.googleapis.com/auth/gmail.compose',
-  'https://www.googleapis.com/auth/gmail.insert',
-  'https://www.googleapis.com/auth/gmail.labels',
-  'https://www.googleapis.com/auth/gmail.metadata',
-  'https://www.googleapis.com/auth/gmail.modify',
-  'https://www.googleapis.com/auth/gmail.readonly',
-  'https://www.googleapis.com/auth/gmail.send',
-  'https://www.googleapis.com/auth/gmail.settings.basic',
-  'https://www.googleapis.com/auth/gmail.settings.sharing',
+  'https://www.googleapis.com/auth/drive.metadata',
   'https://www.googleapis.com/auth/spreadsheets',
   'https://www.googleapis.com/auth/spreadsheets.readonly',
+  'https://www.googleapis.com/auth/gmail.readonly',
+  'https://www.googleapis.com/auth/documents',
+  'https://www.googleapis.com/auth/documents.readonly',
 ] as const;
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-
-const provider = new GoogleAuthProvider();
-for (const scope of SCOPES) {
-  provider.addScope(scope);
-}
-provider.setCustomParameters({
-  prompt: 'select_account',
-});
-
-const identityProvider = new GoogleAuthProvider();
-identityProvider.setCustomParameters({ prompt: 'select_account' });
-
-let isSigningIn = false;
+let gisiLoaded = false;
+let gisiLoadPromise: Promise<void> | null = null;
 let cachedAccessToken: string | null = null;
 
-export const initAuth = (
-  onAuthSuccess?: (user: User, token: string) => void,
-  onAuthFailure?: () => void,
-) => {
-  return onAuthStateChanged(auth, (user: User | null) => {
-    if (user) {
-      if (cachedAccessToken) {
-        onAuthSuccess?.(user, cachedAccessToken);
-      } else if (!isSigningIn) {
-        cachedAccessToken = null;
-        onAuthFailure?.();
-      }
-    } else {
-      cachedAccessToken = null;
-      onAuthFailure?.();
+function loadGisi(): Promise<void> {
+  if (gisiLoaded) return Promise.resolve();
+  if (gisiLoadPromise) return gisiLoadPromise;
+  gisiLoadPromise = new Promise((resolve, reject) => {
+    const existing = document.querySelector<HTMLScriptElement>(
+      'script[src="https://accounts.google.com/gsi/client"]',
+    );
+    if (existing) {
+      existing.onload = () => {
+        gisiLoaded = true;
+        resolve();
+      };
+      existing.onerror = () =>
+        reject(new Error('No se pudo cargar Google Identity Services'));
+      return;
     }
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.defer = true;
+    script.onload = () => {
+      gisiLoaded = true;
+      resolve();
+    };
+    script.onerror = () =>
+      reject(new Error('No se pudo cargar Google Identity Services'));
+    document.head.appendChild(script);
   });
-};
+  return gisiLoadPromise;
+}
 
-export const googleSignIn = async (): Promise<{
-  user: User;
-  accessToken: string;
-} | null> => {
-  try {
-    isSigningIn = true;
-    const result = await signInWithPopup(auth, provider);
-    const credential = GoogleAuthProvider.credentialFromResult(result);
-    if (!credential?.accessToken) {
-      throw new Error(
-        'No se pudo obtener el token de acceso de Google Workspace.',
-      );
-    }
-    cachedAccessToken = credential.accessToken;
-    return { user: result.user, accessToken: cachedAccessToken };
-  } finally {
-    isSigningIn = false;
+function ensureGisi() {
+  if (
+    typeof window === 'undefined' ||
+    !(window as any).google?.accounts?.id
+  ) {
+    throw new Error('Google Identity Services no está disponible.');
   }
-};
+}
 
 export const googleIdentitySignIn = async (): Promise<{
   idToken: string;
   email: string;
   displayName: string;
 }> => {
-  const result = await signInWithPopup(auth, identityProvider);
-  const idToken = await result.user.getIdToken();
-  return {
-    idToken,
-    email: result.user.email ?? '',
-    displayName: result.user.displayName ?? '',
-  };
+  await loadGisi();
+  ensureGisi();
+  return new Promise((resolve, reject) => {
+    (window as any).google.accounts.id.requestIdToken({
+      client_id: CLIENT_ID,
+      callback: (response: any) => {
+        if (response.error) {
+          reject(
+            new Error(
+              response.error ||
+                'Error de Google Identity Services al iniciar sesión.',
+            ),
+          );
+          return;
+        }
+        const idToken = response.credential;
+        if (!idToken) {
+          reject(
+            new Error(
+              'No se obtuvo el token de identidad de Google.',
+            ),
+          );
+          return;
+        }
+        let email = '';
+        let displayName = '';
+        try {
+          const payload = JSON.parse(atob(idToken.split('.')[1]));
+          email = payload.email ?? '';
+          displayName = payload.name ?? payload.given_name ?? '';
+        } catch {
+          // Ignora errores de parseo del JWT (solo se usa para mostrar datos).
+        }
+        resolve({ idToken, email, displayName });
+      },
+      prompt: 'select_account',
+    });
+  });
 };
 
-export function explainFirebaseAuthError(error: unknown): string {
-  const firebaseError = error as { code?: string; message?: string };
-  if (firebaseError?.code === 'auth/unauthorized-domain') {
-    const hostname = typeof window !== 'undefined' ? window.location.hostname : '(dominio actual)';
-    return `Firebase bloqueó el inicio de sesión desde “${hostname}”. Debes autorizar ese dominio en Firebase Console → Authentication → Settings → Authorized domains. Agrega solo el hostname, sin protocolo ni puerto (por ejemplo, localhost). En producción añade también el dominio publicado. Luego recarga la app e intenta nuevamente.`;
-  }
-  if (firebaseError?.code === 'auth/popup-blocked') {
-    return 'El navegador bloqueó la ventana de Google. Permite ventanas emergentes para este sitio e inténtalo nuevamente.';
-  }
-  if (firebaseError?.code === 'auth/popup-closed-by-user') {
-    return 'Se cerró la ventana de Google antes de terminar el inicio de sesión.';
-  }
-  return firebaseError?.message ?? 'No se pudo completar el inicio de sesión con Google.';
-}
+export const googleSignIn = async (): Promise<{
+  accessToken: string;
+} | null> => {
+  await loadGisi();
+  ensureGisi();
+  return new Promise((resolve, reject) => {
+    (window as any).google.accounts.id.requestAccessToken({
+      client_id: CLIENT_ID,
+      scope: SCOPES.join(' '),
+      callback: (response: any) => {
+        if (response.error) {
+          reject(
+            new Error(
+              response.error ||
+                'Error al solicitar acceso a Google Workspace.',
+            ),
+          );
+          return;
+        }
+        const accessToken = response.access_token;
+        if (!accessToken) {
+          reject(
+            new Error(
+              'No se obtuvo el token de acceso de Google Workspace.',
+            ),
+          );
+          return;
+        }
+        cachedAccessToken = accessToken;
+        resolve({ accessToken });
+      },
+    });
+  });
+};
 
 export const getAccessToken = async (): Promise<string | null> => {
   return cachedAccessToken;
 };
 
-export const getCurrentGoogleUser = (): User | null => {
-  return auth.currentUser;
-};
-
-export const logoutGoogle = async (): Promise<void> => {
-  await auth.signOut();
-  cachedAccessToken = null;
-};
+export function explainGoogleAuthError(error: unknown): string {
+  const msg = error instanceof Error ? error.message : String(error);
+  const lower = msg.toLowerCase();
+  if (
+    lower.includes('idpiframe_initialization_failed') ||
+    lower.includes('not allowed') ||
+    lower.includes('unauthorized')
+  ) {
+    return 'Google bloqueó el inicio de sesión desde este dominio. Agrega localhost a los orígenes autorizados (Authorized JavaScript origins) en Google Cloud Console y recarga la app.';
+  }
+  if (lower.includes('popup') || lower.includes('ventana')) {
+    return 'El navegador bloqueó la ventana emergente de Google. Permite ventanas emergentes para este sitio e inténtalo nuevamente.';
+  }
+  if (lower.includes('user cancelled') || lower.includes('canceló')) {
+    return 'Se canceló el inicio de sesión con Google.';
+  }
+  return msg || 'No se pudo completar el inicio de sesión con Google.';
+}
