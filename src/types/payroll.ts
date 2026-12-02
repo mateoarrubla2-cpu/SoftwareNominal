@@ -1,4 +1,4 @@
-export type UserRole = 'ADMINISTRADOR' | 'INSTRUCTOR' | 'ESTUDIANTE';
+export type UserRole = 'ADMINISTRADOR' | 'INSTRUCTOR' | 'ESTUDIANTE' | 'PERSONA_NATURAL';
 
 export type Department =
   | 'Investigación Textil'
@@ -40,6 +40,10 @@ export interface CompanyConfig {
   city: string;
   activeYear: number;
   defaultFrequency: PayrollFrequency;
+  ciiuCode?: string;
+  ciiuDescription?: string;
+  ciiuSector?: string;
+  ciiuFunction?: string;
 }
 
 export type BenefitCategory =
@@ -77,6 +81,8 @@ export interface Employee {
   compensatedVacationDays: number;
   status: EmployeeStatus;
   benefitIds: string[];
+  ciiuCode?: string;
+  ciiuActivity?: string;
 }
 
 export interface OvertimeHours {
@@ -336,6 +342,16 @@ export interface SenaGlobalStats {
   totalPayslipsAcrossWorkspaces: number;
 }
 
+export interface NaturalPersonAccount {
+  id: string;
+  fullName: string;
+  documentId: string;
+  email: string;
+  phone: string;
+  createdAt: string;
+  active: boolean;
+}
+
 export interface SenaPlatformState {
   schemaVersion: number;
   instructors: SenaInstructor[];
@@ -353,6 +369,7 @@ export interface ScopedPlatformResponse {
   instructors: SenaInstructor[];
   fichas: SenaFicha[];
   students: SenaStudent[];
+  naturalPersons: NaturalPersonAccount[];
   workspaces: Record<string, PayrollDatabase>;
   workspaceSummaries: Record<string, WorkspaceSummary>;
 }

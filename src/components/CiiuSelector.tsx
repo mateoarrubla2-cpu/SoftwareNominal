@@ -1,0 +1,235 @@
+import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react';
+import { Check, ChevronDown, LoaderCircle, Search } from 'lucide-react';
+
+export interface CiiuActivity {
+  code: string;
+  description: string;
+  function: string;
+}
+
+interface CiiuSearchResponse {
+  source: string;
+  sourceUrl: string;
+  dataset: string;
+  total: number;
+  activities: CiiuActivity[];
+  error?: string;
+}
+
+interface CiiuSelectorProps {
+  value: CiiuActivity | null;
+  onChange: (activity: CiiuActivity | null) => void;
+  label?: string;
+  hint?: string;
+  required?: boolean;
+}
+
+export function CiiuSelector({
+  value,
+  onChange,
+  label = 'Actividad económica CIIU',
+  hint = 'Catálogo publicado por Positiva en Datos Abiertos Colombia, basado en referencias DANE/DIAN.',
+  required = false,
+}: CiiuSelectorProps) {
+  const [query, setQuery] = useState(value ? `${value.code} · ${value.description}` : '');
+  const [activities, setActivities] = useState<CiiuActivity[]>([]);
+  const [total, setTotal] = useState(0);
+  const [source, setSource] = useState('Datos Abiertos Colombia');
+  const [sourceUrl, setSourceUrl] = useState('https://www.datos.gov.co/d/nuke-fusu');
+  const [isOpen, setIsOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const previousSelectionText = useRef(value ? `${value.code} · ${value.description}` : '');
+
+  useEffect(() => {
+    const selectionText = value ? `${value.code} · ${value.description}` : '';
+    if (selectionText) {
+      setQuery(selectionText);
+      previousSelectionText.current = selectionText;
+    } else {
+      if (previousSelectionText.current && query === previousSelectionText.current) setQuery('');
+      previousSelectionText.current = '';
+    }
+  }, [value?.code, value?.description]);
+
+  useEffect(() => {
+    const normalized = query.trim();
+    if (!isOpen || normalized.length < 2 || (value && normalized === `${value.code} · ${value.description}`)) {
+      setActivities([]);
+      setTotal(0);
+      setLoading(false);
+      setError(null);
+      return;
+    }
+
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const response = await fetch(`/api/catalogs/ciiu?q=${encodeURIComponent(normalized)}`, {
+          signal: controller.signal,
+        });
+        const payload = (await response.json().catch(() => ({}))) as CiiuSearchResponse;
+        if (!response.ok) throw new Error(payload.error ?? 'No se pudo consultar el catálogo CIIU.');
+        setActivities(payload.activities ?? []);
+        setTotal(payload.total ?? 0);
+        setSource(payload.source ?? 'Datos Abiertos Colombia');
+        setSourceUrl(payload.sourceUrl ?? 'https://www.datos.gov.co/d/nuke-fusu');
+        setActiveIndex(-1);
+      } catch (requestError) {
+        if (controller.signal.aborted) return;
+        setActivities([]);
+        setTotal(0);
+        setError(requestError instanceof Error ? requestError.message : 'Error consultando CIIU.');
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }, 250);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [isOpen, query, value]);
+
+  function selectActivity(activity: CiiuActivity) {
+    onChange(activity);
+    setQuery(`${activity.code} · ${activity.description}`);
+    setIsOpen(false);
+    setActivities([]);
+    setActiveIndex(-1);
+  }
+
+  function handleChange(event: ChangeEvent<HTMLInputElement>) {
+    const next = event.target.value;
+    setQuery(next);
+    setIsOpen(true);
+    if (value && next !== `${value.code} · ${value.description}`) onChange(null);
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === 'Escape') {
+      setIsOpen(false);
+      return;
+    }
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      setIsOpen(true);
+      setActiveIndex((index) => Math.min(index + 1, activities.length - 1));
+    }
+    if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      setActiveIndex((index) => Math.max(index - 1, 0));
+    }
+    if (event.key === 'Enter' && activeIndex >= 0 && activities[activeIndex]) {
+      event.preventDefault();
+      selectActivity(activities[activeIndex]);
+    }
+  }
+
+  return (
+    <div className="relative">
+      <label className="mb-1.5 block text-sm font-medium text-slate-800">
+        {label}{required && <span className="ml-1 text-rose-700" aria-hidden="true">*</span>}
+      </label>
+      <div className={`relative rounded-lg border bg-white transition-colors ${isOpen ? 'border-teal-700 ring-2 ring-teal-700/10' : 'border-slate-300'}`}>
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
+        <input
+          type="search"
+          value={query}
+          onChange={handleChange}
+          onFocus={() => setIsOpen(true)}
+          onBlur={() => window.setTimeout(() => setIsOpen(false), 150)}
+          onKeyDown={handleKeyDown}
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={isOpen}
+          aria-controls="ciiu-options"
+          aria-label={label}
+          aria-required={required}
+          placeholder="Busca por código o nombre de actividad…"
+          className="w-full rounded-lg bg-transparent py-3 pl-10 pr-10 text-base text-slate-900 outline-none placeholder:text-slate-500"
+        />
+        {loading ? (
+          <LoaderCircle className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-teal-700" aria-label="Buscando actividades" />
+        ) : (
+          <ChevronDown className={`pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500 transition-transform ${isOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+        )}
+      </div>
+      <p className="mt-1.5 text-xs leading-5 text-slate-600">{hint}</p>
+
+      {isOpen && (
+        <div className="mt-2 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_16px_40px_-18px_rgba(15,23,42,0.38)]">
+          {query.trim().length < 2 ? (
+            <p className="px-4 py-4 text-sm text-slate-600">Escribe al menos 2 caracteres para buscar en el catálogo oficial.</p>
+          ) : loading ? (
+            <div className="flex items-center gap-2 px-4 py-4 text-sm text-slate-600">
+              <LoaderCircle className="h-4 w-4 animate-spin text-teal-700" />
+              Consultando actividades…
+            </div>
+          ) : error ? (
+            <div className="px-4 py-4 text-sm text-rose-800" role="alert">
+              <p>{error}</p>
+              <button type="button" className="mt-2 font-semibold text-teal-800 underline underline-offset-2" onMouseDown={(event) => event.preventDefault()} onClick={() => setQuery((current) => `${current} `)}>
+                Reintentar búsqueda
+              </button>
+            </div>
+          ) : activities.length === 0 ? (
+            <p className="px-4 py-4 text-sm text-slate-600">No hay actividades coincidentes. Prueba otro código o nombre.</p>
+          ) : (
+            <>
+              <div className="flex flex-col gap-1 border-b border-slate-100 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-xs font-semibold text-slate-700">{total} resultado{total === 1 ? '' : 's'}</p>
+                <a className="text-xs text-teal-800 underline underline-offset-2" href={sourceUrl} target="_blank" rel="noreferrer">{source}</a>
+              </div>
+              <div id="ciiu-options" role="listbox" aria-label="Actividades económicas">
+                {activities.map((activity, index) => (
+                  <div key={`${activity.code}-${activity.description}`}>
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={value?.code === activity.code}
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => selectActivity(activity)}
+                      onMouseEnter={() => setActiveIndex(index)}
+                      className={`w-full px-4 py-3 text-left transition-colors ${activeIndex === index ? 'bg-teal-50' : 'hover:bg-slate-50'}`}
+                    >
+                      <span className="flex items-start justify-between gap-3">
+                        <span className="min-w-0">
+                          <span className="block text-sm font-semibold text-slate-900">{activity.description}</span>
+                          <span className="mt-1 block text-xs text-slate-600">Descripción funcional · catálogo basado en DANE/DIAN</span>
+                        </span>
+                        <span className="flex shrink-0 items-center gap-1.5 rounded-md bg-slate-100 px-2 py-1 font-mono text-xs font-semibold text-slate-700">
+                          {activity.code}
+                          {value?.code === activity.code && <Check className="h-3.5 w-3.5 text-teal-700" />}
+                        </span>
+                      </span>
+                    </button>
+                  </div>
+                ))}
+              </div>
+              {total > activities.length && (
+                <p className="border-t border-slate-100 px-4 py-2 text-xs text-slate-500">Se muestran las primeras {activities.length} coincidencias. Afina la búsqueda para encontrar una actividad específica.</p>
+              )}
+            </>
+          )}
+        </div>
+      )}
+
+      {value && !isOpen && (
+        <div className="mt-2 rounded-lg border border-teal-200 bg-teal-50/70 px-3.5 py-3" aria-live="polite">
+          <div className="flex items-start gap-2.5">
+            <Check className="mt-0.5 h-4 w-4 shrink-0 text-teal-800" aria-hidden="true" />
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-teal-900">Actividad económica seleccionada</p>
+              <p className="mt-1 text-sm font-medium leading-5 text-slate-900">{value.description}</p>
+              <p className="mt-1 text-xs text-slate-700">Código CIIU <span className="font-mono font-semibold">{value.code}</span> · Función: {value.function}</p>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

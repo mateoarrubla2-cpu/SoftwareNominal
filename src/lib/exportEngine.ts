@@ -466,12 +466,17 @@ function buildPayrollWorkbook(
   period: PayrollPeriod,
 ): XLSX.WorkBook {
   const wb = XLSX.utils.book_new();
+  const employeeMap = new Map(db.employees.map((employee) => [employee.id, employee]));
 
-  const payrollRows = period.payslips.map((p) => ({
+  const payrollRows = period.payslips.map((p) => {
+    const employee = employeeMap.get(p.employeeId);
+    return {
     Comprobante: p.receiptNumber,
     Cédula: p.employeeDocumentId,
     Colaborador: p.employeeName,
     Cargo: p.employeeRole,
+    'Código CIIU': employee?.ciiuCode ?? '',
+    'Actividad económica CIIU': employee?.ciiuActivity ?? '',
     Departamento: p.department,
     Periodicidad: p.frequency,
     'Salario Básico': p.baseSalaryPeriod,
@@ -488,7 +493,8 @@ function buildPayrollWorkbook(
     'Total Deducciones': p.totalDeductions,
     'Neto a Pagar': p.netPay,
     Estado: p.paymentStatus,
-  }));
+    };
+  });
   XLSX.utils.book_append_sheet(
     wb,
     XLSX.utils.json_to_sheet(payrollRows),
@@ -503,6 +509,8 @@ function buildPayrollWorkbook(
       const calc = calculateSocialBenefitsForEmployee(emp, leg);
       return {
         Colaborador: emp.fullName,
+        'Código CIIU': emp.ciiuCode ?? '',
+        'Actividad económica CIIU': emp.ciiuActivity ?? '',
         Departamento: emp.department,
         'Salario Base': calc.baseSalary,
         'Aux. Transporte': calc.auxilioTransporte,
@@ -520,10 +528,9 @@ function buildPayrollWorkbook(
     'Prestaciones Sociales',
   );
 
-  const empMap = new Map(db.employees.map((e) => [e.id, e]));
   const vacRows = db.vacations.map((v) => ({
     ID: v.id,
-    Colaborador: empMap.get(v.employeeId)?.fullName ?? v.employeeId,
+    Colaborador: employeeMap.get(v.employeeId)?.fullName ?? v.employeeId,
     Tipo: v.type,
     Inicio: v.startDate,
     Fin: v.endDate,

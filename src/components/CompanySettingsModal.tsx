@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { X } from 'lucide-react';
 import type { CompanyConfig, PayrollFrequency } from '../types/payroll.ts';
+import { CiiuSelector, type CiiuActivity } from './CiiuSelector.tsx';
 
 interface CompanySettingsModalProps {
   open: boolean;
@@ -23,7 +24,20 @@ export function CompanySettingsModal({
   const [defaultFrequency, setDefaultFrequency] = useState<PayrollFrequency>(
     company.defaultFrequency,
   );
+  const [selectedCiiu, setSelectedCiiu] = useState<CiiuActivity | null>(company.ciiuCode ? {
+    code: company.ciiuCode,
+    description: company.ciiuDescription ?? '',
+    function: company.ciiuFunction ?? company.ciiuDescription ?? '',
+  } : null);
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    setSelectedCiiu(company.ciiuCode ? {
+      code: company.ciiuCode,
+      description: company.ciiuDescription ?? '',
+      function: company.ciiuFunction ?? company.ciiuDescription ?? '',
+    } : null);
+  }, [company.ciiuCode, company.ciiuDescription, company.ciiuFunction]);
 
   if (!open) return null;
 
@@ -38,6 +52,9 @@ export function CompanySettingsModal({
         city: city.trim() || company.city,
         activeYear: Number(activeYear) || 2026,
         defaultFrequency,
+        ciiuCode: selectedCiiu?.code,
+        ciiuDescription: selectedCiiu?.description,
+        ciiuFunction: selectedCiiu?.function,
       });
       onClose();
     } catch {
@@ -120,6 +137,8 @@ export function CompanySettingsModal({
               className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
             />
           </div>
+
+          <CiiuSelector value={selectedCiiu} onChange={setSelectedCiiu} />
 
           <div className="grid grid-cols-2 gap-4">
             <div>

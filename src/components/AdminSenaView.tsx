@@ -17,6 +17,7 @@ import type {
   SenaGlobalStats,
   SenaInstructor,
   SenaStudent,
+  NaturalPersonAccount,
   WorkspaceSummary,
 } from '../types/payroll.ts';
 import { StatusIndicator } from './StatusBadge.tsx';
@@ -26,6 +27,7 @@ interface AdminSenaViewProps {
   instructors: SenaInstructor[];
   fichas: SenaFicha[];
   students: SenaStudent[];
+  naturalPersons: NaturalPersonAccount[];
   workspaceSummaries: Record<string, WorkspaceSummary>;
   onCreateInstructor: (payload: {
     fullName: string;
@@ -60,13 +62,14 @@ interface AdminSenaViewProps {
   onInspectWorkspace: (workspaceId: string) => void;
 }
 
-type AdminSubTab = 'instructores' | 'estudiantes' | 'fichas';
+type AdminSubTab = 'instructores' | 'estudiantes' | 'fichas' | 'personas';
 
 export function AdminSenaView({
   stats,
   instructors,
   fichas,
   students,
+  naturalPersons = [],
   workspaceSummaries,
   onCreateInstructor,
   onUpdateInstructor,
@@ -147,6 +150,13 @@ export function AdminSenaView({
       instNameVal.toLowerCase().includes(search.toLowerCase())
     );
   });
+
+  const filteredNaturalPersons = naturalPersons.filter((person) =>
+    [person.fullName, person.email, person.documentId, person.phone]
+      .join(' ')
+      .toLowerCase()
+      .includes(search.toLowerCase()),
+  );
 
   function openNewInstructor() {
     setEditingInst(null);
@@ -443,6 +453,20 @@ export function AdminSenaView({
               }`}
             >
               Grupos / Fichas ({fichas.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setSubTab('personas');
+                setSearch('');
+              }}
+              className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                subTab === 'personas'
+                  ? 'bg-white text-slate-900 shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Personas naturales ({naturalPersons.length})
             </button>
           </div>
 
@@ -758,6 +782,41 @@ export function AdminSenaView({
                     );
                   })
                 )}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {subTab === 'personas' && (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">
+                  <th className="px-4 py-3">Persona natural</th>
+                  <th className="px-4 py-3">Documento</th>
+                  <th className="px-4 py-3">Correo personal</th>
+                  <th className="px-4 py-3">Teléfono</th>
+                  <th className="px-4 py-3">Registro</th>
+                  <th className="px-4 py-3">Estado</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200 text-sm">
+                {filteredNaturalPersons.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="px-4 py-12 text-center text-slate-600">
+                      Aún no hay personas naturales registradas. Sus cuentas aparecerán aquí al crear una cuenta personal.
+                    </td>
+                  </tr>
+                ) : filteredNaturalPersons.map((person) => (
+                  <tr key={person.id} className="hover:bg-slate-50/80">
+                    <td className="px-4 py-3 font-medium text-slate-900">{person.fullName}</td>
+                    <td className="px-4 py-3 font-mono text-slate-700">{person.documentId || 'No informado'}</td>
+                    <td className="px-4 py-3 text-slate-700">{person.email}</td>
+                    <td className="px-4 py-3 text-slate-700">{person.phone || '—'}</td>
+                    <td className="px-4 py-3 text-slate-700">{new Date(person.createdAt).toLocaleDateString('es-CO')}</td>
+                    <td className="px-4 py-3"><StatusIndicator status={person.active ? 'Activo' : 'Retirado'} /></td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>

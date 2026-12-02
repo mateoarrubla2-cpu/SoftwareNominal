@@ -1,5 +1,7 @@
-import { useState, type FormEvent } from 'react';
-import { Pencil, Plus, Search, Trash2, X } from 'lucide-react';
+import { useRef, useState, type FormEvent } from 'react';
+import { Download, FileSpreadsheet, FileUp, Pencil, Plus, Search, Trash2, Upload, X } from 'lucide-react';
+import * as XLSX from 'xlsx';
+import { CiiuSelector, type CiiuActivity } from './CiiuSelector.tsx';
 import {
   calculateAccruedVacationDays,
   formatCOP,
@@ -49,11 +51,17 @@ export function EmployeesView({
   const [modalOpen, setModalOpen] = useState(false);
   const [editingEmployee, setEditingEmployee] = useState<Employee | null>(null);
   const [saving, setSaving] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [importMessage, setImportMessage] = useState<string | null>(null);
+  const [importFile, setImportFile] = useState<File | null>(null);
+  const [isImportDropTarget, setIsImportDropTarget] = useState(false);
+  const importInputRef = useRef<HTMLInputElement | null>(null);
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [documentId, setDocumentId] = useState('');
   const [role, setRole] = useState('');
+  const [ciiuActivity, setCiiuActivity] = useState<CiiuActivity | null>(null);
   const [department, setDepartment] = useState<Department>('Investigación Textil');
   const [contractType, setContractType] = useState<ContractType>('Término Indefinido');
   const [hireDate, setHireDate] = useState('2026-01-15');
@@ -69,6 +77,8 @@ export function EmployeesView({
     const matchesSearch =
       e.fullName.toLowerCase().includes(search.toLowerCase()) ||
       e.role.toLowerCase().includes(search.toLowerCase()) ||
+      (e.ciiuCode ?? '').toLowerCase().includes(search.toLowerCase()) ||
+      (e.ciiuActivity ?? '').toLowerCase().includes(search.toLowerCase()) ||
       e.documentId.includes(search);
     const matchesDept = deptFilter === 'Todos' || e.department === deptFilter;
     return matchesSearch && matchesDept;
@@ -80,6 +90,7 @@ export function EmployeesView({
     setEmail('');
     setDocumentId('');
     setRole('');
+    setCiiuActivity(null);
     setDepartment('Investigación Textil');
     setContractType('Término Indefinido');
     setHireDate(new Date().toISOString().split('T')[0]);
@@ -99,6 +110,11 @@ export function EmployeesView({
     setEmail(emp.email);
     setDocumentId(emp.documentId);
     setRole(emp.role);
+    setCiiuActivity(emp.ciiuCode && emp.ciiuActivity ? {
+      code: emp.ciiuCode,
+      description: emp.ciiuActivity,
+      function: emp.ciiuActivity,
+    } : null);
     setDepartment(emp.department);
     setContractType(emp.contractType);
     setHireDate(emp.hireDate);
@@ -127,6 +143,8 @@ export function EmployeesView({
         email: email.trim(),
         documentId: documentId.trim(),
         role: role.trim(),
+        ciiuCode: ciiuActivity?.code,
+        ciiuActivity: ciiuActivity?.description,
         department,
         contractType,
         hireDate,
@@ -156,6 +174,77 @@ export function EmployeesView({
     }
   }
 
+  async function handleExcelImport(file: File) {
+    setImporting(true);
+    setImportMessage(null);
+    try {
+      const buffer = await file.arrayBuffer();
+      const workbook = XLSX.read(buffer, { type: 'array', cellDates: true });
+      const sheetName = workbook.SheetNames[0];
+      if (!sheetName) throw new Error('El archivo no contiene hojas.');
+      const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(workbook.Sheets[sheetName], { defval: '' });
+      if (!rows.length) throw new Error('La hoja seleccionada está vacía.');
+
+      let imported = 0;
+      let rejected = 0;
+      for (const row of rows) {
+        const fullNameValue = String(row.nombre ?? row.Nombre ?? row.fullName ?? row.full_name ?? '').trim();
+        const documentValue = String(row.documento ?? row.Documento ?? row.documentId ?? row.cedula ?? '').trim();
+        if (!fullNameValue || !documentValue) {
+          rejected += 1;
+          continue;
+        }
+
+        const payload: Omit<Employee, 'id'> = {
+          fullName: fullNameValue,
+          email: String(row.correo ?? row.email ?? '').trim() || `${documentValue}@soy.sena.edu.co`,
+          documentId: documentValue,
+          role: String(row.cargo ?? row.role ?? 'Trabajador').trim(),
+          department: DEPARTMENTS.includes(String(row.area ?? row.department) as Department)
+            ? (String(row.area ?? row.department) as Department)
+            : 'Gestión Administrativa',
+          contractType: 'Término Indefinido',
+          hireDate: String(row.fecha_ingreso ?? row.hireDate ?? new Date().toISOString().split('T')[0]).slice(0, 10),
+          contractEndDate: null,
+          baseSalary: Math.max(0, Number(row.salario_base ?? row.salario ?? row.baseSalary ?? 0) || 0),
+          arlRiskLevel: 1,
+          bankName: 'Bancolombia',
+          bankAccountNumber: '0000',
+          usedVacationDays: 0,
+          compensatedVacationDays: 0,
+          status: String(row.estado ?? row.status ?? 'Activo').toLowerCase().includes('inactiv') ? 'Retirado' : 'Activo',
+          benefitIds: ['BEN-01'],
+          ciiuCode: String(row.ciiu ?? row.ciiuCode ?? row.codigo_ciiu ?? '').trim() || undefined,
+          ciiuActivity: String(row.actividad_ciiu ?? row.ciiuActivity ?? '').trim() || undefined,
+        };
+
+        await onCreateEmployee(payload);
+        imported += 1;
+      }
+
+      setImportMessage(`${imported} trabajador(es) importado(s)${rejected ? ` · ${rejected} fila(s) omitida(s)` : ''}.`);
+      setImportFile(null);
+    } catch (error) {
+      setImportMessage(error instanceof Error ? error.message : 'No fue posible importar el archivo.');
+    } finally {
+      setImporting(false);
+    }
+  }
+
+  function downloadImportTemplate() {
+    const sheet = XLSX.utils.aoa_to_sheet([[
+      'nombre', 'documento', 'correo', 'cargo', 'ciiu', 'actividad_ciiu',
+      'area', 'salario_base', 'fecha_ingreso', 'estado',
+    ]]);
+    sheet['!cols'] = [
+      { wch: 28 }, { wch: 16 }, { wch: 32 }, { wch: 28 }, { wch: 12 },
+      { wch: 52 }, { wch: 28 }, { wch: 16 }, { wch: 16 }, { wch: 14 },
+    ];
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, sheet, 'Trabajadores');
+    XLSX.writeFile(workbook, 'plantilla-trabajadores-inamoc.xlsx');
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -168,7 +257,27 @@ export function EmployeesView({
           </p>
         </div>
 
-        <button
+        <div className="flex items-center gap-2">
+          <input
+            ref={importInputRef}
+            type="file"
+            accept=".xlsx,.xls,.csv"
+            className="sr-only"
+            onChange={(event) => {
+              setImportFile(event.target.files?.[0] ?? null);
+              setImportMessage(null);
+              event.target.value = '';
+            }}
+          />
+          <button
+            type="button"
+            onClick={() => importInputRef.current?.click()}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+          >
+            <Upload className="w-4 h-4" />
+            Importar Excel
+          </button>
+          <button
           type="button"
           onClick={openNewModal}
           className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-teal-700 rounded-md hover:bg-teal-800 cursor-pointer whitespace-nowrap shrink-0"
@@ -176,7 +285,106 @@ export function EmployeesView({
           <Plus className="w-4 h-4" />
           <span>Nuevo Trabajador</span>
         </button>
+        </div>
       </div>
+
+      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white" aria-labelledby="employee-import-title">
+        <div className="flex flex-col gap-3 border-b border-slate-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 id="employee-import-title" className="text-base font-semibold text-slate-900">Importar trabajadores</h2>
+            <p className="mt-1 text-sm text-slate-600">Carga varios registros desde una hoja de cálculo y revisa el resultado antes de continuar.</p>
+          </div>
+          <button
+            type="button"
+            onClick={downloadImportTemplate}
+            className="inline-flex min-h-10 items-center justify-center gap-2 self-start rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 sm:self-auto"
+          >
+            <Download className="h-4 w-4" aria-hidden="true" />
+            Descargar plantilla
+          </button>
+        </div>
+
+        <div className="p-4 sm:p-5">
+          <div
+            onDragEnter={(event) => { event.preventDefault(); setIsImportDropTarget(true); }}
+            onDragOver={(event) => { event.preventDefault(); setIsImportDropTarget(true); }}
+            onDragLeave={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setIsImportDropTarget(false);
+            }}
+            onDrop={(event) => {
+              event.preventDefault();
+              setIsImportDropTarget(false);
+              const file = event.dataTransfer.files?.[0];
+              if (file) {
+                setImportFile(file);
+                setImportMessage(null);
+              }
+            }}
+            className={`flex min-h-44 flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-6 text-center transition-colors sm:min-h-48 ${isImportDropTarget ? 'border-teal-700 bg-teal-50' : 'border-slate-300 bg-slate-50/70 hover:border-teal-500 hover:bg-teal-50/50'}`}
+          >
+            {importFile ? (
+              <>
+                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800">
+                  <FileSpreadsheet className="h-6 w-6" aria-hidden="true" />
+                </div>
+                <p className="max-w-full break-all text-sm font-semibold text-slate-900">{importFile.name}</p>
+                <p className="mt-1 text-sm text-slate-600">{(importFile.size / (1024 * 1024)).toFixed(2)} MB · Listo para importar</p>
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => importInputRef.current?.click()}
+                    className="min-h-10 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                  >
+                    Cambiar archivo
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleExcelImport(importFile)}
+                    disabled={importing}
+                    className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-teal-800 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-900 disabled:cursor-wait disabled:opacity-60"
+                  >
+                    <Upload className="h-4 w-4" aria-hidden="true" />
+                    {importing ? 'Importando…' : 'Importar trabajadores'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setImportFile(null)}
+                    disabled={importing}
+                    aria-label="Quitar archivo seleccionado"
+                    className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className={`mb-3 flex h-12 w-12 items-center justify-center rounded-xl ${isImportDropTarget ? 'bg-teal-700 text-white' : 'bg-white text-teal-800 shadow-sm ring-1 ring-slate-200'}`}>
+                  <FileUp className="h-6 w-6" aria-hidden="true" />
+                </div>
+                <p className="text-base font-semibold text-slate-900">{isImportDropTarget ? 'Suelta la hoja de cálculo aquí' : 'Arrastra tu archivo aquí'}</p>
+                <p className="mt-1 text-sm text-slate-600">o selecciónalo desde tu dispositivo</p>
+                <button
+                  type="button"
+                  onClick={() => importInputRef.current?.click()}
+                  className="mt-3 min-h-10 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+                >
+                  Seleccionar archivo
+                </button>
+                <p className="mt-3 text-xs text-slate-500">Ningún archivo seleccionado · Excel (.xlsx, .xls) o CSV</p>
+              </>
+            )}
+          </div>
+          <p className="mt-3 text-xs leading-5 text-slate-600">
+            Columnas requeridas: <span className="font-medium text-slate-800">nombre y documento</span>. También puedes incluir cargo, CIIU, actividad económica, correo, área, salario base, fecha de ingreso y estado.
+          </p>
+          {importMessage && (
+            <div className="mt-3 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800" role="status">
+              {importMessage}
+            </div>
+          )}
+        </div>
+      </section>
 
       <div className="bg-white border border-slate-200 rounded-lg">
         <div className="flex flex-col sm:flex-row sm:items-center gap-3 p-4 border-b border-slate-200">
@@ -250,11 +458,18 @@ export function EmployeesView({
                         <div className="font-medium text-slate-900 whitespace-nowrap">
                           {emp.fullName}
                         </div>
-                        <div className="text-xs text-slate-500 whitespace-nowrap">
+                        <div className="text-xs text-slate-500">
                           <span className="font-mono">C.C. {maskDocumentId(emp.documentId)}</span>
                           <span aria-hidden="true"> · </span>
                           <span>{emp.role}</span>
                         </div>
+                        {(emp.ciiuCode || emp.ciiuActivity) && (
+                          <div className="mt-1 max-w-md text-xs leading-5 text-slate-600">
+                            {emp.ciiuCode && <span className="font-mono font-semibold text-teal-800">CIIU {emp.ciiuCode}</span>}
+                            {emp.ciiuCode && emp.ciiuActivity && <span aria-hidden="true"> · </span>}
+                            {emp.ciiuActivity && <span>{emp.ciiuActivity}</span>}
+                          </div>
+                        )}
                       </td>
                       <td className="py-3 px-4 whitespace-nowrap">
                         <div className="text-slate-800">{emp.department}</div>
@@ -292,7 +507,7 @@ export function EmployeesView({
                           <button
                             type="button"
                             onClick={() => onDeleteEmployee(emp.id)}
-                            className="p-1.5 text-slate-500 hover:text-rose-700 border border-slate-200 rounded hover:bg-rose-50 cursor-pointer"
+                            className="p-1.5 text-rose-700 hover:text-rose-900 border border-slate-200 rounded hover:bg-rose-50 cursor-pointer"
                             title="Eliminar trabajador"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -371,14 +586,23 @@ export function EmployeesView({
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-slate-700 mb-1">
-                    Cargo
+                    Cargo / ocupación del trabajador
                   </label>
                   <input
                     type="text"
                     required
                     value={role}
                     onChange={(e) => setRole(e.target.value)}
+                    placeholder="Ej. Auxiliar contable, analista de nómina…"
                     className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                  />
+                </div>
+                <div className="sm:col-span-2 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                  <CiiuSelector
+                    value={ciiuActivity}
+                    onChange={setCiiuActivity}
+                    label="Actividad económica CIIU de la empresa"
+                    hint="Clasifica la actividad de la empresa y no reemplaza el cargo individual. Busca por código o nombre en el catálogo de Positiva publicado en Datos Abiertos Colombia (referencias DANE/DIAN)."
                   />
                 </div>
                 <div>
@@ -558,6 +782,7 @@ export function EmployeesView({
           </div>
         </div>
       )}
+
     </div>
   );
 }
