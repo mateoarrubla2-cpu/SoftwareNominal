@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
 import express from 'express';
+import Database from 'better-sqlite3';
 import {
   createBlankPayrollWorkspace,
   createInitialSenaPlatformData,
@@ -51,15 +52,41 @@ const __dirname = path.dirname(__filename);
 
 const DATA_DIR = path.join(__dirname, 'data');
 const DB_PATH = path.join(DATA_DIR, 'payroll-db.json');
-const ACCOUNTS_PATH = path.join(DATA_DIR, 'auth-users.json');
-const FIREBASE_WEB_API_KEY = process.env.FIREBASE_WEB_API_KEY
-  ?? (JSON.parse(fs.readFileSync(path.join(__dirname, 'firebase-applet-config.json'), 'utf8')) as { apiKey?: string }).apiKey
-  ?? '';
+const AUTH_DB_PATH = path.join(DATA_DIR, 'auth.db');
+
+if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+
+const sqlDb = new Database(AUTH_DB_PATH);
+sqlDb.exec(`
+  CREATE TABLE IF NOT EXISTS users (
+    id TEXT PRIMARY KEY,
+    full_name TEXT NOT NULL,
+    document_id TEXT DEFAULT '',
+    email TEXT UNIQUE NOT NULL,
+    phone TEXT DEFAULT '',
+    password_salt TEXT,
+    password_hash TEXT,
+    auth_provider TEXT DEFAULT 'password',
+    role TEXT DEFAULT 'PERSONA_NATURAL',
+    active INTEGER DEFAULT 1,
+    created_at TEXT NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS sessions (
+    token TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    role TEXT NOT NULL,
+    actor_id TEXT NOT NULL,
+    email TEXT NOT NULL,
+    full_name TEXT NOT NULL,
+    expires_at INTEGER NOT NULL
+  );
+`);
 
 interface StoredAccount extends NaturalPersonAccount {
   passwordSalt: string;
   passwordHash: string;
   authProvider?: 'password' | 'google';
+  role: string;
 }
 
 interface AuthenticatedActor {
@@ -72,30 +99,118 @@ interface AuthenticatedActor {
 
 type AuthenticatedRequest = express.Request & { authenticatedActor?: AuthenticatedActor };
 
-const authSessions = new Map<string, AuthenticatedActor>();
-let naturalAccountsCache: StoredAccount[] | null = null;
+// SQLite-based auth (replaces JSON accounts file and in-memory sessions)
+
+function stmt(sql: string) {
+  return sqlDb.prepare(sql);
+}
+
+const insertUser = stmt(`
+  INSERT OR REPLACE INTO users (id, full_name, document_id, email, phone, password_salt, password_hash, auth_provider, role, active, created_at)
+  VALUES (@id, @fullName, @documentId, @email, @phone, @passwordSalt, @passwordHash, @authProvider, @role, @active, @createdAt)
+`);
+
+const deleteUser = stmt(`DELETE FROM users WHERE id = @id`);
+
+const selectUserByEmail = stmt(`SELECT * FROM users WHERE email = @email`);
+const selectUserById = stmt(`SELECT * FROM users WHERE id = @id`);
+const selectAllNaturalAccounts = stmt(`SELECT * FROM users WHERE active = 1`);
+
+const upsertSession = stmt(`
+  INSERT OR REPLACE INTO sessions (token, user_id, role, actor_id, email, full_name, expires_at)
+  VALUES (@token, @userId, @role, @actorId, @email, @fullName, @expiresAt)
+`);
+
+const selectSession = stmt(`SELECT * FROM sessions WHERE token = @token`);
+const deleteSession = stmt(`DELETE FROM sessions WHERE token = @token`);
+const deleteExpiredSessions = stmt(`DELETE FROM sessions WHERE expires_at <= @now`);
 
 function readNaturalAccounts(): StoredAccount[] {
-  if (naturalAccountsCache) return naturalAccountsCache;
-  if (!fs.existsSync(ACCOUNTS_PATH)) {
-    naturalAccountsCache = [];
-    return naturalAccountsCache;
-  }
-  try {
-    const stored = JSON.parse(fs.readFileSync(ACCOUNTS_PATH, 'utf8')) as unknown;
-    naturalAccountsCache = Array.isArray(stored) ? stored as StoredAccount[] : [];
-  } catch {
-    naturalAccountsCache = [];
-  }
-  return naturalAccountsCache;
+  const rows = selectAllNaturalAccounts.all() as Array<{
+    id: string; full_name: string; document_id: string; email: string;
+    phone: string; password_salt: string; password_hash: string;
+    auth_provider: string; role: string; active: number; created_at: string;
+  }>;
+  return rows.map((row) => ({
+    id: row.id,
+    fullName: row.full_name,
+    documentId: row.document_id,
+    email: row.email,
+    phone: row.phone,
+    createdAt: row.created_at,
+    active: row.active === 1,
+    role: row.role,
+    passwordSalt: row.password_salt ?? '',
+    passwordHash: row.password_hash ?? '',
+    authProvider: (row.auth_provider ?? 'password') as 'password' | 'google',
+  }));
 }
 
 function saveNaturalAccounts(accounts: StoredAccount[]): void {
-  if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
-  const temporaryPath = `${ACCOUNTS_PATH}.tmp`;
-  fs.writeFileSync(temporaryPath, JSON.stringify(accounts, null, 2), { mode: 0o600 });
-  fs.renameSync(temporaryPath, ACCOUNTS_PATH);
-  naturalAccountsCache = accounts;
+  const existing = readNaturalAccounts();
+  const existingIds = new Set(existing.map((a) => a.id));
+  const incomingIds = new Set(accounts.map((a) => a.id));
+  for (const id of existingIds) {
+    if (!incomingIds.has(id)) {
+      deleteUser.run({ id });
+    }
+  }
+  for (const account of accounts) {
+    insertUser.run({
+      id: account.id,
+      fullName: account.fullName,
+      documentId: account.documentId,
+      email: account.email,
+      phone: account.phone ?? '',
+      passwordSalt: account.passwordSalt,
+      passwordHash: account.passwordHash,
+      authProvider: account.authProvider ?? 'password',
+      role: account.role ?? 'PERSONA_NATURAL',
+      active: account.active ? 1 : 0,
+      createdAt: account.createdAt,
+    });
+  }
+}
+
+// --- Sesiones (reemplaza el Map authSessions) ---
+
+function createSession(token: string, actor: Omit<AuthenticatedActor, 'expiresAt'> & { expiresAt: number }): void {
+  upsertSession.run({
+    token,
+    userId: actor.actorId,
+    role: actor.role,
+    actorId: actor.actorId,
+    email: actor.email,
+    fullName: actor.fullName,
+    expiresAt: actor.expiresAt,
+  });
+}
+
+function getSession(token: string): AuthenticatedActor | undefined {
+  const row = selectSession.get({ token }) as {
+    token: string; user_id: string; role: string; actor_id: string;
+    email: string; full_name: string; expires_at: number;
+  } | undefined;
+  if (!row) return undefined;
+  if (row.expires_at <= Date.now()) {
+    deleteSession.run({ token });
+    return undefined;
+  }
+  return {
+    role: row.role as UserRole,
+    actorId: row.actor_id,
+    email: row.email,
+    fullName: row.full_name,
+    expiresAt: row.expires_at,
+  };
+}
+
+function removeSession(token: string): void {
+  deleteSession.run({ token });
+}
+
+function cleanupExpiredSessions(): void {
+  deleteExpiredSessions.run({ now: Date.now() });
 }
 
 function publicNaturalAccount(account: StoredAccount): NaturalPersonAccount {
@@ -673,7 +788,7 @@ async function startServer() {
     }
 
     const token = randomUUID();
-    authSessions.set(token, { ...actor, expiresAt: Date.now() + 8 * 60 * 60 * 1000 });
+    createSession(token, { ...actor, expiresAt: Date.now() + 8 * 60 * 60 * 1000 });
     const cookieOptions = [
       `auth_session=${token}`,
       'HttpOnly',
@@ -749,6 +864,7 @@ async function startServer() {
       phone,
       createdAt: new Date().toISOString(),
       active: true,
+      role: 'PERSONA_NATURAL',
       passwordSalt,
       passwordHash,
       authProvider: 'password',
@@ -762,7 +878,7 @@ async function startServer() {
     savePlatformDatabase(platform);
 
     const token = randomUUID();
-    authSessions.set(token, {
+    createSession(token, {
       role: 'PERSONA_NATURAL',
       actorId: id,
       email,
@@ -785,55 +901,47 @@ async function startServer() {
 
   app.post('/api/auth/google', async (req, res) => {
     const idToken = String(req.body?.idToken ?? '').trim();
-    const firebaseWebApiKey = FIREBASE_WEB_API_KEY;
     if (!idToken) {
       res.status(400).json({ error: 'Google no devolvió un token de identidad.' });
-      return;
-    }
-    if (!firebaseWebApiKey) {
-      res.status(503).json({ error: 'Falta configurar FIREBASE_WEB_API_KEY en el servidor.' });
       return;
     }
 
     try {
       const verifyResponse = await fetch(
-        `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(firebaseWebApiKey)}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ idToken }),
-          signal: AbortSignal.timeout(10000),
-        },
+        `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`,
+        { signal: AbortSignal.timeout(10000) },
       );
-      const verifyPayload = await verifyResponse.json().catch(() => ({})) as {
-        users?: Array<{
-          localId?: string;
-          email?: string;
-          emailVerified?: boolean;
-          displayName?: string;
-          phoneNumber?: string;
-          providerUserInfo?: Array<{ providerId?: string }>;
-        }>;
-        error?: { message?: string };
+      if (!verifyResponse.ok) {
+        res.status(401).json({ error: 'No se pudo validar el token de Google.' });
+        return;
+      }
+      const verifiedUser = await verifyResponse.json() as {
+        aud?: string;
+        email?: string;
+        email_verified?: boolean;
+        name?: string;
+        picture?: string;
+        given_name?: string;
+        family_name?: string;
+        locale?: string;
+        issued_to?: string;
+        expires_in?: number;
       };
-      const verifiedUser = verifyPayload.users?.[0];
-      const hasGoogleProvider = verifiedUser?.providerUserInfo?.some(
-        (provider) => provider.providerId === 'google.com',
-      );
-      if (!verifyResponse.ok || !verifiedUser?.localId || !verifiedUser.email || !verifiedUser.emailVerified || !hasGoogleProvider) {
-        res.status(401).json({ error: 'Firebase no pudo validar una cuenta Google verificada.' });
+      const email = String(verifiedUser.email ?? '').trim().toLowerCase();
+      if (!verifiedUser.email_verified || !email) {
+        res.status(401).json({ error: 'La cuenta de Google no está verificada.' });
         return;
       }
 
-      const email = verifiedUser.email.trim().toLowerCase();
       if (email === String(process.env.ADMIN_EMAIL ?? 'admin@inamoc.edu.co').toLowerCase()) {
         res.status(403).json({ error: 'El correo administrativo debe ingresar por su método institucional configurado.' });
         return;
       }
+
       const platform = ensurePlatformDatabase();
       let role: UserRole = 'PERSONA_NATURAL';
-      let actorId = `PN-${verifiedUser.localId}`;
-      let fullName = verifiedUser.displayName?.trim() || email.split('@')[0];
+      let actorId = `PN-${verifiedUser.issued_to ?? verifiedUser.aud ?? 'google'}`;
+      let fullName = String(verifiedUser.name ?? verifiedUser.given_name ?? email.split('@')[0]).trim();
       const existingInstructor = platform.instructors.find((item) => item.email.toLowerCase() === email && item.active);
       const existingStudent = platform.students.find((item) => item.email.toLowerCase() === email && item.active);
       const existingNaturalAccount = readNaturalAccounts().find((item) => item.email.toLowerCase() === email && item.active);
@@ -859,9 +967,10 @@ async function startServer() {
             fullName,
             documentId: '',
             email,
-            phone: verifiedUser.phoneNumber ?? '',
+            phone: '',
             createdAt: new Date().toISOString(),
             active: true,
+            role: 'PERSONA_NATURAL',
             authProvider: 'google',
             passwordSalt: randomSalt,
             passwordHash: scryptSync(randomBytes(32).toString('hex'), randomSalt, 64).toString('hex'),
@@ -875,7 +984,7 @@ async function startServer() {
       }
 
       const sessionToken = randomUUID();
-      authSessions.set(sessionToken, {
+      createSession(sessionToken, {
         role,
         actorId,
         email,
@@ -910,9 +1019,9 @@ async function startServer() {
       .map((part) => part.trim())
       .find((part) => part.startsWith('auth_session='))
       ?.slice('auth_session='.length) ?? '';
-    const actor = authSessions.get(token);
-    if (!actor || actor.expiresAt <= Date.now()) {
-      if (token) authSessions.delete(token);
+    const actor = getSession(token);
+    if (!actor) {
+      if (token) removeSession(token);
       res.status(401).json({ error: 'La sesión no es válida o expiró. Inicia sesión nuevamente.' });
       return;
     }
@@ -938,7 +1047,7 @@ async function startServer() {
       .map((part) => part.trim())
       .find((part) => part.startsWith('auth_session='))
       ?.slice('auth_session='.length) ?? '';
-    authSessions.delete(token);
+    removeSession(token);
     res.setHeader('Set-Cookie', 'auth_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0');
     res.status(204).end();
   });
