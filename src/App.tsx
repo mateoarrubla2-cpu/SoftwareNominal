@@ -24,6 +24,7 @@ import {
    X,
  } from 'lucide-react';
 
+ import { Chatbot } from './components/Chatbot.jsx';
  import { Login } from './pages/Login.tsx';
 import { useAuth } from './contexts/AuthContext.tsx';
 import { AdminSenaView } from './components/AdminSenaView.tsx';
@@ -1142,6 +1143,8 @@ export default function App() {
           mutate('/api/company', 'PUT', patch, 'Datos del espacio guardados')
         }
       />
+
+      <Chatbot />
 
       {toastMessage && (
         <div
