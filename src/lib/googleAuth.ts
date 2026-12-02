@@ -1,15 +1,19 @@
 import firebaseConfig from '../../firebase-applet-config.json';
+import { initializeApp } from 'firebase/app';
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  type User,
+} from 'firebase/auth';
 
-const CLIENT_ID = firebaseConfig.oAuthClientId
-  ?? '1092265636021-8btr2oeh6kr71k34rg2h9jv5epufam50.apps.googleusercontent.com';
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
 
-console.error('[GoogleAuth] oAuthClientId leído de firebase-applet-config.json:', CLIENT_ID);
-console.error('[GoogleAuth] projectId leído:', firebaseConfig.projectId);
+const provider = new GoogleAuthProvider();
+provider.setCustomParameters({ prompt: 'select_account' });
 
 export const SCOPES = [
-  'openid',
-  'email',
-  'profile',
   'https://www.googleapis.com/auth/drive',
   'https://www.googleapis.com/auth/drive.file',
   'https://www.googleapis.com/auth/drive.readonly',
@@ -21,197 +25,80 @@ export const SCOPES = [
   'https://www.googleapis.com/auth/documents.readonly',
 ] as const;
 
-let gisiInitPromise: Promise<void> | null = null;
+for (const scope of SCOPES) {
+  provider.addScope(scope);
+}
+
 let cachedAccessToken: string | null = null;
 
-function waitForRequestIdToken(timeoutMs = 12000): Promise<void> {
-  const start = Date.now();
-  return new Promise((resolve, reject) => {
-    const poll = () => {
-      const gis = (window as any).google?.accounts?.id;
-      if (gis?.requestIdToken) {
-        resolve();
-        return;
-      }
-      if (Date.now() - start > timeoutMs) {
-        const err = new Error(
-          'Google Identity Services: requestIdToken no disponible tras '
-          + timeoutMs + ' ms. Verifica que localhost esté en Authorized JavaScript origins de Google Cloud Console.'
-        );
-        console.error('[GoogleAuth] Timeout requestIdToken:', err.message, { clientId: CLIENT_ID });
-        reject(err);
-        return;
-      }
-      setTimeout(poll, 100);
-    };
-    poll();
-  });
-}
-
-async function loadGisi(): Promise<void> {
-  // Si ya está listo, salir enseguida.
-  if (
-    typeof window !== 'undefined' &&
-    (window as any).google?.accounts?.id?.requestIdToken
-  ) {
-    return;
-  }
-
-  // Si hay una promesa pendiente, devolverla.
-  if (gisiInitPromise) return gisiInitPromise;
-
-  gisiInitPromise = new Promise((resolve, reject) => {
-    // Elimina script previo si existe para forzar recarga limpia.
-    const existing = document.querySelector<HTMLScriptElement>(
-      'script[src="https://accounts.google.com/gsi/client"]',
-    );
-    if (existing) {
-      existing.remove();
-    }
-
-    const script = document.createElement('script');
-    script.src = 'https://accounts.google.com/gsi/client';
-    script.async = true;
-    script.defer = true;
-
-    let timer: ReturnType<typeof setTimeout> | null = null;
-
-    const cleanup = () => {
-      if (timer) clearTimeout(timer);
-      script.onload = null;
-      script.onerror = null;
-    };
-
-    script.onload = () => {
-      waitForRequestIdToken(10000)
-        .then(() => {
-          cleanup();
-          resolve();
-        })
-        .catch((err) => {
-          cleanup();
-          // Reinicia la promesa para permitir reintentos.
-          gisiInitPromise = null;
-          console.error('[GoogleAuth] loadGisi falló, reiniciando promesa:', err.message, { clientId: CLIENT_ID });
-          reject(err);
-        });
-    };
-
-    script.onerror = () => {
-      cleanup();
-      gisiInitPromise = null;
-      const err = new Error(
-        'No se pudo cargar el script de Google Identity Services '
-        + '(https://accounts.google.com/gsi/client).'
-      );
-      console.error('[GoogleAuth] No se pudo cargar script GIS:', err.message, { clientId: CLIENT_ID });
-      reject(err);
-    };
-
-    timer = setTimeout(() => {
-      cleanup();
-      gisiInitPromise = null;
-      const err = new Error(
-        'Tiempo de espera agotado cargando Google Identity Services.'
-      );
-      console.error('[GoogleAuth] Timeout cargando GIS:', err.message, { clientId: CLIENT_ID });
-      reject(err);
-    }, 15000);
-
-    document.head.appendChild(script);
-  });
-
-  return gisiInitPromise;
-}
+console.error('[GoogleAuth] Firebase inicializado.');
+console.error('[GoogleAuth] oAuthClientId (apiKey) leído:', firebaseConfig.apiKey);
+console.error('[GoogleAuth] projectId leído:', firebaseConfig.projectId);
+console.error('[GoogleAuth] authDomain leído:', firebaseConfig.authDomain);
 
 export const googleIdentitySignIn = async (): Promise<{
   idToken: string;
   email: string;
   displayName: string;
 }> => {
-  await loadGisi();
-  return new Promise((resolve, reject) => {
-    const gis = (window as any).google?.accounts?.id;
-    if (!gis?.requestIdToken) {
-      const err = new Error(
-        'Google Identity Services no está listo (requestIdToken no disponible).'
-      );
-      console.error('[GoogleAuth] requestIdToken no disponible. window.google:', typeof window !== 'undefined' ? (window as any).google : undefined, { clientId: CLIENT_ID });
-      reject(err);
-      return;
+  try {
+    const result = await signInWithPopup(auth, provider);
+    const user: User = result.user;
+    const idToken = await user.getIdToken();
+    if (!idToken) {
+      const err = new Error('No se obtuvo el token de identidad de Google.');
+      console.error('[GoogleAuth] googleIdentitySignIn: no idToken', { user });
+      throw err;
     }
-    gis.requestIdToken({
-      client_id: CLIENT_ID,
-      callback: (response: any) => {
-        if (response.error) {
-          const err = new Error(
-            response.error || 'Error de Google Identity Services al iniciar sesión.'
-          );
-          console.error('[GoogleAuth] requestIdToken error:', response.error, { clientId: CLIENT_ID });
-          reject(err);
-          return;
-        }
-        const idToken = response.credential;
-        if (!idToken) {
-          const err = new Error('No se obtuvo el token de identidad de Google.');
-          console.error('[GoogleAuth] No se obtuvo idToken:', response, { clientId: CLIENT_ID });
-          reject(err);
-          return;
-        }
-        let email = '';
-        let displayName = '';
-        try {
-          const payload = JSON.parse(atob(idToken.split('.')[1]));
-          email = payload.email ?? '';
-          displayName = payload.name ?? payload.given_name ?? '';
-        } catch {
-          // Ignora errores de parseo del JWT.
-        }
-        resolve({ idToken, email, displayName });
-      },
-      prompt: 'select_account',
+    let email = user.email ?? '';
+    let displayName = user.displayName ?? '';
+    console.error('[GoogleAuth] googleIdentitySignIn OK:', {
+      email,
+      displayName,
+      idTokenPrefix: idToken.substring(0, 20) + '...',
     });
-  });
+    return { idToken, email, displayName };
+  } catch (error) {
+    console.error('[GoogleAuth] googleIdentitySignIn error real:', error);
+    throw error;
+  }
 };
 
 export const googleSignIn = async (): Promise<{
   accessToken: string;
+  user: { email: string; displayName: string };
 } | null> => {
-  await loadGisi();
-  return new Promise((resolve, reject) => {
-    const gis = (window as any).google?.accounts?.id;
-    if (!gis?.requestAccessToken) {
+  try {
+    const result = await signInWithPopup(auth, provider);
+    const user: User = result.user;
+    const credential = GoogleAuthProvider.credentialFromResult(result);
+    const accessToken = credential?.accessToken ?? null;
+    if (!accessToken) {
       const err = new Error(
-        'Google Identity Services no está listo (requestAccessToken no disponible).'
+        'No se pudo obtener el token de acceso de Google Workspace.',
       );
-      console.error('[GoogleAuth] requestAccessToken no disponible. window.google:', typeof window !== 'undefined' ? (window as any).google : undefined, { clientId: CLIENT_ID });
-      reject(err);
-      return;
+      console.error('[GoogleAuth] googleSignIn: no accessToken', {
+        user: { email: user.email, displayName: user.displayName },
+      });
+      throw err;
     }
-    gis.requestAccessToken({
-      client_id: CLIENT_ID,
-      scope: SCOPES.join(' '),
-      callback: (response: any) => {
-        if (response.error) {
-          const err = new Error(
-            response.error || 'Error al solicitar acceso a Google Workspace.'
-          );
-          console.error('[GoogleAuth] requestAccessToken error:', response.error, { clientId: CLIENT_ID });
-          reject(err);
-          return;
-        }
-        const accessToken = response.access_token;
-        if (!accessToken) {
-          const err = new Error('No se obtuvo el token de acceso de Google Workspace.');
-          console.error('[GoogleAuth] No se obtuvo accessToken:', response, { clientId: CLIENT_ID });
-          reject(err);
-          return;
-        }
-        cachedAccessToken = accessToken;
-        resolve({ accessToken });
-      },
+    cachedAccessToken = accessToken;
+    console.error('[GoogleAuth] googleSignIn OK:', {
+      email: user.email,
+      displayName: user.displayName,
+      accessTokenPrefix: accessToken.substring(0, 20) + '...',
     });
-  });
+    return {
+      accessToken,
+      user: {
+        email: user.email ?? '',
+        displayName: user.displayName ?? '',
+      },
+    };
+  } catch (error) {
+    console.error('[GoogleAuth] googleSignIn error real:', error);
+    throw error;
+  }
 };
 
 export const getAccessToken = async (): Promise<string | null> => {
@@ -219,26 +106,83 @@ export const getAccessToken = async (): Promise<string | null> => {
 };
 
 export function explainGoogleAuthError(error: unknown): string {
-  const msg = error instanceof Error ? error.message : String(error);
-  console.error('[GoogleAuth] Error completo:', error, { msg });
+  const firebaseError = error as {
+    code?: string;
+    message?: string;
+    email?: string;
+    credential?: any;
+  };
+  const msg = firebaseError?.message ?? String(error);
   const lower = msg.toLowerCase();
+  console.error('[GoogleAuth] explainGoogleAuthError:', {
+    code: firebaseError?.code,
+    message: msg,
+    email: firebaseError?.email,
+    credential: firebaseError?.credential,
+  });
   if (
-    lower.includes('idpiframe_initialization_failed') ||
+    firebaseError?.code === 'auth/popup-blocked' ||
+    lower.includes('popup') ||
+    lower.includes('ventana')
+  ) {
+    return 'El navegador bloqueó la ventana emergente de Google. Permite ventanas emergentes para este sitio e inténtalo nuevamente.';
+  }
+  if (
+    firebaseError?.code === 'auth/popup-closed-by-user' ||
+    lower.includes('user cancelled') ||
+    lower.includes('canceló')
+  ) {
+    return 'Se canceló el inicio de sesión con Google.';
+  }
+  if (
+    firebaseError?.code === 'auth/unauthorized-domain' ||
+    lower.includes('unauthorized-domain') ||
     lower.includes('not allowed') ||
-    lower.includes('unauthorized') ||
-    lower.includes('origin') ||
-    lower.includes('authorized')
+    lower.includes('origin')
   ) {
     return 'Google bloqueó el inicio de sesión desde este dominio. Agrega http://localhost:3000 a los orígenes autorizados (Authorized JavaScript origins) en Google Cloud Console → Credenciales → tu OAuth 2.0 Client ID, y recarga la app.';
   }
-  if (lower.includes('popup') || lower.includes('ventana')) {
-    return 'El navegador bloqueó la ventana emergente de Google. Permite ventanas emergentes para este sitio e inténtalo nuevamente.';
-  }
-  if (lower.includes('user cancelled') || lower.includes('canceló')) {
-    return 'Se canceló el inicio de sesión con Google.';
-  }
-  if (lower.includes('requestidtoken') || lower.includes('no disponible')) {
-    return msg;
+  if (
+    firebaseError?.code === 'auth/network-request-failed' ||
+    lower.includes('network')
+  ) {
+    return 'Error de red al conectar con Google. Verifica tu conexión a internet e inténtalo nuevamente.';
   }
   return msg || 'No se pudo completar el inicio de sesión con Google.';
 }
+
+export const logoutGoogle = async (): Promise<void> => {
+  try {
+    await auth.signOut();
+    cachedAccessToken = null;
+    console.error('[GoogleAuth] logoutGoogle OK');
+  } catch (error) {
+    console.error('[GoogleAuth] logoutGoogle error:', error);
+    throw error;
+  }
+};
+
+export const getCurrentGoogleUser = (): User | null => {
+  return auth.currentUser;
+};
+
+export const initAuth = (
+  onAuthSuccess?: (user: User, token: string) => void,
+  onAuthFailure?: () => void,
+) => {
+  return auth.onAuthStateChanged((user: User | null) => {
+    if (user) {
+      user
+        .getIdToken()
+        .then((token) => {
+          onAuthSuccess?.(user, token);
+        })
+        .catch(() => {
+          onAuthFailure?.();
+        });
+    } else {
+      cachedAccessToken = null;
+      onAuthFailure?.();
+    }
+  });
+};
