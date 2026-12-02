@@ -7,26 +7,92 @@
 }
 
 @layer base {
+  :root {
+    color-scheme: light;
+    --app-accent: #08736b;
+    --app-accent-dark: #075e57;
+    --app-ink: #17243a;
+  }
+
   html {
     font-family: var(--font-sans);
-    color: #0f172a;
-    background-color: #f8fafc;
+    color: var(--app-ink);
+    background: #eef3f3;
+  }
+
+  body {
+    min-width: 320px;
+    background:
+      radial-gradient(circle at 92% 8%, rgba(8, 115, 107, 0.055), transparent 22rem),
+      #eef3f3;
   }
 
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
   }
 
+  h1, h2, h3 {
+    letter-spacing: -0.025em;
+  }
+
+  button, input, select, textarea {
+    font: inherit;
+  }
+
+  button:not(:disabled), [role='button']:not([aria-disabled='true']) {
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+  }
+
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 3px solid rgba(8, 115, 107, 0.18);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: #bde1dc;
+    color: #10332f;
+  }
+
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #eef3f3;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #bdcbd0;
+    border: 3px solid #eef3f3;
+    border-radius: 999px;
+  }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+@layer utilities {
+  /* Eleva la escala de etiquetas y metadatos de la interfaz para mejorar lectura. */
+  html body [class~="text-xs"] {
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+  }
+
+  html body [class~="text-sm"] {
+    font-size: 0.9375rem;
+    line-height: 1.45rem;
+  }
+
+  html body [class~="text-[11px]"] {
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+
+  html body [class~="text-[10px]"] {
+    font-size: 0.6875rem;
+    line-height: 0.9375rem;
   }
 }
 
