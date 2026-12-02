@@ -18,24 +18,17 @@ export const SCOPES = [
   'https://www.googleapis.com/auth/documents.readonly',
 ] as const;
 
-let gisiLoaded = false;
-let gisiLoadPromise: Promise<void> | null = null;
+let gisiReadyPromise: Promise<void> | null = null;
 let cachedAccessToken: string | null = null;
 
 function loadGisi(): Promise<void> {
-  if (gisiLoaded) return Promise.resolve();
-  if (gisiLoadPromise) return gisiLoadPromise;
-  gisiLoadPromise = new Promise((resolve, reject) => {
+  if (gisiReadyPromise) return gisiReadyPromise;
+  gisiReadyPromise = new Promise((resolve, reject) => {
     const existing = document.querySelector<HTMLScriptElement>(
       'script[src="https://accounts.google.com/gsi/client"]',
     );
     if (existing) {
-      existing.onload = () => {
-        gisiLoaded = true;
-        resolve();
-      };
-      existing.onerror = () =>
-        reject(new Error('No se pudo cargar Google Identity Services'));
+      waitForGisiId().then(resolve).catch(reject);
       return;
     }
     const script = document.createElement('script');
@@ -43,14 +36,26 @@ function loadGisi(): Promise<void> {
     script.async = true;
     script.defer = true;
     script.onload = () => {
-      gisiLoaded = true;
-      resolve();
+      waitForGisiId().then(resolve).catch(reject);
     };
     script.onerror = () =>
       reject(new Error('No se pudo cargar Google Identity Services'));
     document.head.appendChild(script);
   });
-  return gisiLoadPromise;
+  return gisiReadyPromise;
+}
+
+async function waitForGisiId(): Promise<void> {
+  const maxWait = 10000;
+  const start = Date.now();
+  while (!(window as any).google?.accounts?.id) {
+    if (Date.now() - start > maxWait) {
+      throw new Error(
+        'Google Identity Services no se inicializó a tiempo.',
+      );
+    }
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
 }
 
 function ensureGisi() {
