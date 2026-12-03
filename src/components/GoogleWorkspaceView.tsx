@@ -67,7 +67,10 @@ export function GoogleWorkspaceView({
       }
     } catch (err) {
       console.error('[GoogleWorkspaceView] Google sign-in error real:', err);
-      setAuthError(explainGoogleAuthError(err));
+      const errorMsg = explainGoogleAuthError(err);
+      if (errorMsg) {
+        setAuthError(errorMsg);
+      }
     } finally {
       setIsLoggingIn(false);
     }

@@ -105,7 +105,7 @@ export const getAccessToken = async (): Promise<string | null> => {
   return cachedAccessToken;
 };
 
-export function explainGoogleAuthError(error: unknown): string {
+export function explainGoogleAuthError(error: unknown): string | null {
   const firebaseError = error as {
     code?: string;
     message?: string;
@@ -120,19 +120,16 @@ export function explainGoogleAuthError(error: unknown): string {
     email: firebaseError?.email,
     credential: firebaseError?.credential,
   });
-  if (
-    firebaseError?.code === 'auth/popup-blocked' ||
-    lower.includes('popup') ||
-    lower.includes('ventana')
-  ) {
+  if (firebaseError?.code === 'auth/popup-blocked') {
     return 'El navegador bloqueó la ventana emergente de Google. Permite ventanas emergentes para este sitio e inténtalo nuevamente.';
   }
   if (
     firebaseError?.code === 'auth/popup-closed-by-user' ||
+    firebaseError?.code === 'auth/cancelled-popup-request' ||
     lower.includes('user cancelled') ||
     lower.includes('canceló')
   ) {
-    return 'Se canceló el inicio de sesión con Google.';
+    return null;
   }
   if (
     firebaseError?.code === 'auth/unauthorized-domain' ||

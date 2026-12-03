@@ -226,7 +226,10 @@ export function GoogleDriveView({
       }
     } catch (err) {
       console.error('[GoogleDriveView] Google sign-in error real:', err);
-      setAuthError(explainGoogleAuthError(err));
+      const errorMsg = explainGoogleAuthError(err);
+      if (errorMsg) {
+        setAuthError(errorMsg);
+      }
     } finally {
       setIsLoggingIn(false);
     }
