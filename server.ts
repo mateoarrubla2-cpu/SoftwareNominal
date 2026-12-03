@@ -915,29 +915,30 @@ async function startServer() {
   });
 
   app.post('/api/auth/google', async (req, res) => {
-    const idToken = String(req.body?.idToken ?? '').trim();
-    if (!idToken) {
-      res.status(400).json({ error: 'Google no devolvió un token de identidad.' });
+    const accessToken = String(req.body?.accessToken ?? req.body?.idToken ?? '').trim();
+    if (!accessToken) {
+      res.status(400).json({ error: 'Google no devolvió un token de acceso.' });
       return;
     }
 
     try {
       const verifyResponse = await fetch(
-        `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`,
+        `https://www.googleapis.com/oauth2/v3/tokeninfo?access_token=${encodeURIComponent(accessToken)}`,
         { signal: AbortSignal.timeout(10000) },
       );
       if (!verifyResponse.ok) {
         const errorBody = await verifyResponse.text().catch(() => '');
-        console.error('[Google OAuth] tokeninfo falló:', {
+        console.error('[Google OAuth] tokeninfo (access_token) falló:', {
           status: verifyResponse.status,
           statusText: verifyResponse.statusText,
           body: errorBody,
-          idTokenPrefix: idToken.substring(0, 20) + '...',
+          accessTokenPrefix: accessToken.substring(0, 20) + '...',
         });
         res.status(401).json({ error: 'No se pudo validar el token de Google.' });
         return;
       }
       const verifiedUser = await verifyResponse.json() as {
+        audience?: string;
         aud?: string;
         email?: string;
         email_verified?: boolean;
@@ -951,7 +952,7 @@ async function startServer() {
       };
       const email = String(verifiedUser.email ?? '').trim().toLowerCase();
 
-      const aud = verifiedUser.aud ?? verifiedUser.issued_to;
+      const aud = verifiedUser.audience ?? verifiedUser.aud ?? verifiedUser.issued_to;
       if (GOOGLE_OAUTH_CLIENT_ID && aud && aud !== GOOGLE_OAUTH_CLIENT_ID) {
         console.error('[Google OAuth] aud no coincide con el proyecto actual:', {
           aud,
