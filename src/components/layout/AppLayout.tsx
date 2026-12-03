@@ -1,15 +1,21 @@
 import * as React from 'react';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '../../contexts/AuthContext.tsx';
 
 interface AppLayoutProps {
   children: React.ReactNode;
+  activeTab: string;
+  setActiveTab: (tab: string) => void;
 }
 
-export function AppLayout({ children }: AppLayoutProps) {
+export function AppLayout({ children, activeTab, setActiveTab }: AppLayoutProps) {
   const { state, logout } = useAuth();
   const [isCollapsed, setIsCollapsed] = React.useState(false);
+
+  if (!state) {
+    return null;
+  }
 
   return (
     <div className="min-h-screen bg-[#F4F6FF] flex">
@@ -19,6 +25,8 @@ export function AppLayout({ children }: AppLayoutProps) {
         onLogout={logout}
         isCollapsed={isCollapsed}
         setIsCollapsed={setIsCollapsed}
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
       />
 
       <div className="flex-1 flex flex-col min-w-0">

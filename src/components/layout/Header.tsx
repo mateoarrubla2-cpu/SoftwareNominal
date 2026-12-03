@@ -4,13 +4,11 @@ import {
   Bell,
   Calendar,
   Maximize,
-  Monitor,
   ChevronDown,
   Menu,
   X,
   Building2,
 } from 'lucide-react';
-import { useLocation } from 'react-router-dom';
 
 interface HeaderProps {
   userName: string;
@@ -31,8 +29,19 @@ const BREADCRUMBS: Record<string, string> = {
 };
 
 export function Header({ userName, userRole, onNotificationClick, onProfileClick }: HeaderProps) {
-  const location = useLocation();
-  const breadcrumb = BREADCRUMBS[location.pathname] || 'Dashboard';
+  const [currentPath, setCurrentPath] = React.useState(
+    typeof window !== 'undefined' ? window.location.pathname : '/dashboard'
+  );
+
+  React.useEffect(() => {
+    const handlePopState = () => {
+      setCurrentPath(window.location.pathname);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const breadcrumb = BREADCRUMBS[currentPath] || 'Dashboard';
 
   return (
     <header className="h-[76px] bg-[#FFFFFF] border-b border-[#E1E6F5] px-4 sm:px-6 flex items-center justify-between shrink-0 sticky top-0 z-30 shadow-[0_1px_3px_rgba(20,32,68,.04)]">
@@ -80,7 +89,7 @@ export function Header({ userName, userRole, onNotificationClick, onProfileClick
           className="p-2 text-[#68799E] hover:text-[#3425F5] hover:bg-[#E4F8F3] rounded-lg transition-colors"
           aria-label="Apariencia"
         >
-          <Monitor className="w-4 h-4" />
+          <Maximize className="w-4 h-4" />
         </button>
 
         {/* Full screen */}

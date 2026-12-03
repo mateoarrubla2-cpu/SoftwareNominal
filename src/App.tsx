@@ -364,7 +364,7 @@ export default function App() {
   );
 
   return (
-    <AppLayout>
+    <AppLayout activeTab={activeTab} setActiveTab={setActiveTab}>
       {mobileMenuOpen && (
         <div
           className="fixed inset-0 z-40 bg-slate-900/40 lg:hidden"

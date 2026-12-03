@@ -1,5 +1,4 @@
 import * as React from 'react';
-import { useState } from 'react';
 import {
   Menu,
   X,
@@ -22,7 +21,6 @@ import {
   CreditCard,
   Briefcase,
 } from 'lucide-react';
-import { Link, useLocation } from 'react-router-dom';
 
 interface SidebarProps {
   userRole: string;
@@ -30,6 +28,8 @@ interface SidebarProps {
   onLogout: () => void;
   isCollapsed: boolean;
   setIsCollapsed: (collapsed: boolean) => void;
+  activeTab: string;
+  setActiveTab: (tab: string) => void;
 }
 
 const NAV_ITEMS = [
@@ -46,13 +46,15 @@ const NAV_ITEMS = [
 const SIDEBAR_WIDTH = 'w-[276px]';
 const SIDEBAR_WIDTH_COLLAPSED = 'w-20';
 
-export function Sidebar({ userRole, userName, onLogout, isCollapsed, setIsCollapsed }: SidebarProps) {
-  const location = useLocation();
-  const [mobileOpen, setMobileOpen] = useState(false);
+export function Sidebar({ userRole, userName, onLogout, isCollapsed, setIsCollapsed, activeTab, setActiveTab }: SidebarProps) {
+  const [mobileOpen, setMobileOpen] = React.useState(false);
 
   const handleToggle = () => setIsCollapsed(!isCollapsed);
 
-  const isActive = (path: string) => location.pathname === path || location.pathname.startsWith(path + '/');
+  const isActive = (path: string) => {
+    const currentPath = typeof window !== 'undefined' ? window.location.pathname : '/';
+    return currentPath === path || currentPath.startsWith(path + '/');
+  };
 
   return (
     <>
@@ -122,19 +124,23 @@ export function Sidebar({ userRole, userName, onLogout, isCollapsed, setIsCollap
             {NAV_ITEMS.map((item) => {
               const active = isActive(item.path);
               return (
-                <Link
+                <button
                   key={item.id}
-                  to={item.path}
+                  type="button"
+                  onClick={() => {
+                    setActiveTab(item.id);
+                    setMobileOpen(false);
+                  }}
                   className={`group relative flex items-center gap-3 mx-1 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${
                     active
                       ? 'bg-[#3425F5] text-white shadow-[0_5px_18px_rgba(52,37,245,.25)] ring-1 ring-[#4B5CFF]/30'
                       : 'text-[#9AA5C0]/80 hover:bg-[#17264A]/40 hover:text-white hover:translate-x-0.5'
                   }`}
                 >
-                    {active && <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-[999px] bg-[#4B5CFF]" />}
+                  {active && <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-[999px] bg-[#4B5CFF]" />}
                   <item.icon className={`w-4 h-4 shrink-0 transition-transform group-hover:scale-105 ${active ? 'text-white' : 'text-[#6E7EA8]'}`} />
                   <span className={isCollapsed ? 'hidden' : 'block'}>{item.label}</span>
-                </Link>
+                </button>
               );
             })}
           </div>
@@ -178,7 +184,7 @@ export function Sidebar({ userRole, userName, onLogout, isCollapsed, setIsCollap
       {/* Mobile Sidebar Overlay */}
       {mobileOpen && (
         <div
-          className="fixed inset-y-0 left-0 z-50 w-[276px] bg-[#101B3A] border-r border-[#17264A] flex flex-col transform transition-transform duration-300 translate-x-0 shadow-[12px_0_32px_rgba(16,27,58,.20]]"
+          className="fixed inset-y-0 left-0 z-50 w-[276px] bg-[#101B3A] border-r border-[#17264A] flex flex-col transform transition-transform duration-300 translate-x-0 shadow-[12px_0_32px_rgba(16,27,58,.20]"
         >
           <div className="h-[72px] flex items-center justify-between px-5 border-b border-[#17264A] bg-[#101B3A]">
             <div>
@@ -197,20 +203,23 @@ export function Sidebar({ userRole, userName, onLogout, isCollapsed, setIsCollap
               {NAV_ITEMS.map((item) => {
                 const active = isActive(item.path);
                 return (
-                  <Link
+                  <button
                     key={item.id}
-                    to={item.path}
-                    onClick={() => setMobileOpen(false)}
+                    type="button"
+                    onClick={() => {
+                      setActiveTab(item.id);
+                      setMobileOpen(false);
+                    }}
                     className={`group relative flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${
                       active
                         ? 'bg-[#3425F5] text-white ring-1 ring-[#4B5CFF]/30 shadow-sm'
                         : 'text-[#9AA5C0]/80 hover:bg-[#17264A]/40 hover:text-white'
                     }`}
                   >
-                  {active && <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-[999px] bg-[#4B5CFF]" />}
+                    {active && <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-[999px] bg-[#4B5CFF]" />}
                     <item.icon className={`w-4 h-4 shrink-0 ${active ? 'text-white' : 'text-[#6E7EA8]'}`} />
                     <span>{item.label}</span>
-                  </Link>
+                  </button>
                 );
               })}
             </div>
