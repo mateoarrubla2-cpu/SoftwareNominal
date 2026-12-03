@@ -368,8 +368,23 @@ export default function App() {
     setActiveTab(tab as AppTab);
   };
 
+  const navItems = [
+    ...(role === 'ADMINISTRADOR'
+      ? [{ id: 'admin-sena', label: 'Panel Administrador SENA', icon: Layers }]
+      : []),
+    ...(role === 'INSTRUCTOR'
+      ? [{ id: 'instructor-fichas', label: 'Mis Fichas y Estudiantes', icon: GraduationCap }]
+      : []),
+    ...visiblePayrollNav,
+  ];
+
   return (
-    <AppLayout activeTab={activeTab} setActiveTab={handleSetActiveTab}>
+    <AppLayout
+      activeTab={activeTab}
+      setActiveTab={handleSetActiveTab}
+      navItems={navItems}
+      breadcrumb={activeTabLabel}
+    >
       {mobileMenuOpen && (
         <div
           className="fixed inset-0 z-40 bg-slate-900/40 lg:hidden"
@@ -377,7 +392,7 @@ export default function App() {
         />
       )}
 
-      <main className="flex-1 p-4 sm:p-6 lg:p-8 w-full min-w-0">
+      <div className="w-full min-w-0">
         {activeTab === 'admin-sena' && role === 'ADMINISTRADOR' && (
           <AdminSenaView
             stats={platform.globalStats}
@@ -803,7 +818,7 @@ export default function App() {
             )}
           </>
         )}
-      </main>
+      </div>
 
       {/* Preview Modal */}
       <PayslipPreviewModal

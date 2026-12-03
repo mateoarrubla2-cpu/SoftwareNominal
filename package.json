@@ -4,8 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "VITE_CONFIG_NATIVE_IGNORE_WARNING=true tsx server.ts",
-    "start": "node server.ts",
+    "dev": "VITE_CONFIG_NATIVE_IGNORE_WARNING=true node server.js",
+    "start": "node server.js",
+    "build:server": "esbuild server.ts --bundle --platform=node --format=esm --packages=external --outfile=server.js",
     "build": "vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
