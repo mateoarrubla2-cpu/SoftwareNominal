@@ -116,10 +116,10 @@ export function VacationsView({
     <div className="space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-bold tracking-tight text-[#142044]">
             Gestión de Vacaciones y Compensación
           </h1>
-          <p className="text-sm text-slate-600 mt-1">
+          <p className="text-sm text-[#68799E] mt-1">
             Causación automática ({legislation.vacacionesDiasPorAno} días hábiles/año Art. 186 CST), aprobación de solicitudes y compensación en dinero.
           </p>
         </div>
@@ -128,16 +128,16 @@ export function VacationsView({
           <button
             type="button"
             onClick={() => exportVacationsPDF(employees, vacations, company)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50 cursor-pointer whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#142044] bg-white border border-[#E1E6F5] rounded-lg hover:bg-[#F4F6FF] cursor-pointer whitespace-nowrap shrink-0"
           >
-            <FileText className="w-3.5 h-3.5 text-rose-600" />
+            <FileText className="w-3.5 h-3.5 text-[#F45CA5]" />
             <span>PDF</span>
           </button>
 
           <button
             type="button"
             onClick={() => exportVacationsExcel(employees, vacations)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50 cursor-pointer whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#142044] bg-white border border-[#E1E6F5] rounded-lg hover:bg-[#F4F6FF] cursor-pointer whitespace-nowrap shrink-0"
           >
             <FileSpreadsheet className="w-3.5 h-3.5 text-[#3425F5]" />
             <span>Excel</span>
@@ -147,7 +147,7 @@ export function VacationsView({
             type="button"
             disabled={employees.length === 0}
             onClick={() => openNewModal()}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-lg hover:bg-[#2A1DD4] disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0"
           >
             <Plus className="w-4 h-4" />
             <span>Nueva Solicitud / Compensación</span>
@@ -157,37 +157,37 @@ export function VacationsView({
 
       {/* KPI Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white border border-slate-200 rounded-lg p-5">
-          <p className="text-xs font-medium text-slate-500">Solicitudes Pendientes</p>
-          <p className="text-2xl font-bold font-mono tabular-nums text-amber-700 mt-1.5">
+        <div className="bg-white border border-[#E1E6F5] rounded-xl p-5">
+          <p className="text-xs font-medium text-[#68799E]">Solicitudes Pendientes</p>
+          <p className="text-2xl font-bold font-mono tabular-nums text-[#B45309] mt-1.5">
             {pendingCount}
           </p>
-          <p className="text-xs text-slate-500 mt-1">Por aprobar o rechazar</p>
+          <p className="text-xs text-[#68799E] mt-1">Por aprobar o rechazar</p>
         </div>
-        <div className="bg-white border border-slate-200 rounded-lg p-5">
-          <p className="text-xs font-medium text-slate-500">Aprobadas y Compensadas</p>
+        <div className="bg-white border border-[#E1E6F5] rounded-xl p-5">
+          <p className="text-xs font-medium text-[#68799E]">Aprobadas y Compensadas</p>
           <p className="text-2xl font-bold font-mono tabular-nums text-[#3425F5] mt-1.5">
             {approvedCount}
           </p>
-          <p className="text-xs text-slate-500 mt-1">Descontadas del saldo causado</p>
+          <p className="text-xs text-[#68799E] mt-1">Descontadas del saldo causado</p>
         </div>
-        <div className="bg-white border border-slate-200 rounded-lg p-5">
-          <p className="text-xs font-medium text-slate-500">Causación Legal Anual</p>
-          <p className="text-2xl font-bold font-mono tabular-nums text-slate-900 mt-1.5">
+        <div className="bg-white border border-[#E1E6F5] rounded-xl p-5">
+          <p className="text-xs font-medium text-[#68799E]">Causación Legal Anual</p>
+          <p className="text-2xl font-bold font-mono tabular-nums text-[#142044] mt-1.5">
             {legislation.vacacionesDiasPorAno} días / año
           </p>
-          <p className="text-xs text-slate-500 mt-1">Calculado desde fecha de ingreso</p>
+          <p className="text-xs text-[#68799E] mt-1">Calculado desde fecha de ingreso</p>
         </div>
       </div>
 
       {/* Requests Queue Table */}
-      <div className="bg-white border border-slate-200 rounded-lg">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 border-b border-slate-200">
-          <h2 className="text-base font-semibold text-slate-900">
+      <div className="bg-white border border-[#E1E6F5] rounded-xl">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 border-b border-[#E1E6F5]">
+          <h2 className="text-base font-semibold text-[#142044]">
             Solicitudes de Disfrute y Compensación
           </h2>
 
-          <div className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg self-start">
+          <div className="inline-flex items-center gap-1 p-1 bg-[#EEF0FF] rounded-lg self-start">
             {(['Todas', 'Pendiente', 'Aprobada', 'Rechazada'] as const).map((tab) => (
               <button
                 key={tab}
@@ -195,8 +195,8 @@ export function VacationsView({
                 onClick={() => setStatusFilter(tab)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                   statusFilter === tab
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-[#142044] shadow-[0_4px_20px_-4px_rgba(16,27,58,.06)]'
+                    : 'text-[#68799E] hover:text-[#142044]'
                 }`}
               >
                 {tab}
@@ -208,7 +208,7 @@ export function VacationsView({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
+              <tr className="border-b border-[#E1E6F5] bg-[#F4F6FF] text-xs font-medium text-[#68799E]">
                 <th className="py-3 px-4 whitespace-nowrap">Trabajador</th>
                 <th className="py-3 px-4 whitespace-nowrap">Modalidad</th>
                 <th className="py-3 px-4 whitespace-nowrap">Período</th>
@@ -218,10 +218,10 @@ export function VacationsView({
                 <th className="py-3 px-4 text-right whitespace-nowrap">Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 text-sm">
+            <tbody className="divide-y divide-[#E1E6F5] text-sm">
               {filteredRequests.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-10 px-4 text-center text-slate-500">
+                  <td colSpan={7} className="py-10 px-4 text-center text-[#68799E]">
                     No hay solicitudes de vacaciones registradas.
                   </td>
                 </tr>
@@ -229,22 +229,22 @@ export function VacationsView({
                 filteredRequests.map((v) => {
                   const emp = empMap.get(v.employeeId);
                   return (
-                    <tr key={v.id} className="hover:bg-slate-50/80 transition-colors">
+                    <tr key={v.id} className="hover:bg-[#F4F6FF]/80 transition-colors">
                       <td className="py-3 px-4">
-                        <div className="font-medium text-slate-900 whitespace-nowrap">
+                        <div className="font-medium text-[#142044] whitespace-nowrap">
                           {emp?.fullName ?? v.employeeId}
                         </div>
-                        <div className="text-xs text-slate-500 whitespace-nowrap">
+                        <div className="text-xs text-[#68799E] whitespace-nowrap">
                           {v.id} · {v.notes || 'Sin observaciones'}
                         </div>
                       </td>
-                      <td className="py-3 px-4 text-slate-700 whitespace-nowrap">
+                      <td className="py-3 px-4 text-[#142044] whitespace-nowrap">
                         {v.type}
                       </td>
-                      <td className="py-3 px-4 font-mono text-xs text-slate-700 whitespace-nowrap">
+                      <td className="py-3 px-4 font-mono text-xs text-[#142044] whitespace-nowrap">
                         {formatShortDate(v.startDate)} — {formatShortDate(v.endDate)}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono tabular-nums font-semibold text-slate-900 whitespace-nowrap">
+                      <td className="py-3 px-4 text-right font-mono tabular-nums font-semibold text-[#142044] whitespace-nowrap">
                         {v.businessDays}
                       </td>
                       <td className="py-3 px-4 text-right font-mono tabular-nums text-[#3425F5] whitespace-nowrap">
@@ -267,14 +267,14 @@ export function VacationsView({
                             <button
                               type="button"
                               onClick={() => onUpdateVacationStatus(v.id, 'Rechazada')}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-rose-700 bg-white border border-rose-200 rounded hover:bg-rose-50 cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#F45CA5] bg-white border border-[#F9C2DA] rounded hover:bg-[#FDE7F1] cursor-pointer"
                             >
                               <X className="w-3.5 h-3.5" />
                               <span>Rechazar</span>
                             </button>
                           </div>
                         ) : (
-                          <span className="text-xs text-slate-400">Resuelta</span>
+                          <span className="text-xs text-[#94A3BD]">Resuelta</span>
                         )}
                       </td>
                     </tr>
@@ -287,16 +287,16 @@ export function VacationsView({
       </div>
 
       {/* Automatic Accrual Balance Table */}
-      <div className="bg-white border border-slate-200 rounded-lg">
-        <div className="px-4 py-3.5 border-b border-slate-200">
-          <h2 className="text-base font-semibold text-slate-900">
+      <div className="bg-white border border-[#E1E6F5] rounded-xl">
+        <div className="px-4 py-3.5 border-b border-[#E1E6F5]">
+          <h2 className="text-base font-semibold text-[#142044]">
             Causación Automática de Vacaciones (15 días hábiles/año)
           </h2>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
+              <tr className="border-b border-[#E1E6F5] bg-[#F4F6FF] text-xs font-medium text-[#68799E]">
                 <th className="py-3 px-4 whitespace-nowrap">Trabajador</th>
                 <th className="py-3 px-4 whitespace-nowrap">Ingreso</th>
                 <th className="py-3 px-4 text-right whitespace-nowrap">Causados</th>
@@ -306,10 +306,10 @@ export function VacationsView({
                 <th className="py-3 px-4 text-right whitespace-nowrap">Acción</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 text-sm">
+            <tbody className="divide-y divide-[#E1E6F5] text-sm">
               {employees.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-10 px-4 text-center text-slate-500">
+                  <td colSpan={7} className="py-10 px-4 text-center text-[#68799E]">
                     Agrega trabajadores para visualizar su causación de vacaciones.
                   </td>
                 </tr>
@@ -327,20 +327,20 @@ export function VacationsView({
                     ) / 10,
                   );
                   return (
-                    <tr key={emp.id} className="hover:bg-slate-50/80">
-                      <td className="py-3 px-4 font-medium text-slate-900 whitespace-nowrap">
+                    <tr key={emp.id} className="hover:bg-[#F4F6FF]/80">
+                      <td className="py-3 px-4 font-medium text-[#142044] whitespace-nowrap">
                         {emp.fullName}
                       </td>
-                      <td className="py-3 px-4 font-mono text-xs text-slate-600 whitespace-nowrap">
+                      <td className="py-3 px-4 font-mono text-xs text-[#68799E] whitespace-nowrap">
                         {formatShortDate(emp.hireDate)}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-700 whitespace-nowrap">
+                      <td className="py-3 px-4 text-right font-mono tabular-nums text-[#142044] whitespace-nowrap">
                         {accrued} d
                       </td>
-                      <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-700 whitespace-nowrap">
+                      <td className="py-3 px-4 text-right font-mono tabular-nums text-[#142044] whitespace-nowrap">
                         {emp.usedVacationDays} d
                       </td>
-                      <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-700 whitespace-nowrap">
+                      <td className="py-3 px-4 text-right font-mono tabular-nums text-[#142044] whitespace-nowrap">
                         {emp.compensatedVacationDays} d
                       </td>
                       <td className="py-3 px-4 text-right font-mono tabular-nums font-semibold text-[#3425F5] whitespace-nowrap">
@@ -350,7 +350,7 @@ export function VacationsView({
                         <button
                           type="button"
                           onClick={() => openNewModal(emp.id)}
-                          className="px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded hover:bg-slate-50 cursor-pointer"
+                          className="px-2.5 py-1.5 text-xs font-medium text-[#142044] bg-white border border-[#E1E6F5] rounded hover:bg-[#F4F6FF] cursor-pointer"
                         >
                           Solicitar
                         </button>
@@ -371,15 +371,15 @@ export function VacationsView({
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-md bg-white border border-slate-200 rounded-lg overflow-hidden">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
-              <h2 className="text-base font-semibold text-slate-900">
+          <div className="w-full max-w-md bg-white border border-[#E1E6F5] rounded-xl overflow-hidden">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-[#E1E6F5]">
+              <h2 className="text-base font-semibold text-[#142044]">
                 Registrar Solicitud de Vacaciones
               </h2>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="p-1.5 text-slate-500 hover:text-slate-800 cursor-pointer"
+                className="p-1.5 text-[#68799E] hover:text-[#142044] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -387,13 +387,13 @@ export function VacationsView({
 
             <form onSubmit={handleSubmit} className="p-6 space-y-4">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-[#142044] mb-1">
                   Trabajador
                 </label>
                 <select
                   value={employeeId}
                   onChange={(e) => setEmployeeId(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white"
+                  className="w-full px-3 py-2 text-sm border border-[#E1E6F5] rounded-md bg-white"
                 >
                   {employees.map((emp) => (
                     <option key={emp.id} value={emp.id}>
@@ -404,13 +404,13 @@ export function VacationsView({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-[#142044] mb-1">
                   Modalidad
                 </label>
                 <select
                   value={type}
                   onChange={(e) => setType(e.target.value as VacationType)}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white"
+                  className="w-full px-3 py-2 text-sm border border-[#E1E6F5] rounded-md bg-white"
                 >
                   <option value="Vacaciones Anuales">Vacaciones Anuales (Disfrute)</option>
                   <option value="Compensación en Dinero">
@@ -422,9 +422,9 @@ export function VacationsView({
               </div>
 
               {isCompensation ? (
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                    <label className="block text-xs font-medium text-[#142044] mb-1">
                       Días a Compensar
                     </label>
                     <input
@@ -433,25 +433,25 @@ export function VacationsView({
                       max="15"
                       value={compensatedDays}
                       onChange={(e) => setCompensatedDays(e.target.value)}
-                      className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                      className="w-full px-3 py-2 text-sm font-mono border border-[#E1E6F5] rounded-md"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                    <label className="block text-xs font-medium text-[#142044] mb-1">
                       Fecha Registro
                     </label>
                     <input
                       type="date"
                       value={startDate}
                       onChange={(e) => setStartDate(e.target.value)}
-                      className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                      className="w-full px-3 py-2 text-sm font-mono border border-[#E1E6F5] rounded-md"
                     />
                   </div>
                 </div>
               ) : (
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                    <label className="block text-xs font-medium text-[#142044] mb-1">
                       Fecha Inicio
                     </label>
                     <input
@@ -459,11 +459,11 @@ export function VacationsView({
                       required
                       value={startDate}
                       onChange={(e) => setStartDate(e.target.value)}
-                      className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                      className="w-full px-3 py-2 text-sm font-mono border border-[#E1E6F5] rounded-md"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                    <label className="block text-xs font-medium text-[#142044] mb-1">
                       Fecha Fin
                     </label>
                     <input
@@ -471,17 +471,17 @@ export function VacationsView({
                       required
                       value={endDate}
                       onChange={(e) => setEndDate(e.target.value)}
-                      className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                      className="w-full px-3 py-2 text-sm font-mono border border-[#E1E6F5] rounded-md"
                     />
                   </div>
                 </div>
               )}
 
-              <div className="flex items-center justify-between px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-md text-xs">
-                <span className="text-slate-600">
+              <div className="flex items-center justify-between px-3 py-2.5 bg-[#F4F6FF] border border-[#E1E6F5] rounded-md text-xs">
+                <span className="text-[#68799E]">
                   {isCompensation ? 'Valor compensación:' : 'Días hábiles:'}
                 </span>
-                <span className="font-mono font-semibold text-slate-900">
+                <span className="font-mono font-semibold text-[#142044]">
                   {isCompensation
                     ? `${estimatedDays} d · ${formatCOP(estimatedCompAmount)}`
                     : `${estimatedDays} días`}
@@ -489,18 +489,18 @@ export function VacationsView({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-[#142044] mb-1">
                   Observaciones
                 </label>
                 <textarea
                   rows={2}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                  className="w-full px-3 py-2 text-sm border border-[#E1E6F5] rounded-md"
                 />
               </div>
 
-              <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+              <label className="flex items-center gap-2 text-sm text-[#142044] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={approveNow}
@@ -510,18 +510,18 @@ export function VacationsView({
                 <span>Aprobar inmediatamente</span>
               </label>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200">
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#E1E6F5]">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-md cursor-pointer"
+                  className="px-4 py-2 text-sm font-medium text-[#142044] bg-white border border-[#E1E6F5] rounded-lg cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={saving || estimatedDays <= 0}
-                  className="px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer"
+                  className="px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-lg hover:bg-[#2A1DD4] cursor-pointer"
                 >
                   {saving ? 'Guardando...' : 'Guardar'}
                 </button>

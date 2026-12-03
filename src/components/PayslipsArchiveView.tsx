@@ -38,10 +38,10 @@ export function PayslipsArchiveView({
     <div className="space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-bold tracking-tight text-[#142044]">
             Desprendibles de Pago — {period.label}
           </h1>
-          <p className="text-sm text-slate-600 mt-1">
+          <p className="text-sm text-[#68799E] mt-1">
             Comprobantes individuales en PDF generados automáticamente por cada liquidación.
           </p>
         </div>
@@ -50,7 +50,7 @@ export function PayslipsArchiveView({
           <button
             type="button"
             onClick={() => exportPayrollWorkbookExcel(db, period)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50 cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-[#142044] bg-white border border-[#E1E6F5] rounded-lg hover:bg-[#F4F6FF] cursor-pointer whitespace-nowrap"
           >
             <FileSpreadsheet className="w-4 h-4 text-[#3425F5]" />
             <span>Exportar Excel</span>
@@ -58,7 +58,7 @@ export function PayslipsArchiveView({
           <button
             type="button"
             onClick={() => exportAllPayslipsPDF(period, db.company)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-lg hover:bg-[#2A1DD4] cursor-pointer whitespace-nowrap"
           >
             <Download className="w-4 h-4" />
             <span>Descargar Todos en PDF</span>
@@ -66,20 +66,20 @@ export function PayslipsArchiveView({
         </div>
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-lg">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 border-b border-slate-200">
+      <div className="bg-white border border-[#E1E6F5] rounded-xl">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 border-b border-[#E1E6F5]">
           <div className="relative flex-1 max-w-xs">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-[#94A3BD] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar por folio o trabajador..."
-              className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
+              className="w-full pl-9 pr-3 py-2 text-sm border border-[#E1E6F5] rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
             />
           </div>
 
-          <div className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg self-start">
+          <div className="inline-flex items-center gap-1 p-1 bg-[#EEF0FF] rounded-lg self-start">
             {(['Todos', 'Pagado', 'Pendiente'] as const).map((tab) => (
               <button
                 key={tab}
@@ -87,8 +87,8 @@ export function PayslipsArchiveView({
                 onClick={() => setStatusFilter(tab)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
                   statusFilter === tab
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-[#142044] shadow-[0_4px_20px_-4px_rgba(16,27,58,.06)]'
+                    : 'text-[#68799E] hover:text-[#142044]'
                 }`}
               >
                 {tab}
@@ -100,7 +100,7 @@ export function PayslipsArchiveView({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
+              <tr className="border-b border-[#E1E6F5] bg-[#F4F6FF] text-xs font-medium text-[#68799E]">
                 <th className="py-3 px-4 whitespace-nowrap">Comprobante</th>
                 <th className="py-3 px-4 whitespace-nowrap">Trabajador</th>
                 <th className="py-3 px-4 whitespace-nowrap">Cuenta Abono</th>
@@ -112,40 +112,40 @@ export function PayslipsArchiveView({
                 <th className="py-3 px-4 text-right whitespace-nowrap">Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 text-sm">
+            <tbody className="divide-y divide-[#E1E6F5] text-sm">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="py-10 px-4 text-center text-slate-500">
+                  <td colSpan={9} className="py-10 px-4 text-center text-[#68799E]">
                     No hay desprendibles de pago en este período.
                   </td>
                 </tr>
               ) : (
                 filtered.map((p) => (
-                  <tr key={p.id} className="hover:bg-slate-50/80">
-                    <td className="py-3 px-4 font-mono text-xs font-medium text-slate-700 whitespace-nowrap">
+                  <tr key={p.id} className="hover:bg-[#F4F6FF]/80">
+                    <td className="py-3 px-4 font-mono text-xs font-medium text-[#142044] whitespace-nowrap">
                       {p.receiptNumber}
                     </td>
                     <td className="py-3 px-4">
-                      <div className="font-medium text-slate-900 whitespace-nowrap">
+                      <div className="font-medium text-[#142044] whitespace-nowrap">
                         {p.employeeName}
                       </div>
-                      <div className="text-xs text-slate-500 whitespace-nowrap">
+                      <div className="text-xs text-[#68799E] whitespace-nowrap">
                         {p.department} · {p.employeeRole}
                       </div>
                     </td>
-                    <td className="py-3 px-4 font-mono text-xs text-slate-600 whitespace-nowrap">
+                    <td className="py-3 px-4 font-mono text-xs text-[#68799E] whitespace-nowrap">
                       {p.bankName} {p.bankAccountMasked}
                     </td>
-                    <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-700 whitespace-nowrap">
+                    <td className="py-3 px-4 text-right font-mono tabular-nums text-[#142044] whitespace-nowrap">
                       {formatCOP(p.grossPay)}
                     </td>
-                    <td className="py-3 px-4 text-right font-mono tabular-nums text-rose-700 whitespace-nowrap">
+                    <td className="py-3 px-4 text-right font-mono tabular-nums text-[#F45CA5] whitespace-nowrap">
                       -{formatCOP(p.totalDeductions)}
                     </td>
-                    <td className="py-3 px-4 text-right font-mono tabular-nums font-semibold text-slate-900 whitespace-nowrap">
+                    <td className="py-3 px-4 text-right font-mono tabular-nums font-semibold text-[#142044] whitespace-nowrap">
                       {formatCOP(p.netPay)}
                     </td>
-                    <td className="py-3 px-4 font-mono text-xs text-slate-500 whitespace-nowrap">
+                    <td className="py-3 px-4 font-mono text-xs text-[#68799E] whitespace-nowrap">
                       {formatShortDate(p.generatedAt)}
                     </td>
                     <td className="py-3 px-4 whitespace-nowrap">
@@ -166,7 +166,7 @@ export function PayslipsArchiveView({
                         <button
                           type="button"
                           onClick={() => onPreviewPayslip(p)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded hover:bg-slate-50 cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#142044] bg-white border border-[#E1E6F5] rounded hover:bg-[#F4F6FF] cursor-pointer"
                         >
                           <Eye className="w-3.5 h-3.5" />
                           <span>Vista</span>

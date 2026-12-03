@@ -70,15 +70,15 @@ export function CompanySettingsModal({
       role="dialog"
       aria-modal="true"
     >
-      <div className="w-full max-w-lg bg-white border border-slate-200 rounded-lg overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
-          <h2 className="text-base font-semibold text-slate-900">
+      <div className="w-full max-w-lg bg-white border border-[#E1E6F5] rounded-xl overflow-hidden">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E1E6F5]">
+          <h2 className="text-base font-semibold text-[#142044]">
             Datos Institucionales — INAMOD / SENA
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-slate-500 hover:text-slate-800 cursor-pointer"
+            className="p-1.5 text-[#68799E] hover:text-[#142044] cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -86,7 +86,7 @@ export function CompanySettingsModal({
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">
+            <label className="block text-xs font-medium text-[#142044] mb-1">
               Razón Social / Centro
             </label>
             <input
@@ -94,13 +94,13 @@ export function CompanySettingsModal({
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+              className="w-full px-3 py-2 text-sm border border-[#E1E6F5] rounded-md"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <label className="block text-xs font-medium text-[#142044] mb-1">
                 NIT
               </label>
               <input
@@ -108,11 +108,11 @@ export function CompanySettingsModal({
                 required
                 value={nit}
                 onChange={(e) => setNit(e.target.value)}
-                className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                className="w-full px-3 py-2 text-sm font-mono border border-[#E1E6F5] rounded-md"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <label className="block text-xs font-medium text-[#142044] mb-1">
                 Ciudad / Regional
               </label>
               <input
@@ -120,13 +120,13 @@ export function CompanySettingsModal({
                 required
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                className="w-full px-3 py-2 text-sm border border-[#E1E6F5] rounded-md"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">
+            <label className="block text-xs font-medium text-[#142044] mb-1">
               Dirección Sede
             </label>
             <input
@@ -134,7 +134,7 @@ export function CompanySettingsModal({
               required
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+              className="w-full px-3 py-2 text-sm border border-[#E1E6F5] rounded-md"
             />
           </div>
 
@@ -142,26 +142,26 @@ export function CompanySettingsModal({
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <label className="block text-xs font-medium text-[#142044] mb-1">
                 Vigencia Legal Activa
               </label>
               <select
                 value={activeYear}
                 onChange={(e) => setActiveYear(e.target.value)}
-                className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md bg-white"
+                className="w-full px-3 py-2 text-sm font-mono border border-[#E1E6F5] rounded-md bg-white"
               >
                 <option value="2026">2026</option>
                 <option value="2025">2025</option>
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <label className="block text-xs font-medium text-[#142044] mb-1">
                 Periodicidad Base
               </label>
               <select
                 value={defaultFrequency}
                 onChange={(e) => setDefaultFrequency(e.target.value as PayrollFrequency)}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white"
+                className="w-full px-3 py-2 text-sm border border-[#E1E6F5] rounded-md bg-white"
               >
                 <option value="Mensual">Mensual</option>
                 <option value="Quincenal">Quincenal</option>
@@ -169,18 +169,18 @@ export function CompanySettingsModal({
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#E1E6F5]">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-md cursor-pointer"
+              className="px-4 py-2 text-sm font-medium text-[#142044] bg-white border border-[#E1E6F5] rounded-lg cursor-pointer"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer"
+              className="px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-lg hover:bg-[#2A1DD4] cursor-pointer"
             >
               {saving ? 'Guardando...' : 'Guardar Cambios'}
             </button>

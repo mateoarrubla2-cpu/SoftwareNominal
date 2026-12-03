@@ -261,7 +261,7 @@ export default function App() {
 
   if (auth.state.isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 text-base font-medium text-slate-700">
+      <div className="min-h-screen flex items-center justify-center bg-[#F4F6FF] text-base font-medium text-[#142044]">
         Validando sesión…
       </div>
     );
@@ -273,8 +273,8 @@ export default function App() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-        <div className="text-sm text-slate-600 font-medium">
+      <div className="min-h-screen bg-[#F4F6FF] flex items-center justify-center">
+        <div className="text-sm text-[#68799E] font-medium">
           Cargando Plataforma SENA de Formación en Nómina...
         </div>
       </div>
@@ -283,12 +283,12 @@ export default function App() {
 
   if (error || !platform) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
-        <div className="max-w-md w-full bg-white border border-slate-200 rounded-lg p-6 text-center space-y-4">
-          <h1 className="text-lg font-semibold text-slate-900">
+      <div className="min-h-screen bg-[#F4F6FF] flex items-center justify-center p-6">
+        <div className="max-w-md w-full bg-white border border-[#E1E6F5] rounded-xl p-6 text-center space-y-4">
+          <h1 className="text-lg font-semibold text-[#142044]">
             Error de Conexión
           </h1>
-          <p className="text-sm text-slate-600">{error}</p>
+          <p className="text-sm text-[#68799E]">{error}</p>
           <button
             type="button"
             onClick={() => {
@@ -852,7 +852,7 @@ export default function App() {
       {toastMessage && (
         <div
           role="status"
-          className="fixed bottom-5 right-5 z-50 px-4 py-2.5 bg-[#101B3A] text-white text-sm font-medium rounded-md shadow-lg border border-slate-700"
+          className="fixed bottom-5 right-5 z-50 px-4 py-2.5 bg-[#101B3A] text-white text-sm font-medium rounded-md shadow-[0_8px_32px_-8px_rgba(16,27,58,.08)] border border-[#17264A]"
         >
           {toastMessage}
         </div>

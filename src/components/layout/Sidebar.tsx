@@ -142,7 +142,7 @@ export function Sidebar({
               : 'px-5 py-5 border-b border-[#17264A] bg-[#0F1836] flex items-center gap-3'
           }
         >
-          <div className="w-10 h-10 rounded-full bg-[#17264A] border border-[#17264A]/50 shadow-sm flex items-center justify-center text-white font-bold">
+          <div className="w-10 h-10 rounded-full bg-[#17264A] border border-[#17264A]/50 shadow-[0_4px_20px_-4px_rgba(16,27,58,.06)] flex items-center justify-center text-white font-bold">
             {userName.charAt(0).toUpperCase()}
           </div>
           <div className="min-w-0">

@@ -315,10 +315,10 @@ export function AdminSenaView({
     <div className="space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-bold tracking-tight text-[#142044]">
             Panel Informativo · Formación en Nómina
           </h1>
-          <p className="text-sm text-slate-600 mt-1">
+          <p className="text-sm text-[#68799E] mt-1">
             Control centralizado de instructores, grupos/fichas, aprendices matriculados y total de trabajadores simulados en el centro.
           </p>
         </div>
@@ -327,7 +327,7 @@ export function AdminSenaView({
           <button
             type="button"
             onClick={openNewInstructor}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50 cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#142044] bg-white border border-[#E1E6F5] rounded-lg hover:bg-[#F4F6FF] cursor-pointer whitespace-nowrap"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Nuevo Instructor</span>
@@ -336,7 +336,7 @@ export function AdminSenaView({
             type="button"
             onClick={openNewFicha}
             disabled={instructors.length === 0}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50 disabled:opacity-50 cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#142044] bg-white border border-[#E1E6F5] rounded-lg hover:bg-[#F4F6FF] disabled:opacity-50 cursor-pointer whitespace-nowrap"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Nuevo Grupo / Ficha</span>
@@ -345,7 +345,7 @@ export function AdminSenaView({
             type="button"
             onClick={openNewStudent}
             disabled={fichas.length === 0}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] disabled:opacity-50 cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#3425F5] rounded-lg hover:bg-[#2A1DD4] disabled:opacity-50 cursor-pointer whitespace-nowrap"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Nuevo Estudiante</span>
@@ -355,63 +355,63 @@ export function AdminSenaView({
 
       {/* Global Center KPI Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div className="bg-white border border-slate-200 rounded-lg p-5">
-          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+        <div className="bg-white border border-[#E1E6F5] rounded-xl p-5">
+          <div className="flex items-center justify-between text-xs font-medium text-[#68799E]">
             <span>Instructores</span>
-            <Users className="w-4 h-4 text-slate-400" />
+            <Users className="w-4 h-4 text-[#94A3BD]" />
           </div>
-          <p className="text-2xl font-bold font-mono tabular-nums text-slate-900 mt-1.5">
+          <p className="text-2xl font-bold font-mono tabular-nums text-[#142044] mt-1.5">
             {stats.totalInstructors}
           </p>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-[#68799E] mt-1">
             {stats.activeInstructors} activos en plataforma
           </p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-lg p-5">
-          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+        <div className="bg-white border border-[#E1E6F5] rounded-xl p-5">
+          <div className="flex items-center justify-between text-xs font-medium text-[#68799E]">
             <span>Grupos / Fichas</span>
             <Layers className="w-4 h-4 text-[#3425F5]" />
           </div>
           <p className="text-2xl font-bold font-mono tabular-nums text-[#3425F5] mt-1.5">
             {stats.totalFichas}
           </p>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-[#68799E] mt-1">
             Paneles de clase configurados
           </p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-lg p-5">
-          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+        <div className="bg-white border border-[#E1E6F5] rounded-xl p-5">
+          <div className="flex items-center justify-between text-xs font-medium text-[#68799E]">
             <span>Estudiantes (Aprendices)</span>
-            <GraduationCap className="w-4 h-4 text-slate-400" />
+            <GraduationCap className="w-4 h-4 text-[#94A3BD]" />
           </div>
-          <p className="text-2xl font-bold font-mono tabular-nums text-slate-900 mt-1.5">
+          <p className="text-2xl font-bold font-mono tabular-nums text-[#142044] mt-1.5">
             {stats.totalStudents}
           </p>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-[#68799E] mt-1">
             {stats.activeStudents} con panel individual aislado
           </p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-lg p-5">
-          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+        <div className="bg-white border border-[#E1E6F5] rounded-xl p-5">
+          <div className="flex items-center justify-between text-xs font-medium text-[#68799E]">
             <span>Trabajadores en Prácticas</span>
-            <Briefcase className="w-4 h-4 text-slate-400" />
+            <Briefcase className="w-4 h-4 text-[#94A3BD]" />
           </div>
-          <p className="text-2xl font-bold font-mono tabular-nums text-slate-900 mt-1.5">
+          <p className="text-2xl font-bold font-mono tabular-nums text-[#142044] mt-1.5">
             {stats.totalWorkersAcrossWorkspaces}
           </p>
-          <p className="text-xs text-slate-500 mt-1 font-mono tabular-nums">
+          <p className="text-xs text-[#68799E] mt-1 font-mono tabular-nums">
             {stats.totalPayslipsAcrossWorkspaces} desprendibles generados
           </p>
         </div>
       </div>
 
       {/* Main Directory Container */}
-      <div className="bg-white border border-slate-200 rounded-lg">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-4 border-b border-slate-200">
-          <div className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg self-start">
+      <div className="bg-white border border-[#E1E6F5] rounded-xl">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-4 border-b border-[#E1E6F5]">
+          <div className="inline-flex items-center gap-1 p-1 bg-[#EEF0FF] rounded-lg self-start">
             <button
               type="button"
               onClick={() => {
@@ -420,8 +420,8 @@ export function AdminSenaView({
               }}
               className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                 subTab === 'instructores'
-                  ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-[#142044] shadow-[0_4px_20px_-4px_rgba(16,27,58,.06)]'
+                  : 'text-[#68799E] hover:text-[#142044]'
               }`}
             >
               Instructores ({instructors.length})
@@ -434,8 +434,8 @@ export function AdminSenaView({
               }}
               className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                 subTab === 'estudiantes'
-                  ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-[#142044] shadow-[0_4px_20px_-4px_rgba(16,27,58,.06)]'
+                  : 'text-[#68799E] hover:text-[#142044]'
               }`}
             >
               Estudiantes ({students.length})
@@ -448,8 +448,8 @@ export function AdminSenaView({
               }}
               className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                 subTab === 'fichas'
-                  ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-[#142044] shadow-[0_4px_20px_-4px_rgba(16,27,58,.06)]'
+                  : 'text-[#68799E] hover:text-[#142044]'
               }`}
             >
               Grupos / Fichas ({fichas.length})
@@ -462,8 +462,8 @@ export function AdminSenaView({
               }}
               className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                 subTab === 'personas'
-                  ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-[#142044] shadow-[0_4px_20px_-4px_rgba(16,27,58,.06)]'
+                  : 'text-[#68799E] hover:text-[#142044]'
               }`}
             >
               Personas naturales ({naturalPersons.length})
@@ -472,13 +472,13 @@ export function AdminSenaView({
 
           <div className="flex flex-wrap items-center gap-3">
             <div className="relative w-full sm:w-64">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-[#94A3BD] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Buscar por nombre, correo o cédula..."
-                className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
+                className="w-full pl-9 pr-3 py-2 text-sm border border-[#E1E6F5] rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
               />
             </div>
 
@@ -486,7 +486,7 @@ export function AdminSenaView({
               <select
                 value={fichaFilter}
                 onChange={(e) => setFichaFilter(e.target.value)}
-                className="px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
+                className="px-3 py-2 text-sm border border-[#E1E6F5] rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
               >
                 <option value="TODAS">Todas las fichas</option>
                 {fichas.map((f) => (
@@ -504,7 +504,7 @@ export function AdminSenaView({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
+                <tr className="border-b border-[#E1E6F5] bg-[#F4F6FF] text-xs font-medium text-[#68799E]">
                   <th className="py-3 px-4 whitespace-nowrap">Instructor</th>
                   <th className="py-3 px-4 whitespace-nowrap">Documento</th>
                   <th className="py-3 px-4 whitespace-nowrap">Especialidad</th>
@@ -514,10 +514,10 @@ export function AdminSenaView({
                   <th className="py-3 px-4 text-right whitespace-nowrap">Acciones</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 text-sm">
+              <tbody className="divide-y divide-[#E1E6F5] text-sm">
                 {filteredInstructors.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="py-10 px-4 text-center text-slate-500">
+                    <td colSpan={7} className="py-10 px-4 text-center text-[#68799E]">
                       No hay instructores registrados con ese criterio.
                     </td>
                   </tr>
@@ -528,22 +528,22 @@ export function AdminSenaView({
                       instFichas.some((f) => f.id === s.fichaId),
                     );
                     return (
-                      <tr key={inst.id} className="hover:bg-slate-50/80 transition-colors">
+                      <tr key={inst.id} className="hover:bg-[#F4F6FF]/80 transition-colors">
                         <td className="py-3 px-4">
-                          <div className="font-medium text-slate-900 whitespace-nowrap">
+                          <div className="font-medium text-[#142044] whitespace-nowrap">
                             {inst.fullName}
                           </div>
-                          <div className="text-xs text-slate-500 whitespace-nowrap">
+                          <div className="text-xs text-[#68799E] whitespace-nowrap">
                             {inst.email}
                           </div>
                         </td>
-                        <td className="py-3 px-4 font-mono text-xs text-slate-700 whitespace-nowrap">
+                        <td className="py-3 px-4 font-mono text-xs text-[#142044] whitespace-nowrap">
                           {inst.documentId}
                         </td>
-                        <td className="py-3 px-4 text-slate-700 max-w-xs truncate">
+                        <td className="py-3 px-4 text-[#142044] max-w-xs truncate">
                           {inst.specialty}
                         </td>
-                        <td className="py-3 px-4 text-right font-mono tabular-nums font-medium text-slate-900 whitespace-nowrap">
+                        <td className="py-3 px-4 text-right font-mono tabular-nums font-medium text-[#142044] whitespace-nowrap">
                           {instFichas.length}
                         </td>
                         <td className="py-3 px-4 text-right font-mono tabular-nums text-[#3425F5] font-medium whitespace-nowrap">
@@ -557,7 +557,7 @@ export function AdminSenaView({
                             <button
                               type="button"
                               onClick={() => openEditInstructor(inst)}
-                              className="p-1.5 text-slate-600 hover:text-slate-900 border border-slate-200 rounded hover:bg-slate-50 cursor-pointer"
+                              className="p-1.5 text-[#68799E] hover:text-[#142044] border border-[#E1E6F5] rounded hover:bg-[#F4F6FF] cursor-pointer"
                               title="Editar instructor"
                             >
                               <Pencil className="w-3.5 h-3.5" />
@@ -571,7 +571,7 @@ export function AdminSenaView({
                                   label: inst.fullName,
                                 })
                               }
-                              className="p-1.5 text-slate-500 hover:text-rose-700 border border-slate-200 rounded hover:bg-rose-50 cursor-pointer"
+                              className="p-1.5 text-[#68799E] hover:text-[#F45CA5] border border-[#E1E6F5] rounded hover:bg-[#FDE7F1] cursor-pointer"
                               title="Eliminar instructor"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -592,7 +592,7 @@ export function AdminSenaView({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
+                <tr className="border-b border-[#E1E6F5] bg-[#F4F6FF] text-xs font-medium text-[#68799E]">
                   <th className="py-3 px-4 whitespace-nowrap">Estudiante</th>
                   <th className="py-3 px-4 whitespace-nowrap">Documento</th>
                   <th className="py-3 px-4 whitespace-nowrap">Grupo / Ficha</th>
@@ -603,10 +603,10 @@ export function AdminSenaView({
                   <th className="py-3 px-4 text-right whitespace-nowrap">Acciones</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 text-sm">
+              <tbody className="divide-y divide-[#E1E6F5] text-sm">
                 {filteredStudents.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="py-10 px-4 text-center text-slate-500">
+                    <td colSpan={8} className="py-10 px-4 text-center text-[#68799E]">
                       No hay estudiantes registrados bajo este filtro.
                     </td>
                   </tr>
@@ -617,30 +617,30 @@ export function AdminSenaView({
                     const wsKey = `student:${st.id}`;
                     const summary = workspaceSummaries[wsKey];
                     return (
-                      <tr key={st.id} className="hover:bg-slate-50/80 transition-colors">
+                      <tr key={st.id} className="hover:bg-[#F4F6FF]/80 transition-colors">
                         <td className="py-3 px-4">
-                          <div className="font-medium text-slate-900 whitespace-nowrap">
+                          <div className="font-medium text-[#142044] whitespace-nowrap">
                             {st.fullName}
                           </div>
-                          <div className="text-xs text-slate-500 whitespace-nowrap">
+                          <div className="text-xs text-[#68799E] whitespace-nowrap">
                             {st.email}
                           </div>
                         </td>
-                        <td className="py-3 px-4 font-mono text-xs text-slate-700 whitespace-nowrap">
+                        <td className="py-3 px-4 font-mono text-xs text-[#142044] whitespace-nowrap">
                           {st.documentId}
                         </td>
                         <td className="py-3 px-4 whitespace-nowrap">
-                          <div className="text-slate-800 font-medium">
+                          <div className="text-[#142044] font-medium">
                             {ficha?.name ?? 'Sin ficha'}
                           </div>
-                          <div className="text-xs font-mono text-slate-500">
+                          <div className="text-xs font-mono text-[#68799E]">
                             Ficha {ficha?.code ?? '—'}
                           </div>
                         </td>
-                        <td className="py-3 px-4 text-slate-700 whitespace-nowrap">
+                        <td className="py-3 px-4 text-[#142044] whitespace-nowrap">
                           {inst?.fullName ?? '—'}
                         </td>
-                        <td className="py-3 px-4 text-right font-mono tabular-nums font-medium text-slate-900 whitespace-nowrap">
+                        <td className="py-3 px-4 text-right font-mono tabular-nums font-medium text-[#142044] whitespace-nowrap">
                           {summary?.employeeCount ?? 0}
                         </td>
                         <td className="py-3 px-4 text-right font-mono tabular-nums text-[#3425F5] whitespace-nowrap">
@@ -662,7 +662,7 @@ export function AdminSenaView({
                             <button
                               type="button"
                               onClick={() => openEditStudent(st)}
-                              className="p-1.5 text-slate-600 hover:text-slate-900 border border-slate-200 rounded hover:bg-slate-50 cursor-pointer"
+                              className="p-1.5 text-[#68799E] hover:text-[#142044] border border-[#E1E6F5] rounded hover:bg-[#F4F6FF] cursor-pointer"
                               title="Editar estudiante"
                             >
                               <Pencil className="w-3.5 h-3.5" />
@@ -676,7 +676,7 @@ export function AdminSenaView({
                                   label: st.fullName,
                                 })
                               }
-                              className="p-1.5 text-slate-500 hover:text-rose-700 border border-slate-200 rounded hover:bg-rose-50 cursor-pointer"
+                              className="p-1.5 text-[#68799E] hover:text-[#F45CA5] border border-[#E1E6F5] rounded hover:bg-[#FDE7F1] cursor-pointer"
                               title="Eliminar estudiante"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -697,7 +697,7 @@ export function AdminSenaView({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
+                <tr className="border-b border-[#E1E6F5] bg-[#F4F6FF] text-xs font-medium text-[#68799E]">
                   <th className="py-3 px-4 whitespace-nowrap">Ficha / Clase</th>
                   <th className="py-3 px-4 whitespace-nowrap">Programa y Jornada</th>
                   <th className="py-3 px-4 whitespace-nowrap">Instructor</th>
@@ -706,10 +706,10 @@ export function AdminSenaView({
                   <th className="py-3 px-4 text-right whitespace-nowrap">Acciones</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 text-sm">
+              <tbody className="divide-y divide-[#E1E6F5] text-sm">
                 {filteredFichas.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-10 px-4 text-center text-slate-500">
+                    <td colSpan={6} className="py-10 px-4 text-center text-[#68799E]">
                       No hay grupos o fichas registradas.
                     </td>
                   </tr>
@@ -720,25 +720,25 @@ export function AdminSenaView({
                     const wsKey = `ficha:${f.id}`;
                     const summary = workspaceSummaries[wsKey];
                     return (
-                      <tr key={f.id} className="hover:bg-slate-50/80 transition-colors">
+                      <tr key={f.id} className="hover:bg-[#F4F6FF]/80 transition-colors">
                         <td className="py-3 px-4">
-                          <div className="font-medium text-slate-900 whitespace-nowrap">
+                          <div className="font-medium text-[#142044] whitespace-nowrap">
                             {f.name}
                           </div>
-                          <div className="text-xs font-mono text-slate-500 whitespace-nowrap">
+                          <div className="text-xs font-mono text-[#68799E] whitespace-nowrap">
                             Ficha {f.code} · {f.id}
                           </div>
                         </td>
                         <td className="py-3 px-4">
-                          <div className="text-slate-800 whitespace-nowrap">{f.program}</div>
-                          <div className="text-xs text-slate-500 whitespace-nowrap">
+                          <div className="text-[#142044] whitespace-nowrap">{f.program}</div>
+                          <div className="text-xs text-[#68799E] whitespace-nowrap">
                             {f.schedule}
                           </div>
                         </td>
-                        <td className="py-3 px-4 text-slate-700 whitespace-nowrap">
+                        <td className="py-3 px-4 text-[#142044] whitespace-nowrap">
                           {inst?.fullName ?? 'Sin asignar'}
                         </td>
-                        <td className="py-3 px-4 text-right font-mono tabular-nums font-medium text-slate-900 whitespace-nowrap">
+                        <td className="py-3 px-4 text-right font-mono tabular-nums font-medium text-[#142044] whitespace-nowrap">
                           {fichaStudents.length}
                         </td>
                         <td className="py-3 px-4 text-right font-mono tabular-nums text-[#3425F5] whitespace-nowrap">
@@ -757,7 +757,7 @@ export function AdminSenaView({
                             <button
                               type="button"
                               onClick={() => openEditFicha(f)}
-                              className="p-1.5 text-slate-600 hover:text-slate-900 border border-slate-200 rounded hover:bg-slate-50 cursor-pointer"
+                              className="p-1.5 text-[#68799E] hover:text-[#142044] border border-[#E1E6F5] rounded hover:bg-[#F4F6FF] cursor-pointer"
                               title="Editar ficha"
                             >
                               <Pencil className="w-3.5 h-3.5" />
@@ -771,7 +771,7 @@ export function AdminSenaView({
                                   label: `${f.code} · ${f.name}`,
                                 })
                               }
-                              className="p-1.5 text-slate-500 hover:text-rose-700 border border-slate-200 rounded hover:bg-rose-50 cursor-pointer"
+                              className="p-1.5 text-[#68799E] hover:text-[#F45CA5] border border-[#E1E6F5] rounded hover:bg-[#FDE7F1] cursor-pointer"
                               title="Eliminar ficha"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -791,7 +791,7 @@ export function AdminSenaView({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">
+                <tr className="border-b border-[#E1E6F5] bg-[#F4F6FF] text-xs font-medium text-[#68799E]">
                   <th className="px-4 py-3">Persona natural</th>
                   <th className="px-4 py-3">Documento</th>
                   <th className="px-4 py-3">Correo personal</th>
@@ -800,20 +800,20 @@ export function AdminSenaView({
                   <th className="px-4 py-3">Estado</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 text-sm">
+              <tbody className="divide-y divide-[#E1E6F5] text-sm">
                 {filteredNaturalPersons.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-4 py-12 text-center text-slate-600">
+                    <td colSpan={6} className="px-4 py-12 text-center text-[#68799E]">
                       Aún no hay personas naturales registradas. Sus cuentas aparecerán aquí al crear una cuenta personal.
                     </td>
                   </tr>
                 ) : filteredNaturalPersons.map((person) => (
-                  <tr key={person.id} className="hover:bg-slate-50/80">
-                    <td className="px-4 py-3 font-medium text-slate-900">{person.fullName}</td>
-                    <td className="px-4 py-3 font-mono text-slate-700">{person.documentId || 'No informado'}</td>
-                    <td className="px-4 py-3 text-slate-700">{person.email}</td>
-                    <td className="px-4 py-3 text-slate-700">{person.phone || '—'}</td>
-                    <td className="px-4 py-3 text-slate-700">{new Date(person.createdAt).toLocaleDateString('es-CO')}</td>
+                  <tr key={person.id} className="hover:bg-[#F4F6FF]/80">
+                    <td className="px-4 py-3 font-medium text-[#142044]">{person.fullName}</td>
+                    <td className="px-4 py-3 font-mono text-[#142044]">{person.documentId || 'No informado'}</td>
+                    <td className="px-4 py-3 text-[#142044]">{person.email}</td>
+                    <td className="px-4 py-3 text-[#142044]">{person.phone || '—'}</td>
+                    <td className="px-4 py-3 text-[#142044]">{new Date(person.createdAt).toLocaleDateString('es-CO')}</td>
                     <td className="px-4 py-3"><StatusIndicator status={person.active ? 'Activo' : 'Retirado'} /></td>
                   </tr>
                 ))}
@@ -830,22 +830,22 @@ export function AdminSenaView({
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-md bg-white border border-slate-200 rounded-lg overflow-hidden">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
-              <h2 className="text-base font-semibold text-slate-900">
+          <div className="w-full max-w-md bg-white border border-[#E1E6F5] rounded-xl overflow-hidden">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-[#E1E6F5]">
+              <h2 className="text-base font-semibold text-[#142044]">
                 {editingInst ? 'Editar Instructor' : 'Registrar Nuevo Instructor'}
               </h2>
               <button
                 type="button"
                 onClick={() => setInstModalOpen(false)}
-                className="p-1.5 text-slate-500 hover:text-slate-800 cursor-pointer"
+                className="p-1.5 text-[#68799E] hover:text-[#142044] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <form onSubmit={handleSaveInstructor} className="p-6 space-y-4">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-[#142044] mb-1">
                   Nombre Completo
                 </label>
                 <input
@@ -854,12 +854,12 @@ export function AdminSenaView({
                   value={instName}
                   onChange={(e) => setInstName(e.target.value)}
                   placeholder="Ej. Prof. Carlos Andrés Pérez"
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
+                  className="w-full px-3 py-2 text-sm border border-[#E1E6F5] rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
                 />
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-[#142044] mb-1">
                     Cédula
                   </label>
                   <input
@@ -867,11 +867,11 @@ export function AdminSenaView({
                     required
                     value={instDoc}
                     onChange={(e) => setInstDoc(e.target.value)}
-                    className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                    className="w-full px-3 py-2 text-sm font-mono border border-[#E1E6F5] rounded-md"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-[#142044] mb-1">
                     Correo SENA
                   </label>
                   <input
@@ -880,12 +880,12 @@ export function AdminSenaView({
                     value={instEmail}
                     onChange={(e) => setInstEmail(e.target.value)}
                     placeholder="usuario@misena.edu.co"
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                    className="w-full px-3 py-2 text-sm border border-[#E1E6F5] rounded-md"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-[#142044] mb-1">
                   Área / Especialidad
                 </label>
                 <input
@@ -893,10 +893,10 @@ export function AdminSenaView({
                   required
                   value={instSpecialty}
                   onChange={(e) => setInstSpecialty(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                  className="w-full px-3 py-2 text-sm border border-[#E1E6F5] rounded-md"
                 />
               </div>
-              <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+              <label className="flex items-center gap-2 text-sm text-[#142044] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={instActive}
@@ -905,18 +905,18 @@ export function AdminSenaView({
                 />
                 <span>Instructor activo</span>
               </label>
-              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-200">
+              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#E1E6F5]">
                 <button
                   type="button"
                   onClick={() => setInstModalOpen(false)}
-                  className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-md cursor-pointer"
+                  className="px-4 py-2 text-sm font-medium text-[#142044] bg-white border border-[#E1E6F5] rounded-lg cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer"
+                  className="px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-lg hover:bg-[#2A1DD4] cursor-pointer"
                 >
                   {saving ? 'Guardando...' : 'Guardar Instructor'}
                 </button>
@@ -933,23 +933,23 @@ export function AdminSenaView({
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-md bg-white border border-slate-200 rounded-lg overflow-hidden">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
-              <h2 className="text-base font-semibold text-slate-900">
+          <div className="w-full max-w-md bg-white border border-[#E1E6F5] rounded-xl overflow-hidden">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-[#E1E6F5]">
+              <h2 className="text-base font-semibold text-[#142044]">
                 {editingFicha ? 'Editar Grupo / Ficha' : 'Crear Grupo / Ficha SENA'}
               </h2>
               <button
                 type="button"
                 onClick={() => setFichaModalOpen(false)}
-                className="p-1.5 text-slate-500 hover:text-slate-800 cursor-pointer"
+                className="p-1.5 text-[#68799E] hover:text-[#142044] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <form onSubmit={handleSaveFicha} className="p-6 space-y-4">
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-[#142044] mb-1">
                     Código Ficha
                   </label>
                   <input
@@ -958,11 +958,11 @@ export function AdminSenaView({
                     value={fichaCode}
                     onChange={(e) => setFichaCode(e.target.value)}
                     placeholder="2920111"
-                    className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                    className="w-full px-3 py-2 text-sm font-mono border border-[#E1E6F5] rounded-md"
                   />
                 </div>
                 <div className="col-span-2">
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-[#142044] mb-1">
                     Nombre del Panel / Clase
                   </label>
                   <input
@@ -971,12 +971,12 @@ export function AdminSenaView({
                     value={fichaName}
                     onChange={(e) => setFichaName(e.target.value)}
                     placeholder="Ej. Recursos Humanos Mañana"
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                    className="w-full px-3 py-2 text-sm border border-[#E1E6F5] rounded-md"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-[#142044] mb-1">
                   Programa de Formación
                 </label>
                 <input
@@ -984,11 +984,11 @@ export function AdminSenaView({
                   required
                   value={fichaProgram}
                   onChange={(e) => setFichaProgram(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                  className="w-full px-3 py-2 text-sm border border-[#E1E6F5] rounded-md"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-[#142044] mb-1">
                   Jornada / Horario
                 </label>
                 <input
@@ -996,17 +996,17 @@ export function AdminSenaView({
                   required
                   value={fichaSchedule}
                   onChange={(e) => setFichaSchedule(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                  className="w-full px-3 py-2 text-sm border border-[#E1E6F5] rounded-md"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-[#142044] mb-1">
                   Instructor Responsable
                 </label>
                 <select
                   value={fichaInstructorId}
                   onChange={(e) => setFichaInstructorId(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white"
+                  className="w-full px-3 py-2 text-sm border border-[#E1E6F5] rounded-md bg-white"
                 >
                   {instructors.map((i) => (
                     <option key={i.id} value={i.id}>
@@ -1015,18 +1015,18 @@ export function AdminSenaView({
                   ))}
                 </select>
               </div>
-              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-200">
+              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#E1E6F5]">
                 <button
                   type="button"
                   onClick={() => setFichaModalOpen(false)}
-                  className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-md cursor-pointer"
+                  className="px-4 py-2 text-sm font-medium text-[#142044] bg-white border border-[#E1E6F5] rounded-lg cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer"
+                  className="px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-lg hover:bg-[#2A1DD4] cursor-pointer"
                 >
                   {saving ? 'Guardando...' : 'Guardar Ficha'}
                 </button>
@@ -1043,22 +1043,22 @@ export function AdminSenaView({
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-md bg-white border border-slate-200 rounded-lg overflow-hidden">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
-              <h2 className="text-base font-semibold text-slate-900">
+          <div className="w-full max-w-md bg-white border border-[#E1E6F5] rounded-xl overflow-hidden">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-[#E1E6F5]">
+              <h2 className="text-base font-semibold text-[#142044]">
                 {editingStudent ? 'Editar Estudiante' : 'Registrar Nuevo Estudiante'}
               </h2>
               <button
                 type="button"
                 onClick={() => setStudentModalOpen(false)}
-                className="p-1.5 text-slate-500 hover:text-slate-800 cursor-pointer"
+                className="p-1.5 text-[#68799E] hover:text-[#142044] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <form onSubmit={handleSaveStudent} className="p-6 space-y-4">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-[#142044] mb-1">
                   Nombre Completo del Aprendiz
                 </label>
                 <input
@@ -1066,12 +1066,12 @@ export function AdminSenaView({
                   required
                   value={studentName}
                   onChange={(e) => setStudentName(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                  className="w-full px-3 py-2 text-sm border border-[#E1E6F5] rounded-md"
                 />
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-[#142044] mb-1">
                     Documento
                   </label>
                   <input
@@ -1079,11 +1079,11 @@ export function AdminSenaView({
                     required
                     value={studentDoc}
                     onChange={(e) => setStudentDoc(e.target.value)}
-                    className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                    className="w-full px-3 py-2 text-sm font-mono border border-[#E1E6F5] rounded-md"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-[#142044] mb-1">
                     Correo SENA
                   </label>
                   <input
@@ -1092,18 +1092,18 @@ export function AdminSenaView({
                     value={studentEmail}
                     onChange={(e) => setStudentEmail(e.target.value)}
                     placeholder="aprendiz@soy.sena.edu.co"
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                    className="w-full px-3 py-2 text-sm border border-[#E1E6F5] rounded-md"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-[#142044] mb-1">
                   Grupo / Ficha Asignada
                 </label>
                 <select
                   value={studentFichaId}
                   onChange={(e) => setStudentFichaId(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white"
+                  className="w-full px-3 py-2 text-sm border border-[#E1E6F5] rounded-md bg-white"
                 >
                   {fichas.map((f) => (
                     <option key={f.id} value={f.id}>
@@ -1112,7 +1112,7 @@ export function AdminSenaView({
                   ))}
                 </select>
               </div>
-              <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+              <label className="flex items-center gap-2 text-sm text-[#142044] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={studentActive}
@@ -1121,18 +1121,18 @@ export function AdminSenaView({
                 />
                 <span>Estudiante activo</span>
               </label>
-              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-200">
+              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#E1E6F5]">
                 <button
                   type="button"
                   onClick={() => setStudentModalOpen(false)}
-                  className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-md cursor-pointer"
+                  className="px-4 py-2 text-sm font-medium text-[#142044] bg-white border border-[#E1E6F5] rounded-lg cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer"
+                  className="px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-lg hover:bg-[#2A1DD4] cursor-pointer"
                 >
                   {saving ? 'Guardando...' : 'Guardar Estudiante'}
                 </button>
@@ -1149,18 +1149,18 @@ export function AdminSenaView({
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-sm bg-white border border-slate-200 rounded-lg overflow-hidden p-6 space-y-4">
-            <h2 className="text-base font-semibold text-slate-900">
+          <div className="w-full max-w-sm bg-white border border-[#E1E6F5] rounded-xl overflow-hidden p-6 space-y-4">
+            <h2 className="text-base font-semibold text-[#142044]">
               Confirmar eliminación
             </h2>
-            <p className="text-sm text-slate-600">
-              ¿Deseas eliminar a <span className="font-semibold text-slate-900">{confirmDelete.label}</span>? Esta acción también eliminará los espacios de práctica asociados.
+            <p className="text-sm text-[#68799E]">
+              ¿Deseas eliminar a <span className="font-semibold text-[#142044]">{confirmDelete.label}</span>? Esta acción también eliminará los espacios de práctica asociados.
             </p>
             <div className="flex items-center justify-end gap-2.5 pt-2">
               <button
                 type="button"
                 onClick={() => setConfirmDelete(null)}
-                className="px-3.5 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-md cursor-pointer"
+                className="px-3.5 py-2 text-sm font-medium text-[#142044] bg-white border border-[#E1E6F5] rounded-lg cursor-pointer"
               >
                 Cancelar
               </button>
@@ -1168,7 +1168,7 @@ export function AdminSenaView({
                 type="button"
                 disabled={saving}
                 onClick={executeDelete}
-                className="px-3.5 py-2 text-sm font-medium text-white bg-rose-600 rounded-md hover:bg-rose-700 cursor-pointer"
+                className="px-3.5 py-2 text-sm font-medium text-white bg-[#F45CA5] rounded-md hover:bg-[#F45CA5] cursor-pointer"
               >
                 {saving ? 'Eliminando...' : 'Eliminar'}
               </button>

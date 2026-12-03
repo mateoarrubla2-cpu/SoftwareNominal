@@ -57,23 +57,23 @@ function getCategoryStyles(cat: CalendarEventCategory): {
       };
     case 'vacaciones':
       return {
-        bg: 'bg-sky-50',
-        text: 'text-sky-800',
-        border: 'border-sky-200',
+        bg: 'bg-[#EEF0FF]',
+        text: 'text-[#2A1DD4]',
+        border: 'border-[#C7CCE0]',
         label: 'Vacaciones',
       };
     case 'eventualidad':
       return {
-        bg: 'bg-amber-50',
-        text: 'text-amber-800',
-        border: 'border-amber-200',
+        bg: 'bg-[#FFF8EB]',
+        text: 'text-[#92400E]',
+        border: 'border-[#F5E0B8]',
         label: 'Eventualidades',
       };
     case 'hito':
       return {
-        bg: 'bg-slate-100',
-        text: 'text-slate-800',
-        border: 'border-slate-300',
+        bg: 'bg-[#EEF0FF]',
+        text: 'text-[#142044]',
+        border: 'border-[#E1E6F5]',
         label: 'Hitos Legales',
       };
   }
@@ -164,10 +164,10 @@ export function CalendarView({
     <div className="space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-bold tracking-tight text-[#142044]">
             Calendario Laboral Integral
           </h1>
-          <p className="text-sm text-slate-600 mt-1">
+          <p className="text-sm text-[#68799E] mt-1">
             Vista unificada de fechas de pago de nómina, días vacacionales, eventualidades, vencimientos de contrato e hitos legales (Prima, Dotación, Cesantías).
           </p>
         </div>
@@ -179,8 +179,8 @@ export function CalendarView({
             onClick={() => jumpToMonth(2026, 9)}
             className={`px-3 py-1.5 text-xs font-medium rounded-md border cursor-pointer ${
               year === 2026 && month === 9
-                ? 'bg-[#101B3A] text-white border-slate-900'
-                : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                ? 'bg-[#101B3A] text-white border-[#101B3A]'
+                : 'bg-white text-[#142044] border-[#E1E6F5] hover:bg-[#F4F6FF]'
             }`}
           >
             Oct 2026
@@ -190,8 +190,8 @@ export function CalendarView({
             onClick={() => jumpToMonth(2026, 10)}
             className={`px-3 py-1.5 text-xs font-medium rounded-md border cursor-pointer ${
               year === 2026 && month === 10
-                ? 'bg-[#101B3A] text-white border-slate-900'
-                : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                ? 'bg-[#101B3A] text-white border-[#101B3A]'
+                : 'bg-white text-[#142044] border-[#E1E6F5] hover:bg-[#F4F6FF]'
             }`}
           >
             Nov 2026
@@ -201,8 +201,8 @@ export function CalendarView({
             onClick={() => jumpToMonth(2026, 11)}
             className={`px-3 py-1.5 text-xs font-medium rounded-md border cursor-pointer ${
               year === 2026 && month === 11
-                ? 'bg-[#101B3A] text-white border-slate-900'
-                : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                ? 'bg-[#101B3A] text-white border-[#101B3A]'
+                : 'bg-white text-[#142044] border-[#E1E6F5] hover:bg-[#F4F6FF]'
             }`}
           >
             Dic 2026 (Prima + Dotación)
@@ -211,7 +211,7 @@ export function CalendarView({
       </div>
 
       {/* Category Filter Strip */}
-      <div className="bg-white border border-slate-200 rounded-lg p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white border border-[#E1E6F5] rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-2">
           {(
             [
@@ -231,7 +231,7 @@ export function CalendarView({
                 className={`inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium rounded-md border transition-colors cursor-pointer ${
                   active
                     ? `${st.bg} ${st.text} ${st.border}`
-                    : 'bg-white text-slate-400 border-slate-200'
+                    : 'bg-white text-[#94A3BD] border-[#E1E6F5]'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -246,21 +246,21 @@ export function CalendarView({
           <button
             type="button"
             onClick={prevMonth}
-            className="p-2 bg-white border border-slate-300 rounded-md hover:bg-slate-50 cursor-pointer"
+            className="p-2 bg-white border border-[#E1E6F5] rounded-lg hover:bg-[#F4F6FF] cursor-pointer"
             aria-label="Mes anterior"
           >
-            <ChevronLeft className="w-4 h-4 text-slate-700" />
+            <ChevronLeft className="w-4 h-4 text-[#142044]" />
           </button>
-          <span className="font-display text-sm font-semibold text-slate-900 min-w-36 text-center">
+          <span className="font-display text-sm font-semibold text-[#142044] min-w-36 text-center">
             {MONTH_NAMES[month]} {year}
           </span>
           <button
             type="button"
             onClick={nextMonth}
-            className="p-2 bg-white border border-slate-300 rounded-md hover:bg-slate-50 cursor-pointer"
+            className="p-2 bg-white border border-[#E1E6F5] rounded-lg hover:bg-[#F4F6FF] cursor-pointer"
             aria-label="Mes siguiente"
           >
-            <ChevronRight className="w-4 h-4 text-slate-700" />
+            <ChevronRight className="w-4 h-4 text-[#142044]" />
           </button>
         </div>
       </div>
@@ -268,22 +268,22 @@ export function CalendarView({
       {/* Main Split: Calendar Grid + Day Detail Panel */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         {/* 7-Column Calendar Grid */}
-        <div className="xl:col-span-8 bg-white border border-slate-200 rounded-lg overflow-hidden">
-          <div className="grid grid-cols-7 border-b border-slate-200 bg-slate-50">
+        <div className="xl:col-span-8 bg-white border border-[#E1E6F5] rounded-xl overflow-hidden">
+          <div className="grid grid-cols-7 border-b border-[#E1E6F5] bg-[#F4F6FF]">
             {WEEKDAYS.map((day) => (
               <div
                 key={day}
-                className="py-2.5 px-2 text-center text-xs font-medium text-slate-500"
+                className="py-2.5 px-2 text-center text-xs font-medium text-[#68799E]"
               >
                 {day}
               </div>
             ))}
           </div>
 
-          <div className="grid grid-cols-7 divide-x divide-y divide-slate-200">
+          <div className="grid grid-cols-7 divide-x divide-y divide-[#E1E6F5]">
             {cells.map((dayNum, idx) => {
               if (dayNum === null) {
-                return <div key={`empty-${idx}`} className="min-h-24 bg-slate-50/50" />;
+                return <div key={`empty-${idx}`} className="min-h-24 bg-[#F4F6FF]/50" />;
               }
 
               const ddStr = String(dayNum).padStart(2, '0');
@@ -300,7 +300,7 @@ export function CalendarView({
                   className={`min-h-24 p-1.5 text-left align-top flex flex-col gap-1 transition-colors cursor-pointer ${
                     isSelected
                       ? 'bg-[#EEF0FF]/40 ring-2 ring-inset ring-[#3425F5]'
-                      : 'hover:bg-slate-50'
+                      : 'hover:bg-[#F4F6FF]'
                   }`}
                 >
                   <div className="flex items-center justify-between w-full">
@@ -310,13 +310,13 @@ export function CalendarView({
                           ? 'bg-[#101B3A] text-white font-semibold'
                           : isSelected
                             ? 'text-[#3425F5] font-bold'
-                            : 'text-slate-700'
+                            : 'text-[#142044]'
                       }`}
                     >
                       {dayNum}
                     </span>
                     {dayEvents.length > 0 && (
-                      <span className="font-mono text-[10px] text-slate-400">
+                      <span className="font-mono text-[10px] text-[#94A3BD]">
                         {dayEvents.length}
                       </span>
                     )}
@@ -336,7 +336,7 @@ export function CalendarView({
                       );
                     })}
                     {dayEvents.length > 2 && (
-                      <div className="text-[11px] font-mono text-slate-500 px-1">
+                      <div className="text-[11px] font-mono text-[#68799E] px-1">
                         +{dayEvents.length - 2} más
                       </div>
                     )}
@@ -348,11 +348,11 @@ export function CalendarView({
         </div>
 
         {/* Right Side: Selected Date Agenda */}
-        <div className="xl:col-span-4 bg-white border border-slate-200 rounded-lg overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
+        <div className="xl:col-span-4 bg-white border border-[#E1E6F5] rounded-xl overflow-hidden">
+          <div className="px-5 py-4 border-b border-[#E1E6F5] flex items-center justify-between gap-3">
             <div>
-              <p className="text-xs font-medium text-slate-500">Detalle del Día</p>
-              <h2 className="text-base font-semibold text-slate-900 font-mono mt-0.5">
+              <p className="text-xs font-medium text-[#68799E]">Detalle del Día</p>
+              <h2 className="text-base font-semibold text-[#142044] font-mono mt-0.5">
                 {formatShortDate(selectedDate)}
               </h2>
             </div>
@@ -360,7 +360,7 @@ export function CalendarView({
               <button
                 type="button"
                 onClick={() => onQuickAddEventuality(selectedDate)}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#3425F5] bg-[#EEF0FF] border border-[#E1E6F5] rounded-md hover:bg-[#DDE2FF] cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#3425F5] bg-[#EEF0FF] border border-[#E1E6F5] rounded-lg hover:bg-[#DDE2FF] cursor-pointer whitespace-nowrap"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Eventualidad</span>
@@ -371,14 +371,14 @@ export function CalendarView({
           <div className="p-5">
             {selectedDayEvents.length === 0 ? (
               <div className="py-8 text-center space-y-2">
-                <CalendarIcon className="w-6 h-6 text-slate-300 mx-auto" />
-                <p className="text-sm text-slate-500">
+                <CalendarIcon className="w-6 h-6 text-[#94A3BD] mx-auto" />
+                <p className="text-sm text-[#68799E]">
                   No hay pagos, vacaciones ni eventualidades registradas para el{' '}
                   <span className="font-mono">{formatShortDate(selectedDate)}</span>.
                 </p>
               </div>
             ) : (
-              <div className="divide-y divide-slate-200">
+              <div className="divide-y divide-[#E1E6F5]">
                 {selectedDayEvents.map((ev) => {
                   const st = getCategoryStyles(ev.category);
                   return (
@@ -390,15 +390,15 @@ export function CalendarView({
                           {st.label}
                         </span>
                         {ev.status && (
-                          <span className="text-xs font-mono text-slate-500">
+                          <span className="text-xs font-mono text-[#68799E]">
                             {ev.status}
                           </span>
                         )}
                       </div>
-                      <p className="text-sm font-semibold text-slate-900">
+                      <p className="text-sm font-semibold text-[#142044]">
                         {ev.title}
                       </p>
-                      <p className="text-xs text-slate-600">{ev.subtitle}</p>
+                      <p className="text-xs text-[#68799E]">{ev.subtitle}</p>
                       {ev.amount !== undefined && ev.amount > 0 && (
                         <p className="text-xs font-mono font-semibold text-[#3425F5] pt-0.5">
                           Importe: {formatCOP(ev.amount)}

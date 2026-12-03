@@ -237,22 +237,22 @@ export function WorkspaceGmailPanel({
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         {/* Left: Send Payslip / Notification Composer */}
-        <div className="xl:col-span-6 bg-white border border-slate-200 rounded-lg p-5 space-y-4">
-          <div className="flex items-center gap-2 pb-3 border-b border-slate-200">
+        <div className="xl:col-span-6 bg-white border border-[#E1E6F5] rounded-xl p-5 space-y-4">
+          <div className="flex items-center gap-2 pb-3 border-b border-[#E1E6F5]">
             <Mail className="w-4 h-4 text-[#3425F5]" />
-            <h2 className="text-base font-semibold text-slate-900">
+            <h2 className="text-base font-semibold text-[#142044]">
               Enviar Desprendible o Notificación por Gmail
             </h2>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">
+            <label className="block text-xs font-medium text-[#142044] mb-1">
               Plantilla rápida por trabajador ({period.label})
             </label>
             <select
               value={selectedEmpId}
               onChange={(e) => applyEmployeeTemplate(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white"
+              className="w-full px-3 py-2 text-sm border border-[#E1E6F5] rounded-md bg-white"
             >
               {db.employees.map((emp) => (
                 <option key={emp.id} value={emp.id}>
@@ -262,9 +262,9 @@ export function WorkspaceGmailPanel({
             </select>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <label className="block text-xs font-medium text-[#142044] mb-1">
                 Destinatario (Para)
               </label>
               <input
@@ -273,11 +273,11 @@ export function WorkspaceGmailPanel({
                 value={toEmail}
                 onChange={(e) => setToEmail(e.target.value)}
                 placeholder="correo@ejemplo.com"
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                className="w-full px-3 py-2 text-sm border border-[#E1E6F5] rounded-md"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <label className="block text-xs font-medium text-[#142044] mb-1">
                 Adjunto PDF automático
               </label>
               <select
@@ -285,7 +285,7 @@ export function WorkspaceGmailPanel({
                 onChange={(e) =>
                   setAttachmentChoice(e.target.value as AttachmentChoice)
                 }
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white"
+                className="w-full px-3 py-2 text-sm border border-[#E1E6F5] rounded-md bg-white"
               >
                 <option value="payslip">Desprendible Individual PDF</option>
                 <option value="payroll-report">Reporte General Nómina PDF</option>
@@ -295,7 +295,7 @@ export function WorkspaceGmailPanel({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">
+            <label className="block text-xs font-medium text-[#142044] mb-1">
               Asunto
             </label>
             <input
@@ -303,24 +303,24 @@ export function WorkspaceGmailPanel({
               required
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+              className="w-full px-3 py-2 text-sm border border-[#E1E6F5] rounded-md"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">
+            <label className="block text-xs font-medium text-[#142044] mb-1">
               Mensaje
             </label>
             <textarea
               rows={6}
               value={bodyText}
               onChange={(e) => setBodyText(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+              className="w-full px-3 py-2 text-sm border border-[#E1E6F5] rounded-md"
             />
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-            <span className="inline-flex items-center gap-1.5 text-xs text-slate-500">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E1E6F5]">
+            <span className="inline-flex items-center gap-1.5 text-xs text-[#68799E]">
               <Paperclip className="w-3.5 h-3.5" />
               <span>
                 {attachmentChoice === 'payslip'
@@ -336,7 +336,7 @@ export function WorkspaceGmailPanel({
                 type="button"
                 disabled={busy || !toEmail.trim() || !subject.trim()}
                 onClick={handleSaveDraft}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50 cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#142044] bg-white border border-[#E1E6F5] rounded-lg hover:bg-[#F4F6FF] cursor-pointer disabled:opacity-50"
               >
                 <Save className="w-3.5 h-3.5" />
                 <span>Guardar Borrador</span>
@@ -345,7 +345,7 @@ export function WorkspaceGmailPanel({
                 type="button"
                 disabled={busy || !toEmail.trim() || !subject.trim()}
                 onClick={() => setConfirmSendOpen(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#3425F5] rounded-lg hover:bg-[#2A1DD4] cursor-pointer disabled:opacity-50"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>Enviar por Gmail</span>
@@ -355,12 +355,12 @@ export function WorkspaceGmailPanel({
         </div>
 
         {/* Right: Recent Gmail Messages */}
-        <div className="xl:col-span-6 bg-white border border-slate-200 rounded-lg overflow-hidden">
-          <div className="p-4 border-b border-slate-200 space-y-3">
+        <div className="xl:col-span-6 bg-white border border-[#E1E6F5] rounded-xl overflow-hidden">
+          <div className="p-4 border-b border-[#E1E6F5] space-y-3">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <Inbox className="w-4 h-4 text-slate-700" />
-                <h2 className="text-base font-semibold text-slate-900">
+                <Inbox className="w-4 h-4 text-[#142044]" />
+                <h2 className="text-base font-semibold text-[#142044]">
                   Bandeja de Gmail
                 </h2>
               </div>
@@ -368,7 +368,7 @@ export function WorkspaceGmailPanel({
                 type="button"
                 onClick={loadMessages}
                 disabled={loadingInbox}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#142044] bg-white border border-[#E1E6F5] rounded-lg hover:bg-[#F4F6FF] cursor-pointer"
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 ${loadingInbox ? 'animate-spin' : ''}`}
@@ -378,7 +378,7 @@ export function WorkspaceGmailPanel({
             </div>
 
             <div className="relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-[#94A3BD] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
@@ -387,18 +387,18 @@ export function WorkspaceGmailPanel({
                   if (e.key === 'Enter') loadMessages();
                 }}
                 placeholder="Buscar correos (ej. nómina, desprendible, from:...) y presionar Enter"
-                className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
+                className="w-full pl-9 pr-3 py-2 text-xs border border-[#E1E6F5] rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
               />
             </div>
           </div>
 
-          <div className="divide-y divide-slate-200 max-h-[460px] overflow-y-auto">
+          <div className="divide-y divide-[#E1E6F5] max-h-[460px] overflow-y-auto">
             {loadingInbox ? (
-              <div className="p-8 text-center text-xs text-slate-500">
+              <div className="p-8 text-center text-xs text-[#68799E]">
                 Consultando Gmail...
               </div>
             ) : messages.length === 0 ? (
-              <div className="p-8 text-center text-xs text-slate-500">
+              <div className="p-8 text-center text-xs text-[#68799E]">
                 No se encontraron correos con este criterio.
               </div>
             ) : (
@@ -408,7 +408,7 @@ export function WorkspaceGmailPanel({
                   <div
                     key={msg.id}
                     className={`p-3.5 transition-colors ${
-                      isSelected ? 'bg-[#EEF0FF]/50' : 'hover:bg-slate-50'
+                      isSelected ? 'bg-[#EEF0FF]/50' : 'hover:bg-[#F4F6FF]'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3">
@@ -419,13 +419,13 @@ export function WorkspaceGmailPanel({
                         }
                         className="text-left min-w-0 flex-1 cursor-pointer"
                       >
-                        <p className="text-sm font-semibold text-slate-900 truncate">
+                        <p className="text-sm font-semibold text-[#142044] truncate">
                           {msg.subject}
                         </p>
-                        <p className="text-xs text-slate-600 truncate mt-0.5">
+                        <p className="text-xs text-[#68799E] truncate mt-0.5">
                           {msg.from}
                         </p>
-                        <p className="text-xs text-slate-500 line-clamp-2 mt-1">
+                        <p className="text-xs text-[#68799E] line-clamp-2 mt-1">
                           {msg.snippet}
                         </p>
                       </button>
@@ -433,7 +433,7 @@ export function WorkspaceGmailPanel({
                       <button
                         type="button"
                         onClick={() => setConfirmTrashMsg(msg)}
-                        className="p-1.5 text-slate-400 hover:text-rose-700 border border-slate-200 rounded hover:bg-rose-50 cursor-pointer shrink-0"
+                        className="p-1.5 text-[#94A3BD] hover:text-[#F45CA5] border border-[#E1E6F5] rounded hover:bg-[#FDE7F1] cursor-pointer shrink-0"
                         title="Mover a la papelera de Gmail"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -454,31 +454,31 @@ export function WorkspaceGmailPanel({
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-lg bg-white border border-slate-200 rounded-lg overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200">
-              <h3 className="text-base font-semibold text-slate-900">
+          <div className="w-full max-w-lg bg-white border border-[#E1E6F5] rounded-xl overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E1E6F5]">
+              <h3 className="text-base font-semibold text-[#142044]">
                 Confirmar envío de correo por Gmail
               </h3>
               <button
                 type="button"
                 onClick={() => setConfirmSendOpen(false)}
-                className="p-1 text-slate-500 hover:text-slate-800 cursor-pointer"
+                className="p-1 text-[#68799E] hover:text-[#142044] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <div className="p-5 space-y-3 text-sm">
-              <p className="text-slate-600">
+              <p className="text-[#68799E]">
                 ¿Confirmas enviar este correo electrónico desde tu cuenta de Gmail?
               </p>
-              <div className="bg-slate-50 border border-slate-200 rounded-md p-3.5 space-y-1.5 text-xs">
+              <div className="bg-[#F4F6FF] border border-[#E1E6F5] rounded-md p-3.5 space-y-1.5 text-xs">
                 <p>
-                  <span className="text-slate-500">Para:</span>{' '}
-                  <strong className="text-slate-900 font-mono">{toEmail}</strong>
+                  <span className="text-[#68799E]">Para:</span>{' '}
+                  <strong className="text-[#142044] font-mono">{toEmail}</strong>
                 </p>
                 <p>
-                  <span className="text-slate-500">Asunto:</span>{' '}
-                  <strong className="text-slate-900">{subject}</strong>
+                  <span className="text-[#68799E]">Asunto:</span>{' '}
+                  <strong className="text-[#142044]">{subject}</strong>
                 </p>
                 {attachmentChoice !== 'none' && (
                   <p className="inline-flex items-center gap-1 text-[#3425F5] font-medium pt-1">
@@ -492,11 +492,11 @@ export function WorkspaceGmailPanel({
                   </p>
                 )}
               </div>
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E1E6F5]">
                 <button
                   type="button"
                   onClick={() => setConfirmSendOpen(false)}
-                  className="px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md cursor-pointer"
+                  className="px-3.5 py-2 text-xs font-medium text-[#142044] bg-white border border-[#E1E6F5] rounded-lg cursor-pointer"
                 >
                   Cancelar
                 </button>
@@ -504,7 +504,7 @@ export function WorkspaceGmailPanel({
                   type="button"
                   disabled={busy}
                   onClick={handleConfirmSend}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#3425F5] rounded-lg hover:bg-[#2A1DD4] cursor-pointer disabled:opacity-60"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>{busy ? 'Enviando...' : 'Confirmar y Enviar'}</span>
@@ -522,32 +522,32 @@ export function WorkspaceGmailPanel({
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-md bg-white border border-slate-200 rounded-lg overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200">
-              <h3 className="text-base font-semibold text-slate-900">
+          <div className="w-full max-w-md bg-white border border-[#E1E6F5] rounded-xl overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E1E6F5]">
+              <h3 className="text-base font-semibold text-[#142044]">
                 Mover correo a la papelera
               </h3>
               <button
                 type="button"
                 onClick={() => setConfirmTrashMsg(null)}
-                className="p-1 text-slate-500 hover:text-slate-800 cursor-pointer"
+                className="p-1 text-[#68799E] hover:text-[#142044] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <div className="p-5 space-y-4">
-              <p className="text-sm text-slate-600">
+              <p className="text-sm text-[#68799E]">
                 ¿Confirmas mover el correo{' '}
-                <strong className="text-slate-900">
+                <strong className="text-[#142044]">
                   "{confirmTrashMsg.subject}"
                 </strong>{' '}
                 a la papelera de Gmail?
               </p>
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E1E6F5]">
                 <button
                   type="button"
                   onClick={() => setConfirmTrashMsg(null)}
-                  className="px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md cursor-pointer"
+                  className="px-3.5 py-2 text-xs font-medium text-[#142044] bg-white border border-[#E1E6F5] rounded-lg cursor-pointer"
                 >
                   Cancelar
                 </button>
@@ -555,7 +555,7 @@ export function WorkspaceGmailPanel({
                   type="button"
                   disabled={busy}
                   onClick={handleConfirmTrash}
-                  className="px-3.5 py-2 text-xs font-medium text-white bg-rose-700 rounded-md hover:bg-rose-800 cursor-pointer disabled:opacity-60"
+                  className="px-3.5 py-2 text-xs font-medium text-white bg-[#F45CA5] rounded-md hover:bg-[#D93B87] cursor-pointer disabled:opacity-60"
                 >
                   {busy ? 'Moviendo...' : 'Mover a Papelera'}
                 </button>

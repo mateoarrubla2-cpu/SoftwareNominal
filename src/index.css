@@ -3,7 +3,8 @@
 @theme {
   --font-display: "Inter", system-ui, -apple-system, sans-serif;
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
-  --font-alt: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-alt: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
   /* Paleta SENA Nómina Lab */
   --color-navy-900: #101B3A;

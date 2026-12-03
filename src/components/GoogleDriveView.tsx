@@ -410,31 +410,31 @@ export function GoogleDriveView({
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-bold tracking-tight text-[#142044]">
             Respaldo y Archivos en Google Drive
           </h1>
-          <p className="text-sm text-slate-600 mt-1">
+          <p className="text-sm text-[#68799E] mt-1">
             Conecta tu cuenta de Google para respaldar reportes de nómina en PDF y Excel, organizar carpetas institucionales y gestionar documentos de respaldo directamente en Google Drive.
           </p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-lg p-8 max-w-xl">
+        <div className="bg-white border border-[#E1E6F5] rounded-xl p-8 max-w-xl">
           <div className="flex items-start gap-4">
             <div className="w-10 h-10 rounded-md bg-[#EEF0FF] border border-[#E1E6F5] text-[#3425F5] flex items-center justify-center shrink-0">
               <HardDrive className="w-5 h-5" />
             </div>
             <div className="space-y-4">
               <div>
-                <h2 className="text-base font-semibold text-slate-900">
+                <h2 className="text-base font-semibold text-[#142044]">
                   Conectar con Google Drive
                 </h2>
-                <p className="text-sm text-slate-600 mt-1">
+                <p className="text-sm text-[#68799E] mt-1">
                   Inicia sesión con tu cuenta de Google para autorizar el acceso a tus archivos y carpetas, subir libros de nómina y administrar respaldos en la nube.
                 </p>
               </div>
 
               {authError && (
-                <div className="px-3.5 py-2.5 text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-md">
+                <div className="px-3.5 py-2.5 text-xs text-[#F45CA5] bg-[#FDE7F1] border border-[#F9C2DA] rounded-md">
                   {authError}
                 </div>
               )}
@@ -458,20 +458,20 @@ export function GoogleDriveView({
       {!embeddedToken && (
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-2xl font-bold tracking-tight text-[#142044]">
               Google Drive · Repositorio de Nómina INAMOD
             </h1>
-            <p className="text-sm text-slate-600 mt-1">
+            <p className="text-sm text-[#68799E] mt-1">
               Sube reportes PDF/Excel de {period.label}, organiza carpetas de soporte laboral y gestiona archivos en la nube.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 bg-white border border-slate-200 rounded-lg px-4 py-2.5">
+          <div className="flex flex-wrap items-center gap-3 bg-white border border-[#E1E6F5] rounded-xl px-4 py-2.5">
             <div className="min-w-0">
-              <p className="text-xs font-semibold text-slate-900 truncate">
+              <p className="text-xs font-semibold text-[#142044] truncate">
                 {about?.user?.displayName ?? activeUser?.displayName ?? 'Cuenta Google'}
               </p>
-              <p className="text-xs text-slate-500 font-mono truncate">
+              <p className="text-xs text-[#68799E] font-mono truncate">
                 {about?.user?.emailAddress ?? activeUser?.email ?? ''}
                 {about?.storageQuota?.usage
                   ? ` · ${formatBytes(about.storageQuota.usage)} usados`
@@ -482,7 +482,7 @@ export function GoogleDriveView({
               type="button"
               onClick={() => loadDriveData(token)}
               disabled={loadingFiles}
-              className="p-1.5 text-slate-600 hover:text-slate-900 border border-slate-200 rounded hover:bg-slate-50 cursor-pointer"
+              className="p-1.5 text-[#68799E] hover:text-[#142044] border border-[#E1E6F5] rounded hover:bg-[#F4F6FF] cursor-pointer"
               title="Actualizar lista"
             >
               <RefreshCw className={`w-4 h-4 ${loadingFiles ? 'animate-spin' : ''}`} />
@@ -490,7 +490,7 @@ export function GoogleDriveView({
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded hover:bg-slate-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#142044] bg-white border border-[#E1E6F5] rounded hover:bg-[#F4F6FF] cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>Desconectar</span>
@@ -500,13 +500,13 @@ export function GoogleDriveView({
       )}
 
       {/* Quick Export to Drive */}
-      <div className="bg-white border border-slate-200 rounded-lg p-5 space-y-3">
+      <div className="bg-white border border-[#E1E6F5] rounded-xl p-5 space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h2 className="text-sm font-semibold text-slate-900">
+            <h2 className="text-sm font-semibold text-[#142044]">
               Respaldo Directo del Período ({period.label}) a Google Drive
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-[#68799E] mt-0.5">
               {currentFolderId
                 ? `Se guardará dentro de la carpeta actual (${breadcrumbs[breadcrumbs.length - 1]?.name}).`
                 : 'Se guardará automáticamente en la carpeta institucional "INAMOD Nómina - SENA".'}
@@ -532,7 +532,7 @@ export function GoogleDriveView({
                 };
               })
             }
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-white bg-[#3425F5] rounded-lg hover:bg-[#2A1DD4] disabled:opacity-60 cursor-pointer"
           >
             <CloudUpload className="w-3.5 h-3.5" />
             <span>
@@ -576,7 +576,7 @@ export function GoogleDriveView({
                 return { blob, filename, mimeType: 'application/pdf' };
               })
             }
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50 disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#142044] bg-white border border-[#E1E6F5] rounded-lg hover:bg-[#F4F6FF] disabled:opacity-60 cursor-pointer"
           >
             <CloudUpload className="w-3.5 h-3.5" />
             <span>
@@ -599,7 +599,7 @@ export function GoogleDriveView({
                 return { blob, filename, mimeType: 'application/pdf' };
               })
             }
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50 disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#142044] bg-white border border-[#E1E6F5] rounded-lg hover:bg-[#F4F6FF] disabled:opacity-60 cursor-pointer"
           >
             <CloudUpload className="w-3.5 h-3.5" />
             <span>
@@ -621,7 +621,7 @@ export function GoogleDriveView({
                 mimeType: 'application/json',
               }))
             }
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50 disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#142044] bg-white border border-[#E1E6F5] rounded-lg hover:bg-[#F4F6FF] disabled:opacity-60 cursor-pointer"
           >
             <CloudUpload className="w-3.5 h-3.5" />
             <span>
@@ -643,9 +643,9 @@ export function GoogleDriveView({
       )}
 
       {/* Drive File Explorer */}
-      <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
+      <div className="bg-white border border-[#E1E6F5] rounded-xl overflow-hidden">
         {/* Toolbar & Breadcrumbs */}
-        <div className="p-4 border-b border-slate-200 space-y-3">
+        <div className="p-4 border-b border-[#E1E6F5] space-y-3">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <nav
               aria-label="Ruta de carpetas en Drive"
@@ -655,7 +655,7 @@ export function GoogleDriveView({
                 const isLast = idx === breadcrumbs.length - 1;
                 return (
                   <span key={crumb.id ?? 'root'} className="inline-flex items-center gap-1">
-                    {idx > 0 && <ChevronRight className="w-3.5 h-3.5 text-slate-400" />}
+                    {idx > 0 && <ChevronRight className="w-3.5 h-3.5 text-[#94A3BD]" />}
                     <button
                       type="button"
                       onClick={() => {
@@ -664,8 +664,8 @@ export function GoogleDriveView({
                       }}
                       className={`px-1.5 py-0.5 rounded text-xs font-medium cursor-pointer ${
                         isLast
-                          ? 'text-slate-900 bg-slate-100 font-semibold'
-                          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                          ? 'text-[#142044] bg-[#EEF0FF] font-semibold'
+                          : 'text-[#68799E] hover:text-[#142044] hover:bg-[#F4F6FF]'
                       }`}
                     >
                       {crumb.name}
@@ -682,7 +682,7 @@ export function GoogleDriveView({
                   setNewFolderName('');
                   setNewFolderModalOpen(true);
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#142044] bg-white border border-[#E1E6F5] rounded-lg hover:bg-[#F4F6FF] cursor-pointer"
               >
                 <FolderPlus className="w-3.5 h-3.5" />
                 <span>Nueva Carpeta</span>
@@ -699,7 +699,7 @@ export function GoogleDriveView({
                 type="button"
                 disabled={busyAction !== null}
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] disabled:opacity-60 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#3425F5] rounded-lg hover:bg-[#2A1DD4] disabled:opacity-60 cursor-pointer"
               >
                 <CloudUpload className="w-3.5 h-3.5" />
                 <span>
@@ -711,17 +711,17 @@ export function GoogleDriveView({
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="relative flex-1 max-w-sm">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-[#94A3BD] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Buscar en todo Google Drive por nombre..."
-                className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
+                className="w-full pl-9 pr-3 py-2 text-sm border border-[#E1E6F5] rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
               />
             </div>
 
-            <div className="inline-flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-lg self-start">
+            <div className="inline-flex flex-wrap items-center gap-1 p-1 bg-[#EEF0FF] rounded-lg self-start">
               {(
                 [
                   { id: 'all', label: 'Todos' },
@@ -736,8 +736,8 @@ export function GoogleDriveView({
                   onClick={() => setMimeFilter(tab.id)}
                   className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
                     mimeFilter === tab.id
-                      ? 'bg-white text-slate-900 shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-white text-[#142044] shadow-[0_4px_20px_-4px_rgba(16,27,58,.06)]'
+                      : 'text-[#68799E] hover:text-[#142044]'
                   }`}
                 >
                   {tab.label}
@@ -751,7 +751,7 @@ export function GoogleDriveView({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
+              <tr className="border-b border-[#E1E6F5] bg-[#F4F6FF] text-xs font-medium text-[#68799E]">
                 <th className="py-3 px-4 whitespace-nowrap">Nombre</th>
                 <th className="py-3 px-4 whitespace-nowrap">Tipo</th>
                 <th className="py-3 px-4 text-right whitespace-nowrap">Tamaño</th>
@@ -759,10 +759,10 @@ export function GoogleDriveView({
                 <th className="py-3 px-4 text-right whitespace-nowrap">Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 text-sm">
+            <tbody className="divide-y divide-[#E1E6F5] text-sm">
                 {loadingFiles ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-12 text-center text-sm text-slate-600">
+                  <td colSpan={5} className="px-4 py-12 text-center text-sm text-[#68799E]">
                     Consultando los archivos de esta ubicación…
                   </td>
                 </tr>
@@ -771,11 +771,11 @@ export function GoogleDriveView({
                   <td colSpan={5} className="px-5 py-10 sm:px-8 sm:py-12">
                     {searchQuery || mimeFilter !== 'all' ? (
                       <div className="mx-auto flex max-w-lg flex-col items-center text-center">
-                        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-600">
+                        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#EEF0FF] text-[#68799E]">
                           <Search className="h-5 w-5" aria-hidden="true" />
                         </div>
-                        <h3 className="text-base font-semibold text-slate-900">No encontramos archivos con esos filtros</h3>
-                        <p className="mt-1.5 text-sm text-slate-600">Prueba con otro nombre o cambia el filtro de tipo.</p>
+                        <h3 className="text-base font-semibold text-[#142044]">No encontramos archivos con esos filtros</h3>
+                        <p className="mt-1.5 text-sm text-[#68799E]">Prueba con otro nombre o cambia el filtro de tipo.</p>
                         <button
                           type="button"
                           onClick={() => { setSearchQuery(''); setMimeFilter('all'); }}
@@ -796,15 +796,15 @@ export function GoogleDriveView({
                           setIsDropTarget(false);
                           void handleLocalFileUpload(event.dataTransfer.files);
                         }}
-                        className={`mx-auto flex min-h-64 max-w-2xl flex-col items-center justify-center rounded-2xl border-2 border-dashed px-5 py-9 text-center transition-colors ${isDropTarget ? 'border-[#3425F5] bg-[#EEF0FF]' : 'border-slate-300 bg-slate-50/60 hover:border-[#3425F5] hover:bg-[#EEF0FF]/40'}`}
+                        className={`mx-auto flex min-h-64 max-w-2xl flex-col items-center justify-center rounded-2xl border-2 border-dashed px-5 py-9 text-center transition-colors ${isDropTarget ? 'border-[#3425F5] bg-[#EEF0FF]' : 'border-[#E1E6F5] bg-[#F4F6FF]/60 hover:border-[#3425F5] hover:bg-[#EEF0FF]/40'}`}
                       >
-                        <div className={`mb-4 flex h-14 w-14 items-center justify-center rounded-2xl ${isDropTarget ? 'bg-[#3425F5] text-white' : 'bg-white text-[#3425F5] shadow-sm ring-1 ring-slate-200'}`}>
+                        <div className={`mb-4 flex h-14 w-14 items-center justify-center rounded-2xl ${isDropTarget ? 'bg-[#3425F5] text-white' : 'bg-white text-[#3425F5] shadow-[0_4px_20px_-4px_rgba(16,27,58,.06)] ring-1 ring-[#E1E6F5]'}`}>
                           <FileUp className="h-7 w-7" aria-hidden="true" />
                         </div>
-                        <h3 className="text-lg font-semibold text-slate-900">
+                        <h3 className="text-lg font-semibold text-[#142044]">
                           {isDropTarget ? 'Suelta tus archivos para subirlos' : 'Esta carpeta todavía está vacía'}
                         </h3>
-                        <p className="mt-1.5 max-w-md text-sm leading-6 text-slate-600">
+                        <p className="mt-1.5 max-w-md text-sm leading-6 text-[#68799E]">
                           Arrastra documentos hasta aquí o selecciónalos desde tu dispositivo. Se guardarán en la carpeta de Drive que estás viendo.
                         </p>
                         {uploadProgress && (
@@ -816,12 +816,12 @@ export function GoogleDriveView({
                           type="button"
                           disabled={busyAction !== null}
                           onClick={() => fileInputRef.current?.click()}
-                          className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#3425F5] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#2A1DD4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 disabled:cursor-not-allowed disabled:opacity-60"
+                          className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#3425F5] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_4px_20px_-4px_rgba(16,27,58,.06)] transition-colors hover:bg-[#2A1DD4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 disabled:cursor-not-allowed disabled:opacity-60"
                         >
                           <CloudUpload className="h-4 w-4" aria-hidden="true" />
                           Seleccionar archivos
                         </button>
-                        <p className="mt-3 text-xs text-slate-500">Puedes seleccionar varios archivos a la vez.</p>
+                        <p className="mt-3 text-xs text-[#68799E]">Puedes seleccionar varios archivos a la vez.</p>
                       </div>
                     )}
                   </td>
@@ -836,7 +836,7 @@ export function GoogleDriveView({
                       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
                   return (
-                    <tr key={file.id} className="hover:bg-slate-50/80 transition-colors">
+                    <tr key={file.id} className="hover:bg-[#F4F6FF]/80 transition-colors">
                       <td className="py-3 px-4">
                         {isFolder ? (
                           <button
@@ -848,31 +848,31 @@ export function GoogleDriveView({
                                 { id: file.id, name: file.name },
                               ]);
                             }}
-                            className="inline-flex items-center gap-2 font-medium text-slate-900 hover:text-[#3425F5] cursor-pointer text-left"
+                            className="inline-flex items-center gap-2 font-medium text-[#142044] hover:text-[#3425F5] cursor-pointer text-left"
                           >
-                            <Folder className="w-4 h-4 text-amber-600 shrink-0" />
+                            <Folder className="w-4 h-4 text-[#B45309] shrink-0" />
                             <span>{file.name}</span>
                           </button>
                         ) : (
-                          <div className="inline-flex items-center gap-2 font-medium text-slate-900">
+                          <div className="inline-flex items-center gap-2 font-medium text-[#142044]">
                             {isPdf ? (
-                              <FileText className="w-4 h-4 text-rose-600 shrink-0" />
+                              <FileText className="w-4 h-4 text-[#F45CA5] shrink-0" />
                             ) : isSheet ? (
                               <FileSpreadsheet className="w-4 h-4 text-[#3425F5] shrink-0" />
                             ) : (
-                              <File className="w-4 h-4 text-slate-500 shrink-0" />
+                              <File className="w-4 h-4 text-[#68799E] shrink-0" />
                             )}
                             <span>{file.name}</span>
                           </div>
                         )}
                       </td>
-                      <td className="py-3 px-4 text-xs text-slate-600 whitespace-nowrap">
+                      <td className="py-3 px-4 text-xs text-[#68799E] whitespace-nowrap">
                         {getMimeLabel(file.mimeType)}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono text-xs tabular-nums text-slate-600 whitespace-nowrap">
+                      <td className="py-3 px-4 text-right font-mono text-xs tabular-nums text-[#68799E] whitespace-nowrap">
                         {isFolder ? '—' : formatBytes(file.size)}
                       </td>
-                      <td className="py-3 px-4 font-mono text-xs text-slate-600 whitespace-nowrap">
+                      <td className="py-3 px-4 font-mono text-xs text-[#68799E] whitespace-nowrap">
                         {file.modifiedTime ? formatShortDate(file.modifiedTime) : '—'}
                       </td>
                       <td className="py-3 px-4 text-right whitespace-nowrap">
@@ -882,7 +882,7 @@ export function GoogleDriveView({
                               href={file.webViewLink}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded hover:bg-slate-50"
+                              className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-[#142044] bg-white border border-[#E1E6F5] rounded hover:bg-[#F4F6FF]"
                               title="Abrir en Google Drive"
                             >
                               <ExternalLink className="w-3.5 h-3.5" />
@@ -894,7 +894,7 @@ export function GoogleDriveView({
                               type="button"
                               disabled={busyAction === `download-${file.id}`}
                               onClick={() => handleDownload(file)}
-                              className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded hover:bg-slate-50 cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-[#142044] bg-white border border-[#E1E6F5] rounded hover:bg-[#F4F6FF] cursor-pointer"
                               title="Descargar archivo"
                             >
                               <Download className="w-3.5 h-3.5" />
@@ -909,7 +909,7 @@ export function GoogleDriveView({
                                 nextName: file.name,
                               })
                             }
-                            className="p-1 text-slate-600 hover:text-slate-900 border border-slate-200 rounded hover:bg-slate-50 cursor-pointer"
+                            className="p-1 text-[#68799E] hover:text-[#142044] border border-[#E1E6F5] rounded hover:bg-[#F4F6FF] cursor-pointer"
                             title="Renombrar"
                           >
                             <Pencil className="w-3.5 h-3.5" />
@@ -922,7 +922,7 @@ export function GoogleDriveView({
                                 file,
                               })
                             }
-                            className="p-1 text-rose-700 hover:text-rose-900 border border-slate-200 rounded hover:bg-rose-50 cursor-pointer"
+                            className="p-1 text-[#F45CA5] hover:text-[#D93B87] border border-[#E1E6F5] rounded hover:bg-[#FDE7F1] cursor-pointer"
                             title="Mover a la papelera o eliminar"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -945,22 +945,22 @@ export function GoogleDriveView({
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-md bg-white border border-slate-200 rounded-lg overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200">
-              <h2 className="text-base font-semibold text-slate-900">
+          <div className="w-full max-w-md bg-white border border-[#E1E6F5] rounded-xl overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E1E6F5]">
+              <h2 className="text-base font-semibold text-[#142044]">
                 Crear Nueva Carpeta en Google Drive
               </h2>
               <button
                 type="button"
                 onClick={() => setNewFolderModalOpen(false)}
-                className="p-1 text-slate-500 hover:text-slate-800 cursor-pointer"
+                className="p-1 text-[#68799E] hover:text-[#142044] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <form onSubmit={handleCreateFolder} className="p-5 space-y-4">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-[#142044] mb-1">
                   Nombre de la carpeta
                 </label>
                 <input
@@ -969,21 +969,21 @@ export function GoogleDriveView({
                   value={newFolderName}
                   onChange={(e) => setNewFolderName(e.target.value)}
                   placeholder="Ej. Soportes Nómina Noviembre 2026"
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
+                  className="w-full px-3 py-2 text-sm border border-[#E1E6F5] rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
                 />
               </div>
               <div className="flex items-center justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setNewFolderModalOpen(false)}
-                  className="px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md cursor-pointer"
+                  className="px-3.5 py-2 text-xs font-medium text-[#142044] bg-white border border-[#E1E6F5] rounded-lg cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={busyAction === 'create-folder'}
-                  className="px-3.5 py-2 text-xs font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer"
+                  className="px-3.5 py-2 text-xs font-medium text-white bg-[#3425F5] rounded-lg hover:bg-[#2A1DD4] cursor-pointer"
                 >
                   {busyAction === 'create-folder' ? 'Creando...' : 'Crear Carpeta'}
                 </button>
@@ -1000,9 +1000,9 @@ export function GoogleDriveView({
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-md bg-white border border-slate-200 rounded-lg overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200">
-              <h2 className="text-base font-semibold text-slate-900">
+          <div className="w-full max-w-md bg-white border border-[#E1E6F5] rounded-xl overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E1E6F5]">
+              <h2 className="text-base font-semibold text-[#142044]">
                 {confirmAction.kind === 'rename'
                   ? 'Confirmar cambio de nombre en Google Drive'
                   : confirmAction.kind === 'delete'
@@ -1012,7 +1012,7 @@ export function GoogleDriveView({
               <button
                 type="button"
                 onClick={() => setConfirmAction(null)}
-                className="p-1 text-slate-500 hover:text-slate-800 cursor-pointer"
+                className="p-1 text-[#68799E] hover:text-[#142044] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1021,15 +1021,15 @@ export function GoogleDriveView({
             <div className="p-5 space-y-4">
               {confirmAction.kind === 'rename' ? (
                 <>
-                  <p className="text-sm text-slate-600">
+                  <p className="text-sm text-[#68799E]">
                     ¿Confirmas renombrar el archivo{' '}
-                    <strong className="text-slate-900">
+                    <strong className="text-[#142044]">
                       "{confirmAction.file.name}"
                     </strong>{' '}
                     en tu Google Drive?
                   </p>
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                    <label className="block text-xs font-medium text-[#142044] mb-1">
                       Nuevo nombre
                     </label>
                     <input
@@ -1041,19 +1041,19 @@ export function GoogleDriveView({
                           nextName: e.target.value,
                         })
                       }
-                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
+                      className="w-full px-3 py-2 text-sm border border-[#E1E6F5] rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
                     />
                   </div>
                 </>
               ) : (
                 <>
-                  <p className="text-sm text-slate-600">
+                  <p className="text-sm text-[#68799E]">
                     {confirmAction.kind === 'delete' ? (
                       <>
                         ¿Estás seguro de eliminar{' '}
-                        <strong className="text-rose-700">permanentemente</strong>{' '}
+                        <strong className="text-[#F45CA5]">permanentemente</strong>{' '}
                         el elemento{' '}
-                        <strong className="text-slate-900">
+                        <strong className="text-[#142044]">
                           "{confirmAction.file.name}"
                         </strong>{' '}
                         de tu Google Drive? Esta acción no se puede deshacer.
@@ -1061,14 +1061,14 @@ export function GoogleDriveView({
                     ) : (
                       <>
                         ¿Deseas mover el elemento{' '}
-                        <strong className="text-slate-900">
+                        <strong className="text-[#142044]">
                           "{confirmAction.file.name}"
                         </strong>{' '}
                         a la papelera de tu Google Drive?
                       </>
                     )}
                   </p>
-                  <div className="flex items-center gap-2 text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-md p-2.5">
+                  <div className="flex items-center gap-2 text-xs text-[#68799E] bg-[#F4F6FF] border border-[#E1E6F5] rounded-md p-2.5">
                     <label className="inline-flex items-center gap-2 cursor-pointer">
                       <input
                         type="checkbox"
@@ -1079,7 +1079,7 @@ export function GoogleDriveView({
                             file: confirmAction.file,
                           })
                         }
-                        className="accent-rose-700"
+                        className="accent-[#F45CA5]"
                       />
                       <span>Eliminar permanentemente sin pasar por la papelera</span>
                     </label>
@@ -1087,11 +1087,11 @@ export function GoogleDriveView({
                 </>
               )}
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E1E6F5]">
                 <button
                   type="button"
                   onClick={() => setConfirmAction(null)}
-                  className="px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md cursor-pointer"
+                  className="px-3.5 py-2 text-xs font-medium text-[#142044] bg-white border border-[#E1E6F5] rounded-lg cursor-pointer"
                 >
                   Cancelar
                 </button>
@@ -1106,7 +1106,7 @@ export function GoogleDriveView({
                   className={`px-3.5 py-2 text-xs font-medium text-white rounded-md cursor-pointer disabled:opacity-60 ${
                     confirmAction.kind === 'rename'
                       ? 'bg-[#3425F5] hover:bg-[#2A1DD4]'
-                      : 'bg-rose-700 hover:bg-rose-800'
+                      : 'bg-[#F45CA5] hover:bg-[#D93B87]'
                   }`}
                 >
                   {busyAction === 'mutate-file'

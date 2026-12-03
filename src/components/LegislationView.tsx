@@ -74,15 +74,15 @@ export function LegislationView({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-bold tracking-tight text-[#142044]">
             Legislación Actual y Parametrización Anual
           </h1>
-          <p className="text-sm text-slate-600 mt-1">
+          <p className="text-sm text-[#68799E] mt-1">
             Configura SMMLV, Auxilio de Transporte, UVT, Seguridad Social y Parafiscales por vigencia fiscal sin editar código fuente.
           </p>
         </div>
 
-        <div className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg self-start">
+        <div className="inline-flex items-center gap-1 p-1 bg-[#EEF0FF] rounded-lg self-start">
           {legislationList.map((l) => (
             <button
               key={l.year}
@@ -90,8 +90,8 @@ export function LegislationView({
               onClick={() => setSelectedYear(l.year)}
               className={`px-3.5 py-1.5 text-xs font-medium font-mono rounded-md transition-colors cursor-pointer ${
                 selectedYear === l.year
-                  ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-[#142044] shadow-[0_4px_20px_-4px_rgba(16,27,58,.06)]'
+                  : 'text-[#68799E] hover:text-[#142044]'
               }`}
             >
               Vigencia {l.year}
@@ -102,14 +102,14 @@ export function LegislationView({
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Base Monetary Constants */}
-        <div className="bg-white border border-slate-200 rounded-lg p-6 space-y-4">
-          <h2 className="text-base font-semibold text-slate-900 pb-3 border-b border-slate-200">
+        <div className="bg-white border border-[#E1E6F5] rounded-xl p-6 space-y-4">
+          <h2 className="text-base font-semibold text-[#142044] pb-3 border-b border-[#E1E6F5]">
             Valores Base de Ley ({current.year})
           </h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <label className="block text-xs font-medium text-[#142044] mb-1">
                 SMMLV (Salario Mínimo COP)
               </label>
               <input
@@ -117,15 +117,15 @@ export function LegislationView({
                 required
                 value={smmlv}
                 onChange={(e) => setSmmlv(e.target.value)}
-                className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
+                className="w-full px-3 py-2 text-sm font-mono border border-[#E1E6F5] rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
               />
-              <p className="text-xs text-slate-500 mt-1 font-mono">
+              <p className="text-xs text-[#68799E] mt-1 font-mono">
                 Tope 2 SMMLV: {formatCOP((Number(smmlv) || 0) * 2)}
               </p>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <label className="block text-xs font-medium text-[#142044] mb-1">
                 Auxilio de Transporte (COP)
               </label>
               <input
@@ -133,15 +133,15 @@ export function LegislationView({
                 required
                 value={auxilio}
                 onChange={(e) => setAuxilio(e.target.value)}
-                className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
+                className="w-full px-3 py-2 text-sm font-mono border border-[#E1E6F5] rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
               />
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-[#68799E] mt-1">
                 Aplica automáticamente si salario ≤ 2 SMMLV
               </p>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <label className="block text-xs font-medium text-[#142044] mb-1">
                 Valor UVT (COP)
               </label>
               <input
@@ -149,9 +149,9 @@ export function LegislationView({
                 required
                 value={uvt}
                 onChange={(e) => setUvt(e.target.value)}
-                className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
+                className="w-full px-3 py-2 text-sm font-mono border border-[#E1E6F5] rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
               />
-              <p className="text-xs text-slate-500 mt-1 font-mono">
+              <p className="text-xs text-[#68799E] mt-1 font-mono">
                 Base exenta Retefuente (95 UVT): {formatCOP((Number(uvt) || 0) * 95)}
               </p>
             </div>
@@ -159,14 +159,14 @@ export function LegislationView({
         </div>
 
         {/* Social Security & Parafiscales */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-white border border-slate-200 rounded-lg p-6 space-y-4">
-            <h2 className="text-base font-semibold text-slate-900 pb-3 border-b border-slate-200">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="bg-white border border-[#E1E6F5] rounded-xl p-6 space-y-4">
+            <h2 className="text-base font-semibold text-[#142044] pb-3 border-b border-[#E1E6F5]">
               Seguridad Social y Fondo de Solidaridad (%)
             </h2>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-[#142044] mb-1">
                   Salud Trabajador (%)
                 </label>
                 <input
@@ -174,11 +174,11 @@ export function LegislationView({
                   step="0.1"
                   value={saludEmp}
                   onChange={(e) => setSaludEmp(e.target.value)}
-                  className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                  className="w-full px-3 py-2 text-sm font-mono border border-[#E1E6F5] rounded-md"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-[#142044] mb-1">
                   Salud Empleador (%)
                 </label>
                 <input
@@ -186,11 +186,11 @@ export function LegislationView({
                   step="0.1"
                   value={saludEmpr}
                   onChange={(e) => setSaludEmpr(e.target.value)}
-                  className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                  className="w-full px-3 py-2 text-sm font-mono border border-[#E1E6F5] rounded-md"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-[#142044] mb-1">
                   Pensión Trabajador (%)
                 </label>
                 <input
@@ -198,11 +198,11 @@ export function LegislationView({
                   step="0.1"
                   value={pensionEmp}
                   onChange={(e) => setPensionEmp(e.target.value)}
-                  className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                  className="w-full px-3 py-2 text-sm font-mono border border-[#E1E6F5] rounded-md"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-[#142044] mb-1">
                   Pensión Empleador (%)
                 </label>
                 <input
@@ -210,11 +210,11 @@ export function LegislationView({
                   step="0.1"
                   value={pensionEmpr}
                   onChange={(e) => setPensionEmpr(e.target.value)}
-                  className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                  className="w-full px-3 py-2 text-sm font-mono border border-[#E1E6F5] rounded-md"
                 />
               </div>
               <div className="col-span-2">
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-[#142044] mb-1">
                   Fondo Solidaridad Pensional (≥ 4 SMMLV) (%)
                 </label>
                 <input
@@ -222,19 +222,19 @@ export function LegislationView({
                   step="0.1"
                   value={fspPct}
                   onChange={(e) => setFspPct(e.target.value)}
-                  className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                  className="w-full px-3 py-2 text-sm font-mono border border-[#E1E6F5] rounded-md"
                 />
               </div>
             </div>
           </div>
 
-          <div className="bg-white border border-slate-200 rounded-lg p-6 space-y-4">
-            <h2 className="text-base font-semibold text-slate-900 pb-3 border-b border-slate-200">
+          <div className="bg-white border border-[#E1E6F5] rounded-xl p-6 space-y-4">
+            <h2 className="text-base font-semibold text-[#142044] pb-3 border-b border-[#E1E6F5]">
               Parafiscales y Niveles de Riesgo ARL (%)
             </h2>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-4">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-[#142044] mb-1">
                   Caja Comp. (%)
                 </label>
                 <input
@@ -242,11 +242,11 @@ export function LegislationView({
                   step="0.1"
                   value={cajaPct}
                   onChange={(e) => setCajaPct(e.target.value)}
-                  className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                  className="w-full px-3 py-2 text-sm font-mono border border-[#E1E6F5] rounded-md"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-[#142044] mb-1">
                   SENA (%)
                 </label>
                 <input
@@ -254,11 +254,11 @@ export function LegislationView({
                   step="0.1"
                   value={senaPct}
                   onChange={(e) => setSenaPct(e.target.value)}
-                  className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                  className="w-full px-3 py-2 text-sm font-mono border border-[#E1E6F5] rounded-md"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-[#142044] mb-1">
                   ICBF (%)
                 </label>
                 <input
@@ -266,15 +266,15 @@ export function LegislationView({
                   step="0.1"
                   value={icbfPct}
                   onChange={(e) => setIcbfPct(e.target.value)}
-                  className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                  className="w-full px-3 py-2 text-sm font-mono border border-[#E1E6F5] rounded-md"
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-5 gap-2 pt-2">
+            <div className="grid grid-cols-5 gap-4 pt-2">
               {([1, 2, 3, 4, 5] as ArlRiskLevel[]).map((level) => (
                 <div key={level}>
-                  <label className="block text-xs font-medium text-slate-600 mb-1">
+                  <label className="block text-xs font-medium text-[#68799E] mb-1">
                     ARL N.{level}
                   </label>
                   <input
@@ -287,7 +287,7 @@ export function LegislationView({
                         [level]: Number(e.target.value) || 0,
                       })
                     }
-                    className="w-full px-2 py-1.5 text-xs font-mono border border-slate-300 rounded-md"
+                    className="w-full px-2 py-1.5 text-xs font-mono border border-[#E1E6F5] rounded-md"
                   />
                 </div>
               ))}
@@ -299,7 +299,7 @@ export function LegislationView({
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-[#3425F5] rounded-lg hover:bg-[#2A1DD4] disabled:opacity-60 cursor-pointer"
           >
             <Save className="w-4 h-4" />
             <span>

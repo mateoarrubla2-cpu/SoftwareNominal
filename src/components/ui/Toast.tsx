@@ -8,8 +8,8 @@ interface ToastProps {
 
 const typeConfig = {
   success: { bg: 'bg-[#E4F8F3]', text: 'text-[#0A7A63]', border: 'border-[#B5EDE1]', iconColor: 'text-[#0E9B80]' },
-  error: { bg: 'bg-red-50', text: 'text-red-900', border: 'border-red-200', iconColor: 'text-red-600' },
-  info: { bg: 'bg-blue-50', text: 'text-blue-900', border: 'border-blue-200', iconColor: 'text-blue-600' },
+  error: { bg: 'bg-[#FDE7F1]', text: 'text-[#B91C5C]', border: 'border-[#F9C2DA]', iconColor: 'text-[#D93B87]' },
+  info: { bg: 'bg-[#EEF0FF]', text: 'text-[#142044]', border: 'border-[#C7CCE0]', iconColor: 'text-[#3425F5]' },
 };
 
 export function Toast({ type, message, onClose }: ToastProps) {
@@ -17,7 +17,7 @@ export function Toast({ type, message, onClose }: ToastProps) {
 
   return (
     <div
-      className={`fixed bottom-6 right-6 z-50 px-6 py-4 rounded-xl shadow-xl border flex items-center gap-3 min-w-[320px] animate-slide-in-right ${config.bg} ${config.text} ${config.border}`}
+      className={`fixed bottom-6 right-6 z-50 px-6 py-4 rounded-xl shadow-[0_16px_40px_-18px_rgba(16,27,58,.38)] border flex items-center gap-3 min-w-[320px] animate-slide-in-right ${config.bg} ${config.text} ${config.border}`}
     >
       <div className={`w-8 h-8 rounded-full flex items-center justify-center ${config.iconColor} bg-white/50`}>
         {type === 'success' ? (
@@ -37,7 +37,7 @@ export function Toast({ type, message, onClose }: ToastProps) {
       <p className="text-sm font-medium">{message}</p>
       <button
         onClick={onClose}
-        className="ml-auto text-slate-400 hover:text-slate-600 transition-colors p-1"
+        className="ml-auto text-[#94A3BD] hover:text-[#68799E] transition-colors p-1"
         aria-label="Cerrar notificación"
       >
         <X className="w-4 h-4" />

@@ -25,7 +25,7 @@ export function Header({
   onProfileClick,
 }: HeaderProps) {
   return (
-    <header className="h-[76px] bg-[#FFFFFF] border-b border-[#E1E6F5] px-4 sm:px-6 flex items-center justify-between shrink-0 sticky top-0 z-30 shadow-[0_1px_3px_rgba(20,32,68,.04)]">
+    <header className="h-[72px] bg-[#FFFFFF] border-b border-[#E1E6F5] px-4 sm:px-6 flex items-center justify-between shrink-0 sticky top-0 z-30 shadow-[0_1px_3px_rgba(20,32,68,.04)]">
       <div className="flex items-center gap-4 lg:gap-6">
         <button
           className="lg:hidden p-2 text-[#68799E] hover:text-[#3425F5] rounded-lg hover:bg-[#E4F8F3] transition-colors"

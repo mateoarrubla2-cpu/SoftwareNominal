@@ -46,7 +46,7 @@ export function Th({ children, ...props }: ThProps) {
   return (
     <th
       {...props}
-      className="px-6 py-3.5 text-[11px] font-bold text-slate-500 uppercase tracking-[.12em] border-b border-slate-100 bg-slate-50/80"
+      className="px-6 py-3.5 text-[11px] font-bold text-[#68799E] uppercase tracking-[.12em] border-b border-[#E1E6F5] bg-[#F4F6FF]/80"
     >
       {children}
     </th>
@@ -59,7 +59,7 @@ interface TdProps extends React.TdHTMLAttributes<HTMLTableCellElement> {
 
 export function Td({ children, ...props }: TdProps) {
   return (
-    <td {...props} className="px-6 py-4 text-sm text-slate-700 border-b border-slate-100">
+    <td {...props} className="px-6 py-4 text-sm text-[#142044] border-b border-[#E1E6F5]">
       {children}
     </td>
   );

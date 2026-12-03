@@ -249,10 +249,10 @@ export function EmployeesView({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-bold tracking-tight text-[#142044]">
             Directorio de Trabajadores y Contratos
           </h1>
-          <p className="text-sm text-slate-600 mt-1">
+          <p className="text-sm text-[#68799E] mt-1">
             Gestión de personal INAMOD · SENA, nivel de riesgo ARL, cuentas enmascaradas y beneficios asignados.
           </p>
         </div>
@@ -272,7 +272,7 @@ export function EmployeesView({
           <button
             type="button"
             onClick={() => importInputRef.current?.click()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E1E6F5] bg-white px-3 py-2 text-sm font-medium text-[#142044] transition-colors hover:bg-[#F4F6FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
           >
             <Upload className="w-4 h-4" />
             Importar Excel
@@ -280,7 +280,7 @@ export function EmployeesView({
           <button
           type="button"
           onClick={openNewModal}
-          className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-lg hover:bg-[#2A1DD4] cursor-pointer whitespace-nowrap shrink-0"
         >
           <Plus className="w-4 h-4" />
           <span>Nuevo Trabajador</span>
@@ -288,16 +288,16 @@ export function EmployeesView({
         </div>
       </div>
 
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white" aria-labelledby="employee-import-title">
-        <div className="flex flex-col gap-3 border-b border-slate-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+      <section className="overflow-hidden rounded-xl border border-[#E1E6F5] bg-white" aria-labelledby="employee-import-title">
+        <div className="flex flex-col gap-3 border-b border-[#E1E6F5] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 id="employee-import-title" className="text-base font-semibold text-slate-900">Importar trabajadores</h2>
-            <p className="mt-1 text-sm text-slate-600">Carga varios registros desde una hoja de cálculo y revisa el resultado antes de continuar.</p>
+            <h2 id="employee-import-title" className="text-base font-semibold text-[#142044]">Importar trabajadores</h2>
+            <p className="mt-1 text-sm text-[#68799E]">Carga varios registros desde una hoja de cálculo y revisa el resultado antes de continuar.</p>
           </div>
           <button
             type="button"
             onClick={downloadImportTemplate}
-            className="inline-flex min-h-10 items-center justify-center gap-2 self-start rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 sm:self-auto"
+            className="inline-flex min-h-10 items-center justify-center gap-2 self-start rounded-lg border border-[#E1E6F5] bg-white px-3 py-2 text-sm font-medium text-[#142044] hover:bg-[#F4F6FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 sm:self-auto"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             Descargar plantilla
@@ -320,20 +320,20 @@ export function EmployeesView({
                 setImportMessage(null);
               }
             }}
-            className={`flex min-h-44 flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-6 text-center transition-colors sm:min-h-48 ${isImportDropTarget ? 'border-[#3425F5] bg-[#EEF0FF]' : 'border-slate-300 bg-slate-50/70 hover:border-[#3425F5] hover:bg-[#EEF0FF]/50'}`}
+            className={`flex min-h-44 flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-6 text-center transition-colors sm:min-h-48 ${isImportDropTarget ? 'border-[#3425F5] bg-[#EEF0FF]' : 'border-[#E1E6F5] bg-[#F4F6FF]/70 hover:border-[#3425F5] hover:bg-[#EEF0FF]/50'}`}
           >
             {importFile ? (
               <>
                 <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-[#C9F5EA] text-[#0A7A63]">
                   <FileSpreadsheet className="h-6 w-6" aria-hidden="true" />
                 </div>
-                <p className="max-w-full break-all text-sm font-semibold text-slate-900">{importFile.name}</p>
-                <p className="mt-1 text-sm text-slate-600">{(importFile.size / (1024 * 1024)).toFixed(2)} MB · Listo para importar</p>
+                <p className="max-w-full break-all text-sm font-semibold text-[#142044]">{importFile.name}</p>
+                <p className="mt-1 text-sm text-[#68799E]">{(importFile.size / (1024 * 1024)).toFixed(2)} MB · Listo para importar</p>
                 <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
                   <button
                     type="button"
                     onClick={() => importInputRef.current?.click()}
-                    className="min-h-10 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                    className="min-h-10 rounded-lg border border-[#E1E6F5] bg-white px-3 py-2 text-sm font-medium text-[#142044] hover:bg-[#F4F6FF]"
                   >
                     Cambiar archivo
                   </button>
@@ -351,7 +351,7 @@ export function EmployeesView({
                     onClick={() => setImportFile(null)}
                     disabled={importing}
                     aria-label="Quitar archivo seleccionado"
-                    className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+                    className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#E1E6F5] bg-white text-[#68799E] hover:bg-[#F4F6FF] disabled:opacity-50"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -359,50 +359,50 @@ export function EmployeesView({
               </>
             ) : (
               <>
-                <div className={`mb-3 flex h-12 w-12 items-center justify-center rounded-xl ${isImportDropTarget ? 'bg-[#3425F5] text-white' : 'bg-white text-[#3425F5] shadow-sm ring-1 ring-slate-200'}`}>
+                <div className={`mb-3 flex h-12 w-12 items-center justify-center rounded-xl ${isImportDropTarget ? 'bg-[#3425F5] text-white' : 'bg-white text-[#3425F5] shadow-[0_4px_20px_-4px_rgba(16,27,58,.06)] ring-1 ring-[#E1E6F5]'}`}>
                   <FileUp className="h-6 w-6" aria-hidden="true" />
                 </div>
-                <p className="text-base font-semibold text-slate-900">{isImportDropTarget ? 'Suelta la hoja de cálculo aquí' : 'Arrastra tu archivo aquí'}</p>
-                <p className="mt-1 text-sm text-slate-600">o selecciónalo desde tu dispositivo</p>
+                <p className="text-base font-semibold text-[#142044]">{isImportDropTarget ? 'Suelta la hoja de cálculo aquí' : 'Arrastra tu archivo aquí'}</p>
+                <p className="mt-1 text-sm text-[#68799E]">o selecciónalo desde tu dispositivo</p>
                 <button
                   type="button"
                   onClick={() => importInputRef.current?.click()}
-                  className="mt-3 min-h-10 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+                  className="mt-3 min-h-10 rounded-lg border border-[#E1E6F5] bg-white px-4 py-2 text-sm font-semibold text-[#142044] hover:bg-[#F4F6FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
                 >
                   Seleccionar archivo
                 </button>
-                <p className="mt-3 text-xs text-slate-500">Ningún archivo seleccionado · Excel (.xlsx, .xls) o CSV</p>
+                <p className="mt-3 text-xs text-[#68799E]">Ningún archivo seleccionado · Excel (.xlsx, .xls) o CSV</p>
               </>
             )}
           </div>
-          <p className="mt-3 text-xs leading-5 text-slate-600">
-            Columnas requeridas: <span className="font-medium text-slate-800">nombre y documento</span>. También puedes incluir cargo, CIIU, actividad económica, correo, área, salario base, fecha de ingreso y estado.
+          <p className="mt-3 text-xs leading-5 text-[#68799E]">
+            Columnas requeridas: <span className="font-medium text-[#142044]">nombre y documento</span>. También puedes incluir cargo, CIIU, actividad económica, correo, área, salario base, fecha de ingreso y estado.
           </p>
           {importMessage && (
-            <div className="mt-3 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800" role="status">
+            <div className="mt-3 rounded-lg border border-[#E1E6F5] bg-white px-4 py-3 text-sm text-[#142044]" role="status">
               {importMessage}
             </div>
           )}
         </div>
       </section>
 
-      <div className="bg-white border border-slate-200 rounded-lg">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3 p-4 border-b border-slate-200">
+      <div className="bg-white border border-[#E1E6F5] rounded-xl">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 p-4 border-b border-[#E1E6F5]">
           <div className="relative flex-1 max-w-xs">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-[#94A3BD] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar por nombre, cédula o cargo..."
-              className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
+              className="w-full pl-9 pr-3 py-2 text-sm border border-[#E1E6F5] rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
             />
           </div>
 
           <select
             value={deptFilter}
             onChange={(e) => setDeptFilter(e.target.value as 'Todos' | Department)}
-            className="px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
+            className="px-3 py-2 text-sm border border-[#E1E6F5] rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
           >
             <option value="Todos">Todas las áreas</option>
             {DEPARTMENTS.map((d) => (
@@ -412,7 +412,7 @@ export function EmployeesView({
             ))}
           </select>
 
-          <div className="sm:ml-auto text-xs text-slate-500 font-mono tabular-nums">
+          <div className="sm:ml-auto text-xs text-[#68799E] font-mono tabular-nums">
             {filtered.length} de {employees.length} trabajadores
           </div>
         </div>
@@ -420,7 +420,7 @@ export function EmployeesView({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
+              <tr className="border-b border-[#E1E6F5] bg-[#F4F6FF] text-xs font-medium text-[#68799E]">
                 <th className="py-3 px-4 whitespace-nowrap">Trabajador</th>
                 <th className="py-3 px-4 whitespace-nowrap">Contrato / Área</th>
                 <th className="py-3 px-4 text-right whitespace-nowrap">Salario Básico</th>
@@ -430,10 +430,10 @@ export function EmployeesView({
                 <th className="py-3 px-4 text-right whitespace-nowrap">Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 text-sm">
+            <tbody className="divide-y divide-[#E1E6F5] text-sm">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-10 px-4 text-center text-slate-500">
+                  <td colSpan={7} className="py-10 px-4 text-center text-[#68799E]">
                     {employees.length === 0
                       ? 'Este panel está en blanco. Haz clic en "Nuevo Trabajador" para registrar tu primer trabajador de práctica.'
                       : 'No hay trabajadores que coincidan con el filtro seleccionado.'}
@@ -453,18 +453,18 @@ export function EmployeesView({
                     ) / 10,
                   );
                   return (
-                    <tr key={emp.id} className="hover:bg-slate-50/80 transition-colors">
+                    <tr key={emp.id} className="hover:bg-[#F4F6FF]/80 transition-colors">
                       <td className="py-3 px-4">
-                        <div className="font-medium text-slate-900 whitespace-nowrap">
+                        <div className="font-medium text-[#142044] whitespace-nowrap">
                           {emp.fullName}
                         </div>
-                        <div className="text-xs text-slate-500">
+                        <div className="text-xs text-[#68799E]">
                           <span className="font-mono">C.C. {maskDocumentId(emp.documentId)}</span>
                           <span aria-hidden="true"> · </span>
                           <span>{emp.role}</span>
                         </div>
                         {(emp.ciiuCode || emp.ciiuActivity) && (
-                          <div className="mt-1 max-w-md text-xs leading-5 text-slate-600">
+                          <div className="mt-1 max-w-md text-xs leading-5 text-[#68799E]">
                             {emp.ciiuCode && <span className="font-mono font-semibold text-[#3425F5]">CIIU {emp.ciiuCode}</span>}
                             {emp.ciiuCode && emp.ciiuActivity && <span aria-hidden="true"> · </span>}
                             {emp.ciiuActivity && <span>{emp.ciiuActivity}</span>}
@@ -472,19 +472,19 @@ export function EmployeesView({
                         )}
                       </td>
                       <td className="py-3 px-4 whitespace-nowrap">
-                        <div className="text-slate-800">{emp.department}</div>
-                        <div className="text-xs text-slate-500">
+                        <div className="text-[#142044]">{emp.department}</div>
+                        <div className="text-xs text-[#68799E]">
                           {emp.contractType} · {formatShortDate(emp.hireDate)}
                         </div>
                       </td>
-                      <td className="py-3 px-4 text-right font-mono tabular-nums font-medium text-slate-900 whitespace-nowrap">
+                      <td className="py-3 px-4 text-right font-mono tabular-nums font-medium text-[#142044] whitespace-nowrap">
                         {formatCOP(emp.baseSalary)}
                       </td>
                       <td className="py-3 px-4 whitespace-nowrap">
-                        <div className="text-xs font-mono text-slate-800">
+                        <div className="text-xs font-mono text-[#142044]">
                           Riesgo ARL N.{emp.arlRiskLevel} ({legislation.arlRates[emp.arlRiskLevel]}%)
                         </div>
-                        <div className="text-xs font-mono text-slate-500">
+                        <div className="text-xs font-mono text-[#68799E]">
                           {emp.bankName} {maskBankAccount(emp.bankAccountNumber)}
                         </div>
                       </td>
@@ -499,7 +499,7 @@ export function EmployeesView({
                           <button
                             type="button"
                             onClick={() => openEditModal(emp)}
-                            className="p-1.5 text-slate-600 hover:text-slate-900 border border-slate-200 rounded hover:bg-slate-50 cursor-pointer"
+                            className="p-1.5 text-[#68799E] hover:text-[#142044] border border-[#E1E6F5] rounded hover:bg-[#F4F6FF] cursor-pointer"
                             title="Editar trabajador"
                           >
                             <Pencil className="w-3.5 h-3.5" />
@@ -507,7 +507,7 @@ export function EmployeesView({
                           <button
                             type="button"
                             onClick={() => onDeleteEmployee(emp.id)}
-                            className="p-1.5 text-rose-700 hover:text-rose-900 border border-slate-200 rounded hover:bg-rose-50 cursor-pointer"
+                            className="p-1.5 text-[#F45CA5] hover:text-[#D93B87] border border-[#E1E6F5] rounded hover:bg-[#FDE7F1] cursor-pointer"
                             title="Eliminar trabajador"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -530,9 +530,9 @@ export function EmployeesView({
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-2xl bg-white border border-slate-200 rounded-lg overflow-hidden my-auto">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
-              <h2 className="text-base font-semibold text-slate-900">
+          <div className="w-full max-w-2xl bg-white border border-[#E1E6F5] rounded-xl overflow-hidden my-auto">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-[#E1E6F5]">
+              <h2 className="text-base font-semibold text-[#142044]">
                 {editingEmployee
                   ? `Editar Trabajador · ${editingEmployee.id}`
                   : 'Registrar Nuevo Trabajador'}
@@ -540,7 +540,7 @@ export function EmployeesView({
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="p-1.5 text-slate-500 hover:text-slate-800 cursor-pointer"
+                className="p-1.5 text-[#68799E] hover:text-[#142044] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -549,7 +549,7 @@ export function EmployeesView({
             <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-[#142044] mb-1">
                     Nombre Completo
                   </label>
                   <input
@@ -557,11 +557,11 @@ export function EmployeesView({
                     required
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                    className="w-full px-3 py-2 text-sm border border-[#E1E6F5] rounded-md"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-[#142044] mb-1">
                     Cédula de Ciudadanía
                   </label>
                   <input
@@ -569,11 +569,11 @@ export function EmployeesView({
                     required
                     value={documentId}
                     onChange={(e) => setDocumentId(e.target.value)}
-                    className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                    className="w-full px-3 py-2 text-sm font-mono border border-[#E1E6F5] rounded-md"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-[#142044] mb-1">
                     Correo Institucional
                   </label>
                   <input
@@ -581,11 +581,11 @@ export function EmployeesView({
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                    className="w-full px-3 py-2 text-sm border border-[#E1E6F5] rounded-md"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-[#142044] mb-1">
                     Cargo / ocupación del trabajador
                   </label>
                   <input
@@ -594,10 +594,10 @@ export function EmployeesView({
                     value={role}
                     onChange={(e) => setRole(e.target.value)}
                     placeholder="Ej. Auxiliar contable, analista de nómina…"
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                    className="w-full px-3 py-2 text-sm border border-[#E1E6F5] rounded-md"
                   />
                 </div>
-                <div className="sm:col-span-2 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                <div className="sm:col-span-2 rounded-xl border border-[#E1E6F5] bg-[#F4F6FF]/70 p-4">
                   <CiiuSelector
                     value={ciiuActivity}
                     onChange={setCiiuActivity}
@@ -606,13 +606,13 @@ export function EmployeesView({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-[#142044] mb-1">
                     Área / Línea INAMOD
                   </label>
                   <select
                     value={department}
                     onChange={(e) => setDepartment(e.target.value as Department)}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white"
+                    className="w-full px-3 py-2 text-sm border border-[#E1E6F5] rounded-md bg-white"
                   >
                     {DEPARTMENTS.map((d) => (
                       <option key={d} value={d}>{d}</option>
@@ -620,13 +620,13 @@ export function EmployeesView({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-[#142044] mb-1">
                     Tipo de Contrato
                   </label>
                   <select
                     value={contractType}
                     onChange={(e) => setContractType(e.target.value as ContractType)}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white"
+                    className="w-full px-3 py-2 text-sm border border-[#E1E6F5] rounded-md bg-white"
                   >
                     <option value="Término Indefinido">Término Indefinido</option>
                     <option value="Término Fijo">Término Fijo</option>
@@ -634,7 +634,7 @@ export function EmployeesView({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-[#142044] mb-1">
                     Fecha de Ingreso
                   </label>
                   <input
@@ -642,30 +642,30 @@ export function EmployeesView({
                     required
                     value={hireDate}
                     onChange={(e) => setHireDate(e.target.value)}
-                    className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                    className="w-full px-3 py-2 text-sm font-mono border border-[#E1E6F5] rounded-md"
                   />
                 </div>
                 {contractType === 'Término Fijo' ? (
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                    <label className="block text-xs font-medium text-[#142044] mb-1">
                       Vencimiento Contrato
                     </label>
                     <input
                       type="date"
                       value={contractEndDate}
                       onChange={(e) => setContractEndDate(e.target.value)}
-                      className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                      className="w-full px-3 py-2 text-sm font-mono border border-[#E1E6F5] rounded-md"
                     />
                   </div>
                 ) : (
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                    <label className="block text-xs font-medium text-[#142044] mb-1">
                       Estado
                     </label>
                     <select
                       value={status}
                       onChange={(e) => setStatus(e.target.value as EmployeeStatus)}
-                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white"
+                      className="w-full px-3 py-2 text-sm border border-[#E1E6F5] rounded-md bg-white"
                     >
                       <option value="Activo">Activo</option>
                       <option value="Vacaciones">Vacaciones</option>
@@ -675,7 +675,7 @@ export function EmployeesView({
                 )}
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-[#142044] mb-1">
                     Salario Básico Mensual (COP)
                   </label>
                   <input
@@ -684,18 +684,18 @@ export function EmployeesView({
                     min="0"
                     value={baseSalary}
                     onChange={(e) => setBaseSalary(e.target.value)}
-                    className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                    className="w-full px-3 py-2 text-sm font-mono border border-[#E1E6F5] rounded-md"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-[#142044] mb-1">
                     Nivel de Riesgo ARL
                   </label>
                   <select
                     value={arlRiskLevel}
                     onChange={(e) => setArlRiskLevel(Number(e.target.value) as ArlRiskLevel)}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white"
+                    className="w-full px-3 py-2 text-sm border border-[#E1E6F5] rounded-md bg-white"
                   >
                     {([1, 2, 3, 4, 5] as ArlRiskLevel[]).map((n) => (
                       <option key={n} value={n}>
@@ -706,35 +706,35 @@ export function EmployeesView({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-[#142044] mb-1">
                     Banco
                   </label>
                   <input
                     type="text"
                     value={bankName}
                     onChange={(e) => setBankName(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                    className="w-full px-3 py-2 text-sm border border-[#E1E6F5] rounded-md"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-[#142044] mb-1">
                     Número de Cuenta
                   </label>
                   <input
                     type="text"
                     value={bankAccountNumber}
                     onChange={(e) => setBankAccountNumber(e.target.value)}
-                    className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                    className="w-full px-3 py-2 text-sm font-mono border border-[#E1E6F5] rounded-md"
                   />
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-slate-200">
-                <p className="text-xs font-semibold text-slate-700 mb-2">
+              <div className="pt-3 border-t border-[#E1E6F5]">
+                <p className="text-xs font-semibold text-[#142044] mb-2">
                   Beneficios Adicionales Asignados
                 </p>
                 {benefits.length === 0 ? (
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-[#68799E]">
                     No hay beneficios adicionales creados aún (puedes crearlos luego en Prestaciones y Beneficios).
                   </p>
                 ) : (
@@ -742,7 +742,7 @@ export function EmployeesView({
                     {benefits.map((b) => (
                       <label
                         key={b.id}
-                        className="flex items-center justify-between gap-2 px-3 py-2 rounded-md border border-slate-200 text-sm cursor-pointer"
+                        className="flex items-center justify-between gap-2 px-3 py-2 rounded-md border border-[#E1E6F5] text-sm cursor-pointer"
                       >
                         <span className="flex items-center gap-2 min-w-0">
                           <input
@@ -753,7 +753,7 @@ export function EmployeesView({
                           />
                           <span className="truncate">{b.name}</span>
                         </span>
-                        <span className="font-mono text-xs text-slate-600 shrink-0">
+                        <span className="font-mono text-xs text-[#68799E] shrink-0">
                           {formatCOP(b.monthlyAmount)}
                         </span>
                       </label>
@@ -762,18 +762,18 @@ export function EmployeesView({
                 )}
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#E1E6F5]">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-md cursor-pointer"
+                  className="px-4 py-2 text-sm font-medium text-[#142044] bg-white border border-[#E1E6F5] rounded-lg cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer"
+                  className="px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-lg hover:bg-[#2A1DD4] cursor-pointer"
                 >
                   {saving ? 'Guardando...' : 'Guardar Trabajador'}
                 </button>

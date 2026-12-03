@@ -142,7 +142,7 @@ export function Chatbot() {
       {isOpen && (
         <section
           aria-label="Asistente de ayuda de INAMOD Nómina"
-          className="fixed bottom-3 left-3 right-3 flex max-h-[min(680px,calc(100dvh-24px))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_24px_70px_-24px_rgba(15,23,42,0.42)] sm:bottom-24 sm:left-auto sm:right-6 sm:w-[min(430px,calc(100vw-32px))]"
+          className="fixed bottom-3 left-3 right-3 flex max-h-[min(680px,calc(100dvh-24px))] flex-col overflow-hidden rounded-2xl border border-[#E1E6F5] bg-white shadow-[0_24px_70px_-24px_rgba(15,23,42,0.42)] sm:bottom-24 sm:left-auto sm:right-6 sm:w-[min(430px,calc(100vw-32px))]"
         >
           <header className="flex items-center justify-between gap-3 bg-[#075e57] px-5 py-4 text-white">
             <div className="flex min-w-0 items-center gap-3">
@@ -171,7 +171,7 @@ export function Chatbot() {
             <div className="space-y-4">
               {messages.map((message) => (
                 <div key={message.id} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                  <div className={`max-w-[92%] rounded-2xl px-4 py-3 ${message.role === 'user' ? 'rounded-br-md bg-[#08736b] text-white' : 'rounded-bl-md border border-[#dce8e6] bg-white text-slate-800 shadow-sm'}`}>
+                  <div className={`max-w-[92%] rounded-2xl px-4 py-3 ${message.role === 'user' ? 'rounded-br-md bg-[#08736b] text-white' : 'rounded-bl-md border border-[#dce8e6] bg-white text-[#142044] shadow-[0_4px_20px_-4px_rgba(16,27,58,.06)]'}`}>
                     {message.role === 'assistant' && (
                       <div className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[#075e57]">
                         <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
@@ -179,7 +179,7 @@ export function Chatbot() {
                       </div>
                     )}
                     <p className="whitespace-pre-wrap text-[15px] leading-6">{message.text}</p>
-                    <time className={`mt-2 block text-xs ${message.role === 'user' ? 'text-[#E1E6F5]' : 'text-slate-500'}`}>
+                    <time className={`mt-2 block text-xs ${message.role === 'user' ? 'text-[#E1E6F5]' : 'text-[#68799E]'}`}>
                       {message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </time>
                   </div>
@@ -187,14 +187,14 @@ export function Chatbot() {
               ))}
               {messages.length === 1 && (
                 <div className="pt-1">
-                  <p className="mb-2 text-sm font-semibold text-slate-700">Prueba con una de estas consultas:</p>
+                  <p className="mb-2 text-sm font-semibold text-[#142044]">Prueba con una de estas consultas:</p>
                   <div className="flex flex-wrap gap-2">
                     {QUICK_QUESTIONS.map((question) => (
                       <button
                         type="button"
                         key={question}
                         onClick={() => ask(question)}
-                        className="rounded-full border border-[#E1E6F5] bg-white px-3 py-2 text-sm font-medium text-[#3425F5] hover:border-teal-400 hover:bg-[#EEF0FF]"
+                        className="rounded-full border border-[#E1E6F5] bg-white px-3 py-2 text-sm font-medium text-[#3425F5] hover:border-[#4B5CFF] hover:bg-[#EEF0FF]"
                       >
                         {question}
                       </button>
@@ -203,7 +203,7 @@ export function Chatbot() {
                 </div>
               )}
               {isLoading && (
-                <div className="flex items-center gap-2 text-sm text-slate-600" role="status">
+                <div className="flex items-center gap-2 text-sm text-[#68799E]" role="status">
                   <span className="flex gap-1" aria-hidden="true"><i className="h-2 w-2 animate-pulse rounded-full bg-[#3425F5]" /><i className="h-2 w-2 animate-pulse rounded-full bg-[#3425F5] [animation-delay:120ms]" /><i className="h-2 w-2 animate-pulse rounded-full bg-[#3425F5] [animation-delay:240ms]" /></span>
                   Buscando en la ayuda local…
                 </div>
@@ -212,7 +212,7 @@ export function Chatbot() {
             </div>
           </div>
 
-          <form onSubmit={handleSubmit} className="flex items-center gap-2 border-t border-slate-200 bg-white p-3 sm:p-4">
+          <form onSubmit={handleSubmit} className="flex items-center gap-2 border-t border-[#E1E6F5] bg-white p-3 sm:p-4">
             <label className="sr-only" htmlFor="assistant-question">Escribe tu pregunta</label>
             <input
               ref={inputRef}
@@ -221,13 +221,13 @@ export function Chatbot() {
               onChange={(event) => setInput(event.target.value)}
               placeholder="Escribe tu pregunta…"
               disabled={isLoading}
-              className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-900 placeholder:text-slate-500 focus:border-[#3425F5] focus:outline-none focus:ring-2 focus:ring-[#3425F5]/20 disabled:bg-slate-100"
+              className="min-w-0 flex-1 rounded-xl border border-[#E1E6F5] bg-white px-4 py-3 text-base text-[#142044] placeholder:text-[#68799E] focus:border-[#3425F5] focus:outline-none focus:ring-2 focus:ring-[#3425F5]/20 disabled:bg-[#EEF0FF]"
             />
             <button
               type="submit"
               disabled={isLoading || !input.trim()}
               aria-label="Enviar pregunta"
-              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#08736b] text-white hover:bg-[#075e57] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#08736b] text-white hover:bg-[#075e57] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 disabled:cursor-not-allowed disabled:bg-[#C7CCE0]"
             >
               <Send className="h-5 w-5" aria-hidden="true" />
             </button>

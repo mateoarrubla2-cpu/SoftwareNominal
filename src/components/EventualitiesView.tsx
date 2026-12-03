@@ -156,10 +156,10 @@ export function EventualitiesView({
     <div className="space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-bold tracking-tight text-[#142044]">
             Eventualidades y Novedades Laborales
           </h1>
-          <p className="text-sm text-slate-600 mt-1">
+          <p className="text-sm text-[#68799E] mt-1">
             Registro de incapacidades EPS/ARL, licencias, calamidades, permisos académicos, ausencias y bonificaciones especiales con impacto en nómina y calendario.
           </p>
         </div>
@@ -167,7 +167,7 @@ export function EventualitiesView({
         <button
           type="button"
           onClick={openNewModal}
-          className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer whitespace-nowrap shrink-0 self-start"
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-lg hover:bg-[#2A1DD4] cursor-pointer whitespace-nowrap shrink-0 self-start"
         >
           <Plus className="w-4 h-4" />
           <span>Registrar Eventualidad</span>
@@ -176,51 +176,51 @@ export function EventualitiesView({
 
       {/* KPI Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div className="bg-white border border-slate-200 rounded-lg p-5">
-          <p className="text-xs font-medium text-slate-500">Novedades Vigentes</p>
-          <p className="text-2xl font-bold font-mono tabular-nums text-slate-900 mt-1.5">
+        <div className="bg-white border border-[#E1E6F5] rounded-xl p-5">
+          <p className="text-xs font-medium text-[#68799E]">Novedades Vigentes</p>
+          <p className="text-2xl font-bold font-mono tabular-nums text-[#142044] mt-1.5">
             {activeCount}
           </p>
-          <p className="text-xs text-slate-500 mt-1">Activas o aplicadas al período</p>
+          <p className="text-xs text-[#68799E] mt-1">Activas o aplicadas al período</p>
         </div>
-        <div className="bg-white border border-slate-200 rounded-lg p-5">
-          <p className="text-xs font-medium text-slate-500">Incapacidades y Licencias</p>
-          <p className="text-2xl font-bold font-mono tabular-nums text-amber-700 mt-1.5">
+        <div className="bg-white border border-[#E1E6F5] rounded-xl p-5">
+          <p className="text-xs font-medium text-[#68799E]">Incapacidades y Licencias</p>
+          <p className="text-2xl font-bold font-mono tabular-nums text-[#B45309] mt-1.5">
             {medicalCount}
           </p>
-          <p className="text-xs text-slate-500 mt-1">EPS / ARL / Maternidad</p>
+          <p className="text-xs text-[#68799E] mt-1">EPS / ARL / Maternidad</p>
         </div>
-        <div className="bg-white border border-slate-200 rounded-lg p-5">
-          <p className="text-xs font-medium text-slate-500">Bonificaciones por Eventualidad</p>
+        <div className="bg-white border border-[#E1E6F5] rounded-xl p-5">
+          <p className="text-xs font-medium text-[#68799E]">Bonificaciones por Eventualidad</p>
           <p className="text-2xl font-bold font-mono tabular-nums text-[#3425F5] mt-1.5">
             +{formatCOP(totalBonuses)}
           </p>
-          <p className="text-xs text-slate-500 mt-1">Sumadas automáticamente a nómina</p>
+          <p className="text-xs text-[#68799E] mt-1">Sumadas automáticamente a nómina</p>
         </div>
-        <div className="bg-white border border-slate-200 rounded-lg p-5">
-          <p className="text-xs font-medium text-slate-500">Descuentos por Ausencias</p>
-          <p className="text-2xl font-bold font-mono tabular-nums text-rose-700 mt-1.5">
+        <div className="bg-white border border-[#E1E6F5] rounded-xl p-5">
+          <p className="text-xs font-medium text-[#68799E]">Descuentos por Ausencias</p>
+          <p className="text-2xl font-bold font-mono tabular-nums text-[#F45CA5] mt-1.5">
             -{formatCOP(totalDiscounts)}
           </p>
-          <p className="text-xs text-slate-500 mt-1">Deducidos en período borrador</p>
+          <p className="text-xs text-[#68799E] mt-1">Deducidos en período borrador</p>
         </div>
       </div>
 
       {/* Eventualities Table */}
-      <div className="bg-white border border-slate-200 rounded-lg">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 border-b border-slate-200">
+      <div className="bg-white border border-[#E1E6F5] rounded-xl">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 border-b border-[#E1E6F5]">
           <div className="relative flex-1 max-w-xs">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-[#94A3BD] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar por trabajador o tipo..."
-              className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
+              className="w-full pl-9 pr-3 py-2 text-sm border border-[#E1E6F5] rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
             />
           </div>
 
-          <div className="inline-flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-lg self-start">
+          <div className="inline-flex flex-wrap items-center gap-1 p-1 bg-[#EEF0FF] rounded-lg self-start">
             {(['Todas', 'Activa', 'Aplicada en Nómina', 'Cerrada'] as const).map(
               (tab) => (
                 <button
@@ -229,8 +229,8 @@ export function EventualitiesView({
                   onClick={() => setStatusFilter(tab)}
                   className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                     statusFilter === tab
-                      ? 'bg-white text-slate-900 shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-white text-[#142044] shadow-[0_4px_20px_-4px_rgba(16,27,58,.06)]'
+                      : 'text-[#68799E] hover:text-[#142044]'
                   }`}
                 >
                   {tab}
@@ -243,7 +243,7 @@ export function EventualitiesView({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
+              <tr className="border-b border-[#E1E6F5] bg-[#F4F6FF] text-xs font-medium text-[#68799E]">
                 <th className="py-3 px-4 whitespace-nowrap">Trabajador</th>
                 <th className="py-3 px-4 whitespace-nowrap">Eventualidad</th>
                 <th className="py-3 px-4 whitespace-nowrap">Fechas</th>
@@ -254,10 +254,10 @@ export function EventualitiesView({
                 <th className="py-3 px-4 text-right whitespace-nowrap">Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 text-sm">
+            <tbody className="divide-y divide-[#E1E6F5] text-sm">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-10 px-4 text-center text-slate-500">
+                  <td colSpan={8} className="py-10 px-4 text-center text-[#68799E]">
                     No hay eventualidades registradas bajo este filtro.
                   </td>
                 </tr>
@@ -265,28 +265,28 @@ export function EventualitiesView({
                 filtered.map((ev) => {
                   const emp = empMap.get(ev.employeeId);
                   return (
-                    <tr key={ev.id} className="hover:bg-slate-50/80 transition-colors">
+                    <tr key={ev.id} className="hover:bg-[#F4F6FF]/80 transition-colors">
                       <td className="py-3 px-4">
-                        <div className="font-medium text-slate-900 whitespace-nowrap">
+                        <div className="font-medium text-[#142044] whitespace-nowrap">
                           {emp?.fullName ?? ev.employeeId}
                         </div>
-                        <div className="text-xs text-slate-500 font-mono">{ev.id}</div>
+                        <div className="text-xs text-[#68799E] font-mono">{ev.id}</div>
                       </td>
                       <td className="py-3 px-4">
-                        <div className="font-medium text-slate-800 whitespace-nowrap">
+                        <div className="font-medium text-[#142044] whitespace-nowrap">
                           {ev.type}
                         </div>
-                        <div className="text-xs text-slate-500 max-w-xs truncate">
+                        <div className="text-xs text-[#68799E] max-w-xs truncate">
                           {ev.description}
                         </div>
                       </td>
-                      <td className="py-3 px-4 font-mono text-xs text-slate-600 whitespace-nowrap">
+                      <td className="py-3 px-4 font-mono text-xs text-[#68799E] whitespace-nowrap">
                         {formatShortDate(ev.startDate)} — {formatShortDate(ev.endDate)}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-800 whitespace-nowrap">
+                      <td className="py-3 px-4 text-right font-mono tabular-nums text-[#142044] whitespace-nowrap">
                         {ev.days} d
                       </td>
-                      <td className="py-3 px-4 text-xs text-slate-700 whitespace-nowrap">
+                      <td className="py-3 px-4 text-xs text-[#142044] whitespace-nowrap">
                         {ev.payrollImpact}
                       </td>
                       <td className="py-3 px-4 text-right font-mono tabular-nums whitespace-nowrap">
@@ -294,7 +294,7 @@ export function EventualitiesView({
                           <span
                             className={
                               ev.payrollImpact === 'Descuento'
-                                ? 'text-rose-700 font-medium'
+                                ? 'text-[#F45CA5] font-medium'
                                 : 'text-[#3425F5] font-medium'
                             }
                           >
@@ -324,7 +324,7 @@ export function EventualitiesView({
                             <button
                               type="button"
                               onClick={() => onUpdateStatus(ev.id, 'Cerrada')}
-                              className="px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded hover:bg-slate-50 cursor-pointer"
+                              className="px-2.5 py-1.5 text-xs font-medium text-[#142044] bg-white border border-[#E1E6F5] rounded hover:bg-[#F4F6FF] cursor-pointer"
                             >
                               Cerrar
                             </button>
@@ -332,7 +332,7 @@ export function EventualitiesView({
                           <button
                             type="button"
                             onClick={() => onDeleteEventuality(ev.id)}
-                            className="p-1.5 text-slate-500 hover:text-rose-700 border border-slate-200 rounded hover:bg-rose-50 cursor-pointer"
+                            className="p-1.5 text-[#68799E] hover:text-[#F45CA5] border border-[#E1E6F5] rounded hover:bg-[#FDE7F1] cursor-pointer"
                             title="Eliminar eventualidad"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -355,15 +355,15 @@ export function EventualitiesView({
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-lg bg-white border border-slate-200 rounded-lg overflow-hidden my-auto">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
-              <h2 className="text-base font-semibold text-slate-900">
+          <div className="w-full max-w-lg bg-white border border-[#E1E6F5] rounded-xl overflow-hidden my-auto">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-[#E1E6F5]">
+              <h2 className="text-base font-semibold text-[#142044]">
                 Registrar Eventualidad Laboral
               </h2>
               <button
                 type="button"
                 onClick={closeModal}
-                className="p-1.5 text-slate-500 hover:text-slate-800 cursor-pointer"
+                className="p-1.5 text-[#68799E] hover:text-[#142044] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -371,7 +371,7 @@ export function EventualitiesView({
 
             <form onSubmit={handleSubmit} className="p-6 space-y-4">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-[#142044] mb-1">
                   Trabajador
                 </label>
                 <select
@@ -380,7 +380,7 @@ export function EventualitiesView({
                     setEmployeeId(e.target.value);
                     handleTypeChange(type, e.target.value, startDate, endDate);
                   }}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white"
+                  className="w-full px-3 py-2 text-sm border border-[#E1E6F5] rounded-md bg-white"
                 >
                   {employees.map((emp) => (
                     <option key={emp.id} value={emp.id}>
@@ -391,13 +391,13 @@ export function EventualitiesView({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-[#142044] mb-1">
                   Tipo de Eventualidad
                 </label>
                 <select
                   value={type}
                   onChange={(e) => handleTypeChange(e.target.value as EventualityType)}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white"
+                  className="w-full px-3 py-2 text-sm border border-[#E1E6F5] rounded-md bg-white"
                 >
                   {EVENTUALITY_TYPES.map((t) => (
                     <option key={t} value={t}>
@@ -407,9 +407,9 @@ export function EventualitiesView({
                 </select>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-[#142044] mb-1">
                     Fecha Inicio
                   </label>
                   <input
@@ -421,11 +421,11 @@ export function EventualitiesView({
                       if (e.target.value > endDate) setEndDate(e.target.value);
                       handleTypeChange(type, employeeId, e.target.value, e.target.value > endDate ? e.target.value : endDate);
                     }}
-                    className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                    className="w-full px-3 py-2 text-sm font-mono border border-[#E1E6F5] rounded-md"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-[#142044] mb-1">
                     Fecha Fin
                   </label>
                   <input
@@ -436,20 +436,20 @@ export function EventualitiesView({
                       setEndDate(e.target.value);
                       handleTypeChange(type, employeeId, startDate, e.target.value);
                     }}
-                    className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                    className="w-full px-3 py-2 text-sm font-mono border border-[#E1E6F5] rounded-md"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-[#142044] mb-1">
                     Impacto en Nómina
                   </label>
                   <select
                     value={payrollImpact}
                     onChange={(e) => setPayrollImpact(e.target.value as EventualityImpact)}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white"
+                    className="w-full px-3 py-2 text-sm border border-[#E1E6F5] rounded-md bg-white"
                   >
                     <option value="Sin impacto salarial">Sin impacto salarial</option>
                     <option value="Incapacidad EPS/ARL">Incapacidad EPS/ARL</option>
@@ -458,7 +458,7 @@ export function EventualitiesView({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-[#142044] mb-1">
                     Valor en Nómina (COP · {calculatedDays} d)
                   </label>
                   <input
@@ -470,13 +470,13 @@ export function EventualitiesView({
                       payrollImpact === 'Sin impacto salarial' ||
                       payrollImpact === 'Incapacidad EPS/ARL'
                     }
-                    className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md disabled:bg-slate-100"
+                    className="w-full px-3 py-2 text-sm font-mono border border-[#E1E6F5] rounded-md disabled:bg-[#EEF0FF]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-[#142044] mb-1">
                   Soporte / Descripción
                 </label>
                 <textarea
@@ -485,11 +485,11 @@ export function EventualitiesView({
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Ej. Certificado médico EPS, resolución permiso académico SENA..."
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                  className="w-full px-3 py-2 text-sm border border-[#E1E6F5] rounded-md"
                 />
               </div>
 
-              <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+              <label className="flex items-center gap-2 text-sm text-[#142044] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={applyToPayroll}
@@ -499,18 +499,18 @@ export function EventualitiesView({
                 <span>Aplicar automáticamente en la nómina del período</span>
               </label>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200">
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#E1E6F5]">
                 <button
                   type="button"
                   onClick={closeModal}
-                  className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-md cursor-pointer"
+                  className="px-4 py-2 text-sm font-medium text-[#142044] bg-white border border-[#E1E6F5] rounded-lg cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer"
+                  className="px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-lg hover:bg-[#2A1DD4] cursor-pointer"
                 >
                   {saving ? 'Guardando...' : 'Guardar Eventualidad'}
                 </button>

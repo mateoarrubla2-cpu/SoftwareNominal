@@ -223,10 +223,10 @@ export function InstructorPanelView({
     <div className="space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-bold tracking-tight text-[#142044]">
             Panel del Instructor — {instructor?.fullName ?? 'Docente SENA'}
           </h1>
-          <p className="text-sm text-slate-600 mt-1">
+          <p className="text-sm text-[#68799E] mt-1">
             Crea y administra tus fichas o clases (ej. Recursos Humanos Mañana, Recursos Humanos Tarde), gestiona tus estudiantes y supervisa sus prácticas de nómina.
           </p>
         </div>
@@ -234,7 +234,7 @@ export function InstructorPanelView({
         <button
           type="button"
           onClick={openNewFichaModal}
-          className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer whitespace-nowrap self-start shrink-0"
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-lg hover:bg-[#2A1DD4] cursor-pointer whitespace-nowrap self-start shrink-0"
         >
           <FolderPlus className="w-4 h-4" />
           <span>Crear Nueva Ficha / Panel</span>
@@ -242,35 +242,35 @@ export function InstructorPanelView({
       </div>
 
       {/* Instructor Fichas Selector Grid */}
-      <div className="bg-white border border-slate-200 rounded-lg p-5 space-y-4">
+      <div className="bg-white border border-[#E1E6F5] rounded-xl p-5 space-y-4">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Layers className="w-4 h-4 text-[#3425F5]" />
-            <h2 className="text-base font-semibold text-slate-900">
+            <h2 className="text-base font-semibold text-[#142044]">
               Mis Fichas y Clases ({fichas.length})
             </h2>
           </div>
-          <span className="text-xs text-slate-500">
+          <span className="text-xs text-[#68799E]">
             Solo ves y administras tus propias fichas
           </span>
         </div>
 
         {fichas.length === 0 ? (
-          <div className="py-8 text-center border border-dashed border-slate-300 rounded-lg space-y-3">
-            <p className="text-sm text-slate-600">
+          <div className="py-8 text-center border border-dashed border-[#E1E6F5] rounded-lg space-y-3">
+            <p className="text-sm text-[#68799E]">
               Aún no has creado ninguna ficha o clase. Crea tu primer panel (ej. Recursos Humanos Mañana).
             </p>
             <button
               type="button"
               onClick={openNewFichaModal}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-lg hover:bg-[#2A1DD4] cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Crear Primera Ficha</span>
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {fichas.map((f) => {
               const isSelected = activeFicha?.id === f.id;
               const countStudents = students.filter((s) => s.fichaId === f.id).length;
@@ -282,18 +282,18 @@ export function InstructorPanelView({
                   className={`p-4 rounded-lg border transition-colors cursor-pointer flex flex-col justify-between gap-3 ${
                     isSelected
                       ? 'border-[#3425F5] bg-[#EEF0FF]/40'
-                      : 'border-slate-200 bg-white hover:bg-slate-50'
+                      : 'border-[#E1E6F5] bg-white hover:bg-[#F4F6FF]'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-xs font-mono text-slate-500">
+                      <p className="text-xs font-mono text-[#68799E]">
                         Ficha {f.code} · {f.schedule}
                       </p>
-                      <h3 className="text-sm font-semibold text-slate-900 truncate mt-0.5">
+                      <h3 className="text-sm font-semibold text-[#142044] truncate mt-0.5">
                         {f.name}
                       </h3>
-                      <p className="text-xs text-slate-600 truncate">{f.program}</p>
+                      <p className="text-xs text-[#68799E] truncate">{f.program}</p>
                     </div>
                     <div
                       className="flex items-center gap-1 shrink-0"
@@ -302,7 +302,7 @@ export function InstructorPanelView({
                       <button
                         type="button"
                         onClick={() => openEditFichaModal(f)}
-                        className="p-1 text-slate-500 hover:text-slate-900 border border-slate-200 bg-white rounded cursor-pointer"
+                        className="p-1 text-[#68799E] hover:text-[#142044] border border-[#E1E6F5] bg-white rounded cursor-pointer"
                         title="Editar ficha"
                       >
                         <Pencil className="w-3.5 h-3.5" />
@@ -316,7 +316,7 @@ export function InstructorPanelView({
                             label: `${f.code} · ${f.name}`,
                           })
                         }
-                        className="p-1 text-slate-500 hover:text-rose-700 border border-slate-200 bg-white rounded cursor-pointer"
+                        className="p-1 text-[#68799E] hover:text-[#F45CA5] border border-[#E1E6F5] bg-white rounded cursor-pointer"
                         title="Eliminar ficha"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -324,8 +324,8 @@ export function InstructorPanelView({
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between pt-2.5 border-t border-slate-200/80 text-xs">
-                    <span className="font-mono tabular-nums text-slate-700">
+                  <div className="flex items-center justify-between pt-2.5 border-t border-[#E1E6F5]/80 text-xs">
+                    <span className="font-mono tabular-nums text-[#142044]">
                       {countStudents} estudiantes · {wsSum?.employeeCount ?? 0} trab.
                     </span>
                     <button
@@ -350,86 +350,86 @@ export function InstructorPanelView({
       {activeFicha && (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-            <div className="bg-white border border-slate-200 rounded-lg p-5">
-              <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+            <div className="bg-white border border-[#E1E6F5] rounded-xl p-5">
+              <div className="flex items-center justify-between text-xs font-medium text-[#68799E]">
                 <span>Estudiantes en {activeFicha.name}</span>
-                <GraduationCap className="w-4 h-4 text-slate-400" />
+                <GraduationCap className="w-4 h-4 text-[#94A3BD]" />
               </div>
-              <p className="text-2xl font-bold font-mono tabular-nums text-slate-900 mt-1.5">
+              <p className="text-2xl font-bold font-mono tabular-nums text-[#142044] mt-1.5">
                 {fichaStudents.length}
               </p>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-[#68799E] mt-1">
                 Cada aprendiz con su panel en blanco
               </p>
             </div>
 
-            <div className="bg-white border border-slate-200 rounded-lg p-5">
-              <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+            <div className="bg-white border border-[#E1E6F5] rounded-xl p-5">
+              <div className="flex items-center justify-between text-xs font-medium text-[#68799E]">
                 <span>Trabajadores (Panel Ficha)</span>
                 <Briefcase className="w-4 h-4 text-[#3425F5]" />
               </div>
               <p className="text-2xl font-bold font-mono tabular-nums text-[#3425F5] mt-1.5">
                 {fichaSummary?.employeeCount ?? 0}
               </p>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-[#68799E] mt-1">
                 Tu panel demostrativo de clase
               </p>
             </div>
 
-            <div className="bg-white border border-slate-200 rounded-lg p-5">
-              <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+            <div className="bg-white border border-[#E1E6F5] rounded-xl p-5">
+              <div className="flex items-center justify-between text-xs font-medium text-[#68799E]">
                 <span>Trabajadores de Aprendices</span>
-                <Briefcase className="w-4 h-4 text-slate-400" />
+                <Briefcase className="w-4 h-4 text-[#94A3BD]" />
               </div>
-              <p className="text-2xl font-bold font-mono tabular-nums text-slate-900 mt-1.5">
+              <p className="text-2xl font-bold font-mono tabular-nums text-[#142044] mt-1.5">
                 {studentWorkersInFicha}
               </p>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-[#68799E] mt-1">
                 Creados por tus estudiantes en práctica
               </p>
             </div>
 
-            <div className="bg-white border border-slate-200 rounded-lg p-5">
-              <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+            <div className="bg-white border border-[#E1E6F5] rounded-xl p-5">
+              <div className="flex items-center justify-between text-xs font-medium text-[#68799E]">
                 <span>Recibos de Aprendices</span>
-                <Receipt className="w-4 h-4 text-slate-400" />
+                <Receipt className="w-4 h-4 text-[#94A3BD]" />
               </div>
-              <p className="text-2xl font-bold font-mono tabular-nums text-slate-900 mt-1.5">
+              <p className="text-2xl font-bold font-mono tabular-nums text-[#142044] mt-1.5">
                 {studentPayslipsInFicha}
               </p>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-[#68799E] mt-1">
                 Liquidaciones generadas en la ficha
               </p>
             </div>
           </div>
 
-          <div className="bg-white border border-slate-200 rounded-lg">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-4 border-b border-slate-200">
+          <div className="bg-white border border-[#E1E6F5] rounded-xl">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-4 border-b border-[#E1E6F5]">
               <div>
-                <h2 className="text-base font-semibold text-slate-900">
+                <h2 className="text-base font-semibold text-[#142044]">
                   Estudiantes de Ficha {activeFicha.code} — {activeFicha.name}
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-[#68799E] mt-0.5">
                   Agrega, edita o elimina aprendices y revisa en tiempo real sus operaciones de nómina.
                 </p>
               </div>
 
               <div className="flex flex-wrap items-center gap-2.5">
                 <div className="relative w-full sm:w-56">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-4 h-4 text-[#94A3BD] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Buscar estudiante..."
-                    className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
+                    className="w-full pl-9 pr-3 py-2 text-sm border border-[#E1E6F5] rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
                   />
                 </div>
 
                 <button
                   type="button"
                   onClick={() => onOpenFichaPayrollPanel(activeFicha.id)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#3425F5] bg-[#EEF0FF] border border-[#E1E6F5] rounded-md hover:bg-[#DDE2FF] cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#3425F5] bg-[#EEF0FF] border border-[#E1E6F5] rounded-lg hover:bg-[#DDE2FF] cursor-pointer whitespace-nowrap"
                 >
                   <Receipt className="w-3.5 h-3.5" />
                   <span>Ir a Mi Panel de Nómina</span>
@@ -438,7 +438,7 @@ export function InstructorPanelView({
                 <button
                   type="button"
                   onClick={openNewStudentModal}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#3425F5] rounded-lg hover:bg-[#2A1DD4] cursor-pointer whitespace-nowrap"
                 >
                   <UserPlus className="w-3.5 h-3.5" />
                   <span>Agregar Estudiante</span>
@@ -449,7 +449,7 @@ export function InstructorPanelView({
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
+                  <tr className="border-b border-[#E1E6F5] bg-[#F4F6FF] text-xs font-medium text-[#68799E]">
                     <th className="py-3 px-4 whitespace-nowrap">Estudiante</th>
                     <th className="py-3 px-4 whitespace-nowrap">Documento</th>
                     <th className="py-3 px-4 text-right whitespace-nowrap">Trabajadores</th>
@@ -459,10 +459,10 @@ export function InstructorPanelView({
                     <th className="py-3 px-4 text-right whitespace-nowrap">Acciones</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 text-sm">
+                <tbody className="divide-y divide-[#E1E6F5] text-sm">
                   {filteredStudents.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="py-10 px-4 text-center text-slate-500">
+                      <td colSpan={7} className="py-10 px-4 text-center text-[#68799E]">
                         Esta ficha aún no tiene estudiantes registrados con ese filtro. Usa &quot;Agregar Estudiante&quot; para matricular un aprendiz.
                       </td>
                     </tr>
@@ -470,25 +470,25 @@ export function InstructorPanelView({
                     filteredStudents.map((st) => {
                       const summary = workspaceSummaries[`student:${st.id}`];
                       return (
-                        <tr key={st.id} className="hover:bg-slate-50/80 transition-colors">
+                        <tr key={st.id} className="hover:bg-[#F4F6FF]/80 transition-colors">
                           <td className="py-3 px-4">
-                            <div className="font-medium text-slate-900 whitespace-nowrap">
+                            <div className="font-medium text-[#142044] whitespace-nowrap">
                               {st.fullName}
                             </div>
-                            <div className="text-xs text-slate-500 whitespace-nowrap">
+                            <div className="text-xs text-[#68799E] whitespace-nowrap">
                               {st.email}
                             </div>
                           </td>
-                          <td className="py-3 px-4 font-mono text-xs text-slate-700 whitespace-nowrap">
+                          <td className="py-3 px-4 font-mono text-xs text-[#142044] whitespace-nowrap">
                             {st.documentId}
                           </td>
-                          <td className="py-3 px-4 text-right font-mono tabular-nums font-medium text-slate-900 whitespace-nowrap">
+                          <td className="py-3 px-4 text-right font-mono tabular-nums font-medium text-[#142044] whitespace-nowrap">
                             {summary?.employeeCount ?? 0}
                           </td>
                           <td className="py-3 px-4 text-right font-mono tabular-nums text-[#3425F5] whitespace-nowrap">
                             {summary?.payslipCount ?? 0}
                           </td>
-                          <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-600 whitespace-nowrap">
+                          <td className="py-3 px-4 text-right font-mono tabular-nums text-[#68799E] whitespace-nowrap">
                             {summary?.vacationCount ?? 0} / {summary?.eventualityCount ?? 0}
                           </td>
                           <td className="py-3 px-4 whitespace-nowrap">
@@ -507,7 +507,7 @@ export function InstructorPanelView({
                               <button
                                 type="button"
                                 onClick={() => openEditStudentModal(st)}
-                                className="p-1.5 text-slate-600 hover:text-slate-900 border border-slate-200 rounded hover:bg-slate-50 cursor-pointer"
+                                className="p-1.5 text-[#68799E] hover:text-[#142044] border border-[#E1E6F5] rounded hover:bg-[#F4F6FF] cursor-pointer"
                                 title="Editar estudiante"
                               >
                                 <Pencil className="w-3.5 h-3.5" />
@@ -521,7 +521,7 @@ export function InstructorPanelView({
                                     label: st.fullName,
                                   })
                                 }
-                                className="p-1.5 text-slate-500 hover:text-rose-700 border border-slate-200 rounded hover:bg-rose-50 cursor-pointer"
+                                className="p-1.5 text-[#68799E] hover:text-[#F45CA5] border border-[#E1E6F5] rounded hover:bg-[#FDE7F1] cursor-pointer"
                                 title="Eliminar estudiante"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -546,23 +546,23 @@ export function InstructorPanelView({
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-md bg-white border border-slate-200 rounded-lg overflow-hidden">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
-              <h2 className="text-base font-semibold text-slate-900">
+          <div className="w-full max-w-md bg-white border border-[#E1E6F5] rounded-xl overflow-hidden">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-[#E1E6F5]">
+              <h2 className="text-base font-semibold text-[#142044]">
                 {editingFicha ? 'Editar Ficha / Clase' : 'Crear Nueva Ficha / Clase'}
               </h2>
               <button
                 type="button"
                 onClick={() => setFichaModalOpen(false)}
-                className="p-1.5 text-slate-500 hover:text-slate-800 cursor-pointer"
+                className="p-1.5 text-[#68799E] hover:text-[#142044] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <form onSubmit={handleSaveFicha} className="p-6 space-y-4">
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-[#142044] mb-1">
                     Código Ficha
                   </label>
                   <input
@@ -571,11 +571,11 @@ export function InstructorPanelView({
                     value={fichaCode}
                     onChange={(e) => setFichaCode(e.target.value)}
                     placeholder="2920555"
-                    className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                    className="w-full px-3 py-2 text-sm font-mono border border-[#E1E6F5] rounded-md"
                   />
                 </div>
                 <div className="col-span-2">
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-[#142044] mb-1">
                     Nombre de la Clase / Panel
                   </label>
                   <input
@@ -584,12 +584,12 @@ export function InstructorPanelView({
                     value={fichaName}
                     onChange={(e) => setFichaName(e.target.value)}
                     placeholder="Ej. Recursos Humanos Mañana"
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                    className="w-full px-3 py-2 text-sm border border-[#E1E6F5] rounded-md"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-[#142044] mb-1">
                   Programa de Formación
                 </label>
                 <input
@@ -597,11 +597,11 @@ export function InstructorPanelView({
                   required
                   value={fichaProgram}
                   onChange={(e) => setFichaProgram(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                  className="w-full px-3 py-2 text-sm border border-[#E1E6F5] rounded-md"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-[#142044] mb-1">
                   Jornada / Horario
                 </label>
                 <input
@@ -610,21 +610,21 @@ export function InstructorPanelView({
                   value={fichaSchedule}
                   onChange={(e) => setFichaSchedule(e.target.value)}
                   placeholder="Ej. Tarde (12:30 - 18:30)"
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                  className="w-full px-3 py-2 text-sm border border-[#E1E6F5] rounded-md"
                 />
               </div>
-              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-200">
+              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#E1E6F5]">
                 <button
                   type="button"
                   onClick={() => setFichaModalOpen(false)}
-                  className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-md cursor-pointer"
+                  className="px-4 py-2 text-sm font-medium text-[#142044] bg-white border border-[#E1E6F5] rounded-lg cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer"
+                  className="px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-lg hover:bg-[#2A1DD4] cursor-pointer"
                 >
                   {saving ? 'Guardando...' : 'Guardar Ficha'}
                 </button>
@@ -641,22 +641,22 @@ export function InstructorPanelView({
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-md bg-white border border-slate-200 rounded-lg overflow-hidden">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
-              <h2 className="text-base font-semibold text-slate-900">
+          <div className="w-full max-w-md bg-white border border-[#E1E6F5] rounded-xl overflow-hidden">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-[#E1E6F5]">
+              <h2 className="text-base font-semibold text-[#142044]">
                 {editingStudent ? 'Editar Estudiante' : 'Agregar Estudiante a Ficha'}
               </h2>
               <button
                 type="button"
                 onClick={() => setStudentModalOpen(false)}
-                className="p-1.5 text-slate-500 hover:text-slate-800 cursor-pointer"
+                className="p-1.5 text-[#68799E] hover:text-[#142044] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <form onSubmit={handleSaveStudent} className="p-6 space-y-4">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-[#142044] mb-1">
                   Nombre Completo
                 </label>
                 <input
@@ -664,12 +664,12 @@ export function InstructorPanelView({
                   required
                   value={studentName}
                   onChange={(e) => setStudentName(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                  className="w-full px-3 py-2 text-sm border border-[#E1E6F5] rounded-md"
                 />
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-[#142044] mb-1">
                     Documento
                   </label>
                   <input
@@ -677,11 +677,11 @@ export function InstructorPanelView({
                     required
                     value={studentDoc}
                     onChange={(e) => setStudentDoc(e.target.value)}
-                    className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md"
+                    className="w-full px-3 py-2 text-sm font-mono border border-[#E1E6F5] rounded-md"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-[#142044] mb-1">
                     Correo Aprendiz
                   </label>
                   <input
@@ -690,18 +690,18 @@ export function InstructorPanelView({
                     value={studentEmail}
                     onChange={(e) => setStudentEmail(e.target.value)}
                     placeholder="aprendiz@soy.sena.edu.co"
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"
+                    className="w-full px-3 py-2 text-sm border border-[#E1E6F5] rounded-md"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-[#142044] mb-1">
                   Ficha / Clase
                 </label>
                 <select
                   value={studentFichaId}
                   onChange={(e) => setStudentFichaId(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white"
+                  className="w-full px-3 py-2 text-sm border border-[#E1E6F5] rounded-md bg-white"
                 >
                   {fichas.map((f) => (
                     <option key={f.id} value={f.id}>
@@ -710,7 +710,7 @@ export function InstructorPanelView({
                   ))}
                 </select>
               </div>
-              <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+              <label className="flex items-center gap-2 text-sm text-[#142044] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={studentActive}
@@ -719,18 +719,18 @@ export function InstructorPanelView({
                 />
                 <span>Estudiante activo</span>
               </label>
-              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-200">
+              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#E1E6F5]">
                 <button
                   type="button"
                   onClick={() => setStudentModalOpen(false)}
-                  className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-md cursor-pointer"
+                  className="px-4 py-2 text-sm font-medium text-[#142044] bg-white border border-[#E1E6F5] rounded-lg cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer"
+                  className="px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-lg hover:bg-[#2A1DD4] cursor-pointer"
                 >
                   {saving ? 'Guardando...' : 'Guardar Estudiante'}
                 </button>
@@ -747,18 +747,18 @@ export function InstructorPanelView({
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-sm bg-white border border-slate-200 rounded-lg overflow-hidden p-6 space-y-4">
-            <h2 className="text-base font-semibold text-slate-900">
+          <div className="w-full max-w-sm bg-white border border-[#E1E6F5] rounded-xl overflow-hidden p-6 space-y-4">
+            <h2 className="text-base font-semibold text-[#142044]">
               Confirmar eliminación
             </h2>
-            <p className="text-sm text-slate-600">
-              ¿Deseas eliminar a <span className="font-semibold text-slate-900">{confirmDelete.label}</span>? Se eliminará también su panel de práctica asociado.
+            <p className="text-sm text-[#68799E]">
+              ¿Deseas eliminar a <span className="font-semibold text-[#142044]">{confirmDelete.label}</span>? Se eliminará también su panel de práctica asociado.
             </p>
             <div className="flex items-center justify-end gap-2.5 pt-2">
               <button
                 type="button"
                 onClick={() => setConfirmDelete(null)}
-                className="px-3.5 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-md cursor-pointer"
+                className="px-3.5 py-2 text-sm font-medium text-[#142044] bg-white border border-[#E1E6F5] rounded-lg cursor-pointer"
               >
                 Cancelar
               </button>
@@ -766,7 +766,7 @@ export function InstructorPanelView({
                 type="button"
                 disabled={saving}
                 onClick={executeDelete}
-                className="px-3.5 py-2 text-sm font-medium text-white bg-rose-600 rounded-md hover:bg-rose-700 cursor-pointer"
+                className="px-3.5 py-2 text-sm font-medium text-white bg-[#F45CA5] rounded-md hover:bg-[#F45CA5] cursor-pointer"
               >
                 {saving ? 'Eliminando...' : 'Eliminar'}
               </button>

@@ -219,12 +219,12 @@ export function WorkspaceSheetsPanel({
   return (
     <div className="space-y-6">
       {/* Top Action Bar */}
-      <div className="bg-white border border-slate-200 rounded-lg p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-white border border-[#E1E6F5] rounded-xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h2 className="text-base font-semibold text-slate-900">
+          <h2 className="text-base font-semibold text-[#142044]">
             Exportar y Consultar en Google Sheets — {period.label}
           </h2>
-          <p className="text-xs text-slate-600 mt-1">
+          <p className="text-xs text-[#68799E] mt-1">
             Genera una hoja de cálculo nativa en Google Sheets con 4 pestañas (Nómina, Prestaciones, Vacaciones y Eventualidades) o inspecciona tus hojas existentes.
           </p>
         </div>
@@ -234,7 +234,7 @@ export function WorkspaceSheetsPanel({
             type="button"
             onClick={loadList}
             disabled={loadingList}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#142044] bg-white border border-[#E1E6F5] rounded-lg hover:bg-[#F4F6FF] cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loadingList ? 'animate-spin' : ''}`} />
             <span>Actualizar</span>
@@ -243,7 +243,7 @@ export function WorkspaceSheetsPanel({
             type="button"
             disabled={creating}
             onClick={handleCreatePayrollSheet}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#3425F5] rounded-lg hover:bg-[#2A1DD4] disabled:opacity-60 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>
@@ -266,19 +266,19 @@ export function WorkspaceSheetsPanel({
 
       {/* Split Layout: Spreadsheet List + Sheet Preview */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-4 bg-white border border-slate-200 rounded-lg overflow-hidden">
-          <div className="px-4 py-3 border-b border-slate-200 bg-slate-50">
-            <h3 className="text-xs font-semibold text-slate-700">
+        <div className="lg:col-span-4 bg-white border border-[#E1E6F5] rounded-xl overflow-hidden">
+          <div className="px-4 py-3 border-b border-[#E1E6F5] bg-[#F4F6FF]">
+            <h3 className="text-xs font-semibold text-[#142044]">
               Mis Hojas de Cálculo ({spreadsheets.length})
             </h3>
           </div>
-          <div className="divide-y divide-slate-200 max-h-[480px] overflow-y-auto">
+          <div className="divide-y divide-[#E1E6F5] max-h-[480px] overflow-y-auto">
             {loadingList ? (
-              <div className="p-6 text-center text-xs text-slate-500">
+              <div className="p-6 text-center text-xs text-[#68799E]">
                 Consultando Google Sheets...
               </div>
             ) : spreadsheets.length === 0 ? (
-              <div className="p-6 text-center text-xs text-slate-500">
+              <div className="p-6 text-center text-xs text-[#68799E]">
                 No tienes hojas de cálculo aún. Usa el botón superior para generar la nómina en Google Sheets.
               </div>
             ) : (
@@ -290,15 +290,15 @@ export function WorkspaceSheetsPanel({
                     type="button"
                     onClick={() => openSpreadsheet(sheet.id)}
                     className={`w-full p-3.5 text-left transition-colors cursor-pointer flex items-start gap-2.5 ${
-                      isSelected ? 'bg-[#EEF0FF]/70' : 'hover:bg-slate-50'
+                      isSelected ? 'bg-[#EEF0FF]/70' : 'hover:bg-[#F4F6FF]'
                     }`}
                   >
                     <FileSpreadsheet className="w-4 h-4 text-[#3425F5] shrink-0 mt-0.5" />
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-slate-900 truncate">
+                      <p className="text-sm font-medium text-[#142044] truncate">
                         {sheet.name}
                       </p>
-                      <p className="text-xs font-mono text-slate-500 mt-0.5">
+                      <p className="text-xs font-mono text-[#68799E] mt-0.5">
                         {sheet.modifiedTime
                           ? formatShortDate(sheet.modifiedTime)
                           : '—'}
@@ -311,19 +311,19 @@ export function WorkspaceSheetsPanel({
           </div>
         </div>
 
-        <div className="lg:col-span-8 bg-white border border-slate-200 rounded-lg overflow-hidden">
+        <div className="lg:col-span-8 bg-white border border-[#E1E6F5] rounded-xl overflow-hidden">
           {!selectedMeta ? (
             <div className="p-12 text-center space-y-2">
-              <FileSpreadsheet className="w-7 h-7 text-slate-300 mx-auto" />
-              <p className="text-sm text-slate-500">
+              <FileSpreadsheet className="w-7 h-7 text-[#94A3BD] mx-auto" />
+              <p className="text-sm text-[#68799E]">
                 Selecciona una hoja de cálculo de la izquierda o crea una nueva con la nómina actual.
               </p>
             </div>
           ) : (
             <>
-              <div className="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="p-4 border-b border-[#E1E6F5] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <h3 className="text-sm font-semibold text-slate-900 truncate">
+                  <h3 className="text-sm font-semibold text-[#142044] truncate">
                     {selectedMeta.properties.title}
                   </h3>
                   <div className="flex flex-wrap items-center gap-1.5 mt-2">
@@ -335,7 +335,7 @@ export function WorkspaceSheetsPanel({
                         className={`px-2.5 py-1 text-xs font-medium rounded border cursor-pointer ${
                           activeTabTitle === tab.title
                             ? 'bg-[#3425F5] text-white border-[#3425F5]'
-                            : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                            : 'bg-white text-[#142044] border-[#E1E6F5] hover:bg-[#F4F6FF]'
                         }`}
                       >
                         {tab.title}
@@ -348,7 +348,7 @@ export function WorkspaceSheetsPanel({
                   <button
                     type="button"
                     onClick={() => setConfirmOverwriteOpen(true)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#3425F5] bg-[#EEF0FF] border border-[#E1E6F5] rounded-md hover:bg-[#DDE2FF] cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#3425F5] bg-[#EEF0FF] border border-[#E1E6F5] rounded-lg hover:bg-[#DDE2FF] cursor-pointer"
                   >
                     <Upload className="w-3.5 h-3.5" />
                     <span>Sincronizar Nómina aquí</span>
@@ -357,7 +357,7 @@ export function WorkspaceSheetsPanel({
                     href={selectedMeta.spreadsheetUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-[#142044] bg-white border border-[#E1E6F5] rounded-lg hover:bg-[#F4F6FF]"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                     <span>Abrir en Sheets</span>
@@ -367,17 +367,17 @@ export function WorkspaceSheetsPanel({
 
               <div className="overflow-x-auto max-h-[420px]">
                 {loadingSheet ? (
-                  <div className="p-8 text-center text-xs text-slate-500">
+                  <div className="p-8 text-center text-xs text-[#68799E]">
                     Leyendo celdas...
                   </div>
                 ) : rows.length === 0 ? (
-                  <div className="p-8 text-center text-xs text-slate-500">
+                  <div className="p-8 text-center text-xs text-[#68799E]">
                     La pestaña "{activeTabTitle}" no tiene filas registradas.
                   </div>
                 ) : (
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
-                      <tr className="border-b border-slate-200 bg-slate-50 font-medium text-slate-600">
+                      <tr className="border-b border-[#E1E6F5] bg-[#F4F6FF] font-medium text-[#68799E]">
                         {rows[0].map((cell, idx) => (
                           <th key={idx} className="py-2.5 px-3 whitespace-nowrap">
                             {cell}
@@ -385,13 +385,13 @@ export function WorkspaceSheetsPanel({
                         ))}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-200">
+                    <tbody className="divide-y divide-[#E1E6F5]">
                       {rows.slice(1).map((row, rIdx) => (
-                        <tr key={rIdx} className="hover:bg-slate-50/80">
+                        <tr key={rIdx} className="hover:bg-[#F4F6FF]/80">
                           {rows[0].map((_, cIdx) => (
                             <td
                               key={cIdx}
-                              className="py-2 px-3 text-slate-700 whitespace-nowrap font-mono tabular-nums"
+                              className="py-2 px-3 text-[#142044] whitespace-nowrap font-mono tabular-nums"
                             >
                               {row[cIdx] ?? ''}
                             </td>
@@ -414,31 +414,31 @@ export function WorkspaceSheetsPanel({
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-md bg-white border border-slate-200 rounded-lg overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200">
-              <h3 className="text-base font-semibold text-slate-900">
+          <div className="w-full max-w-md bg-white border border-[#E1E6F5] rounded-xl overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E1E6F5]">
+              <h3 className="text-base font-semibold text-[#142044]">
                 Confirmar actualización en Google Sheets
               </h3>
               <button
                 type="button"
                 onClick={() => setConfirmOverwriteOpen(false)}
-                className="p-1 text-slate-500 hover:text-slate-800 cursor-pointer"
+                className="p-1 text-[#68799E] hover:text-[#142044] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <div className="p-5 space-y-4">
-              <p className="text-sm text-slate-600">
+              <p className="text-sm text-[#68799E]">
                 ¿Confirmas sobrescribir el contenido desde la celda <code className="font-mono">A1</code> en la pestaña{' '}
-                <strong className="text-slate-900">"{activeTabTitle}"</strong> del libro{' '}
-                <strong className="text-slate-900">"{selectedMeta.properties.title}"</strong> con los datos actuales de{' '}
-                <strong className="text-slate-900">{period.label}</strong>?
+                <strong className="text-[#142044]">"{activeTabTitle}"</strong> del libro{' '}
+                <strong className="text-[#142044]">"{selectedMeta.properties.title}"</strong> con los datos actuales de{' '}
+                <strong className="text-[#142044]">{period.label}</strong>?
               </p>
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E1E6F5]">
                 <button
                   type="button"
                   onClick={() => setConfirmOverwriteOpen(false)}
-                  className="px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md cursor-pointer"
+                  className="px-3.5 py-2 text-xs font-medium text-[#142044] bg-white border border-[#E1E6F5] rounded-lg cursor-pointer"
                 >
                   Cancelar
                 </button>
@@ -446,7 +446,7 @@ export function WorkspaceSheetsPanel({
                   type="button"
                   disabled={updating}
                   onClick={handleConfirmOverwriteTab}
-                  className="px-3.5 py-2 text-xs font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer disabled:opacity-60"
+                  className="px-3.5 py-2 text-xs font-medium text-white bg-[#3425F5] rounded-lg hover:bg-[#2A1DD4] cursor-pointer disabled:opacity-60"
                 >
                   {updating ? 'Actualizando...' : 'Confirmar y Actualizar'}
                 </button>
