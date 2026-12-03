@@ -21,8 +21,8 @@ import {
   ShieldAlert,
   UserMinus,
   Users,
-   X,
- } from 'lucide-react';
+  X,
+} from 'lucide-react';
 
 import { Chatbot } from './components/Chatbot.jsx';
 import { Login } from './pages/Login.tsx';
@@ -61,7 +61,9 @@ import type {
   PeriodAdjustment,
   ScopedPlatformResponse,
   SenaFicha,
+  SenaGlobalStats,
   SenaInstructor,
+  SenaPlatformState,
   SenaStudent,
   TerminationCause,
   UserRole,
@@ -204,7 +206,6 @@ export default function App() {
     );
     setPreviewPayslip(null);
     void fetchPlatform('');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [auth.state.user?.id, auth.state.isLoading]);
 
   useEffect(() => {
@@ -294,7 +295,7 @@ export default function App() {
               setLoading(true);
               fetchPlatform();
             }}
-            className="px-4 py-2 text-sm font-medium text-white bg-teal-700 rounded-md cursor-pointer"
+            className="px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-md cursor-pointer"
           >
             Reintentar
           </button>
@@ -363,8 +364,12 @@ export default function App() {
     PAYROLL_TABS_BY_ROLE[role].includes(item.id),
   );
 
+  const handleSetActiveTab = (tab: string) => {
+    setActiveTab(tab as AppTab);
+  };
+
   return (
-    <AppLayout activeTab={activeTab} setActiveTab={setActiveTab}>
+    <AppLayout activeTab={activeTab} setActiveTab={handleSetActiveTab}>
       {mobileMenuOpen && (
         <div
           className="fixed inset-0 z-40 bg-slate-900/40 lg:hidden"
@@ -372,749 +377,433 @@ export default function App() {
         />
       )}
 
-      {/* Sidebar */}
-      <aside
-        className="hidden"
-      >
-        <div className="flex-1 overflow-y-auto">
-          {/* Brand Wordmark */}
-          <div className="h-16 flex items-center justify-between px-5 border-b border-slate-200">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-7 h-7 rounded-md bg-teal-700 text-white flex items-center justify-center shrink-0">
-                <GraduationCap className="w-4 h-4" />
-              </div>
-              <div className="min-w-0">
-                <span className="font-display text-sm font-bold tracking-tight text-slate-900 block truncate">
-                  SENA Nómina Lab
-                </span>
-                <span className="text-[11px] text-slate-500 block truncate">
-                  Formación en Gestión Humana
-                </span>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(false)}
-              className="lg:hidden p-1.5 text-slate-500 hover:text-slate-900 cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-
-          <div className="mx-3 mt-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-3">
-            <p className="truncate text-sm font-semibold text-slate-900">
-              {auth.state.user.full_name}
-            </p>
-            <p className="mt-0.5 text-sm text-slate-600">
-              {role === 'ADMINISTRADOR' ? 'Administrador' : role === 'INSTRUCTOR' ? 'Instructor' : role === 'PERSONA_NATURAL' ? 'Persona natural' : 'Estudiante'}
-            </p>
-          </div>
-
-          {/* Primary Role Navigation */}
-          <nav className="p-3 space-y-0.5" aria-label="Navegación SENA">
-            {role === 'ADMINISTRADOR' && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveTab('admin-sena');
-                    setMobileMenuOpen(false);
-                  }}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 text-sm font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
-                    activeTab === 'admin-sena'
-                      ? 'bg-teal-50 text-teal-800'
-                      : 'text-slate-700 hover:text-slate-900 hover:bg-slate-50'
-                  }`}
-                >
-                  <Building2
-                    className={`w-4 h-4 shrink-0 ${
-                      activeTab === 'admin-sena' ? 'text-teal-700' : 'text-slate-400'
-                    }`}
-                  />
-                  <span className="truncate">Gestión Centro SENA</span>
-                </button>
-                <div className="pt-2 pb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                  Módulos del Panel Activo
-                </div>
-              </>
-            )}
-
-            {role === 'INSTRUCTOR' && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveTab('instructor-fichas');
-                    setMobileMenuOpen(false);
-                  }}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 text-sm font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
-                    activeTab === 'instructor-fichas'
-                      ? 'bg-teal-50 text-teal-800'
-                      : 'text-slate-700 hover:text-slate-900 hover:bg-slate-50'
-                  }`}
-                >
-                  <Layers
-                    className={`w-4 h-4 shrink-0 ${
-                      activeTab === 'instructor-fichas'
-                        ? 'text-teal-700'
-                        : 'text-slate-400'
-                    }`}
-                  />
-                  <span className="truncate">Mis Fichas y Estudiantes</span>
-                </button>
-                <div className="pt-2 pb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                  {isInstructorSupervisingStudent
-                    ? 'Supervisión Aprendiz'
-                    : 'Panel de Nómina (Ficha)'}
-                </div>
-              </>
-            )}
-
-            {isPersonalRole && (
-              <div className="pb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                {role === 'PERSONA_NATURAL' ? 'Mi espacio personal' : 'Mi Panel de Práctica'}
-              </div>
-            )}
-
-            {visiblePayrollNav.map((item) => {
-              const Icon = item.icon;
-              const isActive = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => {
-                    setActiveTab(item.id);
-                    setMobileMenuOpen(false);
-                  }}
-                  className={`w-full flex items-center justify-between gap-2 px-3 py-2 text-sm font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
-                    isActive
-                      ? 'bg-teal-50 text-teal-800'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-                  }`}
-                >
-                  <span className="flex items-center gap-2.5 min-w-0">
-                    <Icon
-                      className={`w-4 h-4 shrink-0 ${
-                        isActive ? 'text-teal-700' : 'text-slate-400'
-                      }`}
-                    />
-                    <span className="truncate">{item.label}</span>
-                  </span>
-                  {item.id === 'vacaciones' && pendingVacationsCount > 0 && (
-                    <span className="font-mono text-xs tabular-nums text-amber-700 font-semibold">
-                      {pendingVacationsCount}
-                    </span>
-                  )}
-                  {item.id === 'eventualidades' && activeEventualitiesCount > 0 && (
-                    <span className="font-mono text-xs tabular-nums text-teal-700 font-semibold">
-                      {activeEventualitiesCount}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </nav>
-        </div>
-
-        {/* Footer Actions */}
-        <div className="p-4 border-t border-slate-200 space-y-2">
-          <div className="min-w-0">
-            <p className="text-xs font-semibold text-slate-900 truncate">
-              {db.company.name}
-            </p>
-            <p className="text-xs text-slate-500 font-mono truncate">
-              {role === 'PERSONA_NATURAL'
-                ? 'Espacio privado · persona natural'
-                : role === 'ESTUDIANTE' && platform.fichas[0]
-                ? `Ficha ${platform.fichas[0].code} · ${platform.fichas[0].name}`
-                : `${db.employees.length} trabajadores en panel`}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2 pt-1">
-            {!isInstructorSupervisingStudent && (
-              <button
-                type="button"
-                onClick={() => setSettingsOpen(true)}
-                className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50 cursor-pointer"
-              >
-                <Settings className="w-3.5 h-3.5" />
-                <span>Empresa</span>
-              </button>
-            )}
-
-            {role === 'ADMINISTRADOR' ? (
-              <button
-                type="button"
-                onClick={() =>
-                  mutate(
-                    '/api/demo/reset',
-                    'POST',
-                    undefined,
-                    'Plataforma SENA restaurada a estado inicial',
-                  )
-                }
-                className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50 cursor-pointer"
-                title="Restaurar plataforma inicial SENA"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Reiniciar</span>
-              </button>
-            ) : !isInstructorSupervisingStudent && selectedWorkspaceId ? (
-              <button
-                type="button"
-                onClick={() =>
-                  mutate(
-                    `/api/sena/workspaces/${encodeURIComponent(selectedWorkspaceId)}/reset-blank`,
-                    'POST',
-                    undefined,
-                    'Panel limpiado a estado en blanco',
-                  )
-                }
-                className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50 cursor-pointer"
-                title="Vaciar este panel para iniciar una nueva práctica desde cero"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Limpiar</span>
-              </button>
-            ) : null}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              setMobileMenuOpen(false);
-              void auth.logout();
+      <main className="flex-1 p-4 sm:p-6 lg:p-8 w-full min-w-0">
+        {activeTab === 'admin-sena' && role === 'ADMINISTRADOR' && (
+          <AdminSenaView
+            stats={platform.globalStats}
+            instructors={platform.instructors}
+            fichas={platform.fichas}
+            students={platform.students}
+            naturalPersons={platform.naturalPersons ?? []}
+            workspaceSummaries={platform.workspaceSummaries}
+            onCreateInstructor={(payload: Omit<SenaInstructor, 'id' | 'createdAt'>) =>
+              mutate(
+                '/api/sena/instructors',
+                'POST',
+                payload,
+                'Instructor registrado en el centro SENA',
+              )
+            }
+            onUpdateInstructor={(id, patch) =>
+              mutate(
+                `/api/sena/instructors/${id}`,
+                'PUT',
+                patch,
+                'Datos del instructor actualizados',
+              )
+            }
+            onDeleteInstructor={(id) =>
+              mutate(
+                `/api/sena/instructors/${id}`,
+                'DELETE',
+                undefined,
+                'Instructor eliminado',
+              )
+            }
+            onCreateFicha={(payload) =>
+              mutate(
+                '/api/sena/fichas',
+                'POST',
+                payload,
+                'Grupo / ficha creada con su panel de nómina',
+              )
+            }
+            onUpdateFicha={(id, patch: Partial<SenaFicha>) =>
+              mutate(
+                `/api/sena/fichas/${id}`,
+                'PUT',
+                patch,
+                'Grupo / ficha actualizada',
+              )
+            }
+            onDeleteFicha={(id) =>
+              mutate(
+                `/api/sena/fichas/${id}`,
+                'DELETE',
+                undefined,
+                'Grupo / ficha eliminada',
+              )
+            }
+            onCreateStudent={(payload) =>
+              mutate(
+                '/api/sena/students',
+                'POST',
+                payload,
+                'Estudiante creado con su panel en blanco',
+              )
+            }
+            onUpdateStudent={(id, patch: Partial<SenaStudent>) =>
+              mutate(
+                `/api/sena/students/${id}`,
+                'PUT',
+                patch,
+                'Estudiante actualizado',
+              )
+            }
+            onDeleteStudent={(id) =>
+              mutate(
+                `/api/sena/students/${id}`,
+                'DELETE',
+                undefined,
+                'Estudiante eliminado',
+              )
+            }
+            onInspectWorkspace={(workspaceId) => {
+              setSelectedWorkspaceId(workspaceId);
+              setActiveTab('pagas');
             }}
-            className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-          >
-            <LogOut className="h-4 w-4" />
-            Cerrar sesión
-          </button>
-        </div>
-      </aside>
-
-      {/* Main Content */}
-      <div className="flex-1 flex flex-col min-w-0">
-        <header className="hidden h-16 bg-white border-b border-slate-200 px-4 sm:px-8 flex items-center justify-between gap-4 shrink-0">
-          <div className="flex items-center gap-3 min-w-0">
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 text-slate-600 border border-slate-200 rounded-md cursor-pointer"
-              aria-label="Abrir menú"
-            >
-              <Menu className="w-4 h-4" />
-            </button>
-            <div className="flex items-center gap-2 text-sm text-slate-500 min-w-0 truncate">
-              <span className="hidden sm:inline truncate">{roleSubtitle}</span>
-              <span className="hidden sm:inline text-slate-300" aria-hidden="true">
-                /
-              </span>
-              <span className="font-medium text-slate-900 truncate">
-                {activeTabLabel}
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2.5 shrink-0">
-            {role === 'INSTRUCTOR' &&
-              isViewingPayrollWorkspace &&
-              !isInstructorSupervisingStudent &&
-              platform.fichas.length > 0 && (
-                <select
-                  value={selectedWorkspaceId}
-                  onChange={(e) => setSelectedWorkspaceId(e.target.value)}
-                  className="hidden md:block px-3 py-1.5 text-xs font-medium text-slate-900 bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-600 max-w-56"
-                  aria-label="Ficha activa"
-                >
-                  {platform.fichas.map((f) => (
-                    <option key={f.id} value={`ficha:${f.id}`}>
-                      Ficha {f.code} · {f.name}
-                    </option>
-                  ))}
-                </select>
-              )}
-
-            {isViewingPayrollWorkspace && activePeriod && (
-              <select
-                value={activePeriod.periodKey}
-                onChange={(e) => setSelectedPeriodKey(e.target.value)}
-                className="px-3 py-1.5 text-sm font-medium text-slate-900 bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-600 whitespace-nowrap"
-                aria-label="Período de nómina"
-              >
-                {db.periods.map((p) => (
-                  <option key={p.periodKey} value={p.periodKey}>
-                    {p.label} ({p.status})
-                  </option>
-                ))}
-              </select>
-            )}
-          </div>
-        </header>
-
-        {/* Supervision Banner when Instructor inspects a Student's panel */}
-        {isInstructorSupervisingStudent && supervisedStudent && (
-          <div className="bg-amber-50 border-b border-amber-200 px-4 sm:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-xs text-amber-900">
-              <Eye className="w-4 h-4 text-amber-700 shrink-0" />
-              <span>
-                Supervisando práctica de{' '}
-                <strong className="font-semibold">{supervisedStudent.fullName}</strong>{' '}
-                ({db.employees.length} trabajadores ·{' '}
-                {db.periods.reduce((s, p) => s + p.payslips.length, 0)} recibos) ·{' '}
-                <span className="font-mono">Solo lectura</span>
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                const ownFicha = platform.fichas.find(
-                  (f) => f.id === supervisedStudent.fichaId,
-                );
-                if (ownFicha) setSelectedWorkspaceId(`ficha:${ownFicha.id}`);
-                setActiveTab('instructor-fichas');
-              }}
-              className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium text-amber-900 bg-white border border-amber-300 rounded hover:bg-amber-100 cursor-pointer"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Volver a Mis Fichas</span>
-            </button>
-          </div>
+          />
         )}
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 w-full min-w-0">
-          {activeTab === 'admin-sena' && role === 'ADMINISTRADOR' && (
-            <AdminSenaView
-              stats={platform.globalStats}
-              instructors={platform.instructors}
-              fichas={platform.fichas}
-              students={platform.students}
-              naturalPersons={platform.naturalPersons ?? []}
-              workspaceSummaries={platform.workspaceSummaries}
-              onCreateInstructor={(payload: Omit<SenaInstructor, 'id' | 'createdAt'>) =>
-                mutate(
-                  '/api/sena/instructors',
-                  'POST',
-                  payload,
-                  'Instructor registrado en el centro SENA',
-                )
-              }
-              onUpdateInstructor={(id, patch) =>
-                mutate(
-                  `/api/sena/instructors/${id}`,
-                  'PUT',
-                  patch,
-                  'Datos del instructor actualizados',
-                )
-              }
-              onDeleteInstructor={(id) =>
-                mutate(
-                  `/api/sena/instructors/${id}`,
-                  'DELETE',
-                  undefined,
-                  'Instructor eliminado',
-                )
-              }
-              onCreateFicha={(payload) =>
-                mutate(
-                  '/api/sena/fichas',
-                  'POST',
-                  payload,
-                  'Grupo / ficha creada con su panel de nómina',
-                )
-              }
-              onUpdateFicha={(id, patch: Partial<SenaFicha>) =>
-                mutate(
-                  `/api/sena/fichas/${id}`,
-                  'PUT',
-                  patch,
-                  'Grupo / ficha actualizada',
-                )
-              }
-              onDeleteFicha={(id) =>
-                mutate(
-                  `/api/sena/fichas/${id}`,
-                  'DELETE',
-                  undefined,
-                  'Grupo / ficha eliminada',
-                )
-              }
-              onCreateStudent={(payload) =>
-                mutate(
-                  '/api/sena/students',
-                  'POST',
-                  payload,
-                  'Estudiante creado con su panel en blanco',
-                )
-              }
-              onUpdateStudent={(id, patch: Partial<SenaStudent>) =>
-                mutate(
-                  `/api/sena/students/${id}`,
-                  'PUT',
-                  patch,
-                  'Estudiante actualizado',
-                )
-              }
-              onDeleteStudent={(id) =>
-                mutate(
-                  `/api/sena/students/${id}`,
-                  'DELETE',
-                  undefined,
-                  'Estudiante eliminado',
-                )
-              }
-              onInspectWorkspace={(workspaceId) => {
-                setSelectedWorkspaceId(workspaceId);
-                setActiveTab('pagas');
-              }}
-            />
-          )}
+        {activeTab === 'instructor-fichas' && role === 'INSTRUCTOR' && (
+          <InstructorPanelView
+            instructor={activeInstructor}
+            fichas={platform.fichas}
+            students={platform.students}
+            selectedFichaId={selectedFichaId}
+            workspaceSummaries={platform.workspaceSummaries}
+            onSelectFicha={(fichaId) =>
+              setSelectedWorkspaceId(`ficha:${fichaId}`)
+            }
+            onOpenFichaPayrollPanel={(fichaId) => {
+              setSelectedWorkspaceId(`ficha:${fichaId}`);
+              setActiveTab('pagas');
+            }}
+            onInspectStudentWorkspace={(studentId) => {
+              setSelectedWorkspaceId(`student:${studentId}`);
+              setActiveTab('pagas');
+            }}
+            onCreateFicha={(payload) =>
+              mutate(
+                '/api/sena/fichas',
+                'POST',
+                payload,
+                'Nueva ficha / clase creada con su panel de nómina',
+              )
+            }
+            onUpdateFicha={(id, patch) =>
+              mutate(
+                `/api/sena/fichas/${id}`,
+                'PUT',
+                patch,
+                'Ficha actualizada',
+              )
+            }
+            onDeleteFicha={(id) =>
+              mutate(
+                `/api/sena/fichas/${id}`,
+                'DELETE',
+                undefined,
+                'Ficha eliminada',
+              )
+            }
+            onCreateStudent={(payload) =>
+              mutate(
+                '/api/sena/students',
+                'POST',
+                payload,
+                'Estudiante agregado con su panel en blanco',
+              )
+            }
+            onUpdateStudent={(id, patch) =>
+              mutate(
+                `/api/sena/students/${id}`,
+                'PUT',
+                patch,
+                'Estudiante actualizado',
+              )
+            }
+            onDeleteStudent={(id) =>
+              mutate(
+                `/api/sena/students/${id}`,
+                'DELETE',
+                undefined,
+                'Estudiante eliminado',
+              )
+            }
+          />
+        )}
 
-          {activeTab === 'instructor-fichas' && role === 'INSTRUCTOR' && (
-            <InstructorPanelView
-              instructor={activeInstructor}
-              fichas={platform.fichas}
-              students={platform.students}
-              selectedFichaId={selectedFichaId}
-              workspaceSummaries={platform.workspaceSummaries}
-              onSelectFicha={(fichaId) =>
-                setSelectedWorkspaceId(`ficha:${fichaId}`)
-              }
-              onOpenFichaPayrollPanel={(fichaId) => {
-                setSelectedWorkspaceId(`ficha:${fichaId}`);
-                setActiveTab('pagas');
-              }}
-              onInspectStudentWorkspace={(studentId) => {
-                setSelectedWorkspaceId(`student:${studentId}`);
-                setActiveTab('pagas');
-              }}
-              onCreateFicha={(payload) =>
-                mutate(
-                  '/api/sena/fichas',
-                  'POST',
-                  payload,
-                  'Nueva ficha / clase creada con su panel de nómina',
-                )
-              }
-              onUpdateFicha={(id, patch) =>
-                mutate(
-                  `/api/sena/fichas/${id}`,
-                  'PUT',
-                  patch,
-                  'Ficha actualizada',
-                )
-              }
-              onDeleteFicha={(id) =>
-                mutate(
-                  `/api/sena/fichas/${id}`,
-                  'DELETE',
-                  undefined,
-                  'Ficha eliminada',
-                )
-              }
-              onCreateStudent={(payload) =>
-                mutate(
-                  '/api/sena/students',
-                  'POST',
-                  payload,
-                  'Estudiante agregado con su panel en blanco',
-                )
-              }
-              onUpdateStudent={(id, patch) =>
-                mutate(
-                  `/api/sena/students/${id}`,
-                  'PUT',
-                  patch,
-                  'Estudiante actualizado',
-                )
-              }
-              onDeleteStudent={(id) =>
-                mutate(
-                  `/api/sena/students/${id}`,
-                  'DELETE',
-                  undefined,
-                  'Estudiante eliminado',
-                )
-              }
-            />
-          )}
+        {isViewingPayrollWorkspace && (
+          <>
+            {activeTab === 'pagas' && (
+              <PayrollView
+                db={db}
+                period={activePeriod}
+                onSelectPeriod={setSelectedPeriodKey}
+                onCreatePeriod={(periodKey, frequency: PayrollFrequency) =>
+                  mutate(
+                    '/api/payroll/periods',
+                    'POST',
+                    { periodKey, frequency },
+                    'Nuevo período creado',
+                  )
+                }
+                onChangeFrequency={(periodKey, frequency: PayrollFrequency) =>
+                  mutate(
+                    `/api/payroll/${periodKey}/frequency`,
+                    'PATCH',
+                    { frequency },
+                    `Periodicidad cambiada a ${frequency}`,
+                  )
+                }
+                onSaveAdjustment={(periodKey, employeeId, adjustment: PeriodAdjustment) =>
+                  mutate(
+                    `/api/payroll/${periodKey}/adjustment`,
+                    'PATCH',
+                    { employeeId, adjustment },
+                    'Novedades y horas extras recalculadas',
+                  )
+                }
+                onProcessPeriod={(periodKey, markPaid) =>
+                  mutate(
+                    `/api/payroll/${periodKey}/process`,
+                    'POST',
+                    { markPaid },
+                    markPaid
+                      ? 'Nómina liquidada y desprendibles pagados'
+                      : 'Desprendibles generados automáticamente',
+                  )
+                }
+                onPreviewPayslip={setPreviewPayslip}
+              />
+            )}
 
-          {isViewingPayrollWorkspace && (
-            <>
-              {activeTab === 'pagas' && (
-                <PayrollView
-                  db={db}
-                  period={activePeriod}
-                  onSelectPeriod={setSelectedPeriodKey}
-                  onCreatePeriod={(periodKey, frequency: PayrollFrequency) =>
-                    mutate(
-                      '/api/payroll/periods',
-                      'POST',
-                      { periodKey, frequency },
-                      'Nuevo período creado',
-                    )
-                  }
-                  onChangeFrequency={(periodKey, frequency: PayrollFrequency) =>
-                    mutate(
-                      `/api/payroll/${periodKey}/frequency`,
-                      'PATCH',
-                      { frequency },
-                      `Periodicidad cambiada a ${frequency}`,
-                    )
-                  }
-                  onSaveAdjustment={(periodKey, employeeId, adjustment: PeriodAdjustment) =>
-                    mutate(
-                      `/api/payroll/${periodKey}/adjustment`,
-                      'PATCH',
-                      { employeeId, adjustment },
-                      'Novedades y horas extras recalculadas',
-                    )
-                  }
-                  onProcessPeriod={(periodKey, markPaid) =>
-                    mutate(
-                      `/api/payroll/${periodKey}/process`,
-                      'POST',
-                      { markPaid },
-                      markPaid
-                        ? 'Nómina liquidada y desprendibles pagados'
-                        : 'Desprendibles generados automáticamente',
-                    )
-                  }
-                  onPreviewPayslip={setPreviewPayslip}
-                />
-              )}
+            {activeTab === 'desprendibles' && (
+              <PayslipsArchiveView
+                db={db}
+                period={activePeriod}
+                onPreviewPayslip={setPreviewPayslip}
+                onMarkPayslipPaid={(periodKey, payslipId) =>
+                  mutate(
+                    `/api/payroll/${periodKey}/payslips/${payslipId}/pay`,
+                    'PATCH',
+                    undefined,
+                    'Desprendible marcado como pagado',
+                  ).catch(() => {})
+                }
+              />
+            )}
 
-              {activeTab === 'desprendibles' && (
-                <PayslipsArchiveView
-                  db={db}
-                  period={activePeriod}
-                  onPreviewPayslip={setPreviewPayslip}
-                  onMarkPayslipPaid={(periodKey, payslipId) =>
-                    mutate(
-                      `/api/payroll/${periodKey}/payslips/${payslipId}/pay`,
-                      'PATCH',
-                      undefined,
-                      'Desprendible marcado como pagado',
-                    ).catch(() => {})
-                  }
-                />
-              )}
+            {activeTab === 'prestaciones' && (
+              <SocialBenefitsView
+                employees={db.employees}
+                benefits={db.benefits}
+                legislation={activeLegislation}
+                company={db.company}
+                onCreateBenefit={(b: Omit<BenefitPlan, 'id'>) =>
+                  mutate('/api/benefits', 'POST', b, 'Beneficio creado')
+                }
+                onUpdateBenefit={(id, patch) =>
+                  mutate(`/api/benefits/${id}`, 'PUT', patch, 'Beneficio actualizado')
+                }
+                onUpdateEmployeeBenefits={(empId, benefitIds) =>
+                  mutate(
+                    `/api/employees/${empId}`,
+                    'PUT',
+                    { benefitIds },
+                    'Asignación de beneficios actualizada',
+                  ).catch(() => {})
+                }
+              />
+            )}
 
-              {activeTab === 'prestaciones' && (
-                <SocialBenefitsView
-                  employees={db.employees}
-                  benefits={db.benefits}
-                  legislation={activeLegislation}
-                  company={db.company}
-                  onCreateBenefit={(b: Omit<BenefitPlan, 'id'>) =>
-                    mutate('/api/benefits', 'POST', b, 'Beneficio creado')
-                  }
-                  onUpdateBenefit={(id, patch) =>
-                    mutate(`/api/benefits/${id}`, 'PUT', patch, 'Beneficio actualizado')
-                  }
-                  onUpdateEmployeeBenefits={(empId, benefitIds) =>
-                    mutate(
-                      `/api/employees/${empId}`,
-                      'PUT',
-                      { benefitIds },
-                      'Asignación de beneficios actualizada',
-                    ).catch(() => {})
-                  }
-                />
-              )}
+            {activeTab === 'vacaciones' && (
+              <VacationsView
+                employees={db.employees}
+                vacations={db.vacations}
+                legislation={activeLegislation}
+                company={db.company}
+                onCreateVacation={(req: {
+                  employeeId: string;
+                  startDate: string;
+                  endDate: string;
+                  type: VacationType;
+                  status: VacationStatus;
+                  compensatedDays?: number;
+                  notes: string;
+                }) =>
+                  mutate('/api/vacations', 'POST', req, 'Solicitud registrada')
+                }
+                onUpdateVacationStatus={(id: string, status: VacationStatus) =>
+                  mutate(
+                    `/api/vacations/${id}`,
+                    'PATCH',
+                    { status },
+                    `Solicitud ${status.toLowerCase()}`,
+                  ).catch(() => {})
+                }
+              />
+            )}
 
-              {activeTab === 'vacaciones' && (
-                <VacationsView
-                  employees={db.employees}
-                  vacations={db.vacations}
-                  legislation={activeLegislation}
-                  company={db.company}
-                  onCreateVacation={(req: {
-                    employeeId: string;
-                    startDate: string;
-                    endDate: string;
-                    type: VacationType;
-                    status: VacationStatus;
-                    compensatedDays?: number;
-                    notes: string;
-                  }) =>
-                    mutate('/api/vacations', 'POST', req, 'Solicitud registrada')
-                  }
-                  onUpdateVacationStatus={(id, status: VacationStatus) =>
-                    mutate(
-                      `/api/vacations/${id}`,
-                      'PATCH',
-                      { status },
-                      `Solicitud ${status.toLowerCase()}`,
-                    ).catch(() => {})
-                  }
-                />
-              )}
+            {activeTab === 'eventualidades' && (
+              <EventualitiesView
+                employees={db.employees}
+                eventualities={db.eventualities ?? []}
+                initialDateForModal={calendarEventualityDate}
+                onClearInitialDate={() => setCalendarEventualityDate(null)}
+                onCreateEventuality={(payload: {
+                  employeeId: string;
+                  type: EventualityType;
+                  startDate: string;
+                  endDate: string;
+                  payrollImpact: EventualityImpact;
+                  amount: number;
+                  status: EventualityStatus;
+                  description: string;
+                }) =>
+                  mutate(
+                    '/api/eventualities',
+                    'POST',
+                    payload,
+                    'Eventualidad registrada y sincronizada con nómina',
+                  )
+                }
+                onUpdateStatus={(id, status: EventualityStatus) =>
+                  mutate(
+                    `/api/eventualities/${id}`,
+                    'PATCH',
+                    { status },
+                    `Eventualidad marcada como ${status}`,
+                  ).catch(() => {})
+                }
+                onDeleteEventuality={(id) =>
+                  mutate(
+                    `/api/eventualities/${id}`,
+                    'DELETE',
+                    undefined,
+                    'Eventualidad eliminada',
+                  ).catch(() => {})
+                }
+              />
+            )}
 
-              {activeTab === 'eventualidades' && (
-                <EventualitiesView
-                  employees={db.employees}
-                  eventualities={db.eventualities ?? []}
-                  initialDateForModal={calendarEventualityDate}
-                  onClearInitialDate={() => setCalendarEventualityDate(null)}
-                  onCreateEventuality={(payload: {
-                    employeeId: string;
-                    type: EventualityType;
-                    startDate: string;
-                    endDate: string;
-                    payrollImpact: EventualityImpact;
-                    amount: number;
-                    status: EventualityStatus;
-                    description: string;
-                  }) =>
-                    mutate(
-                      '/api/eventualities',
-                      'POST',
-                      payload,
-                      'Eventualidad registrada y sincronizada con nómina',
-                    )
-                  }
-                  onUpdateStatus={(id, status: EventualityStatus) =>
-                    mutate(
-                      `/api/eventualities/${id}`,
-                      'PATCH',
-                      { status },
-                      `Eventualidad marcada como ${status}`,
-                    ).catch(() => {})
-                  }
-                  onDeleteEventuality={(id) =>
-                    mutate(
-                      `/api/eventualities/${id}`,
-                      'DELETE',
-                      undefined,
-                      'Eventualidad eliminada',
-                    ).catch(() => {})
-                  }
-                />
-              )}
+            {activeTab === 'calendario' && (
+              <CalendarView
+                db={db}
+                restrictedEmployeeId={isPersonalRole ? actorId : undefined}
+                onQuickAddEventuality={(dateStr) => {
+                  setCalendarEventualityDate(dateStr);
+                  setActiveTab('eventualidades');
+                }}
+              />
+            )}
 
-              {activeTab === 'calendario' && (
-                <CalendarView
-                  db={db}
-                  onQuickAddEventuality={
-                    isInstructorSupervisingStudent
-                      ? undefined
-                      : (dateStr) => {
-                          setCalendarEventualityDate(dateStr);
-                          setActiveTab('eventualidades');
-                        }
-                  }
-                />
-              )}
+            {activeTab === 'despidos' && (
+              <SeveranceView
+                employees={db.employees}
+                severances={db.severances}
+                legislation={activeLegislation}
+                company={db.company}
+                onCreateSeverance={(payload: {
+                  employeeId: string;
+                  terminationDate: string;
+                  cause: TerminationCause;
+                  pendingSalaryDays: number;
+                  markRetired: boolean;
+                }) =>
+                  mutate(
+                    '/api/severances',
+                    'POST',
+                    payload,
+                    'Liquidación definitiva calculada y guardada',
+                  )
+                }
+              />
+            )}
 
-              {activeTab === 'despidos' && (
-                <SeveranceView
-                  employees={db.employees}
-                  severances={db.severances}
-                  legislation={activeLegislation}
-                  company={db.company}
-                  onCreateSeverance={(payload: {
-                    employeeId: string;
-                    terminationDate: string;
-                    cause: TerminationCause;
-                    pendingSalaryDays: number;
-                    markRetired: boolean;
-                  }) =>
-                    mutate(
-                      '/api/severances',
-                      'POST',
-                      payload,
-                      'Liquidación definitiva calculada y guardada',
-                    )
-                  }
-                />
-              )}
+            {activeTab === 'electronica' && (
+              <ElectronicPayrollView
+                docs={db.electronicDocs}
+                period={activePeriod}
+                onEmitDoc={(docId, simulateReject) =>
+                  mutate(
+                    `/api/electronic-payroll/${docId}/emit`,
+                    'POST',
+                    { simulateReject },
+                    simulateReject
+                      ? 'Rechazo DIAN simulado (listo para reintento)'
+                      : 'Documento XML aprobado por DIAN',
+                  ).catch(() => {})
+                }
+                onEmitAllPeriod={(periodKey) =>
+                  mutate(
+                    `/api/electronic-payroll/period/${periodKey}/emit-all`,
+                    'POST',
+                    undefined,
+                    'Lote de Nómina Electrónica transmitido a DIAN',
+                  )
+                }
+              />
+            )}
 
-              {activeTab === 'electronica' && (
-                <ElectronicPayrollView
-                  docs={db.electronicDocs}
-                  period={activePeriod}
-                  onEmitDoc={(docId, simulateReject) =>
-                    mutate(
-                      `/api/electronic-payroll/${docId}/emit`,
-                      'POST',
-                      { simulateReject },
-                      simulateReject
-                        ? 'Rechazo DIAN simulado (listo para reintento)'
-                        : 'Documento XML aprobado por DIAN',
-                    ).catch(() => {})
-                  }
-                  onEmitAllPeriod={(periodKey) =>
-                    mutate(
-                      `/api/electronic-payroll/period/${periodKey}/emit-all`,
-                      'POST',
-                      undefined,
-                      'Lote de Nómina Electrónica transmitido a DIAN',
-                    )
-                  }
-                />
-              )}
+            {activeTab === 'legislacion' && (
+              <LegislationView
+                legislationList={db.legislation}
+                onSaveLegislation={(year, patch: Partial<LegislationParams>) =>
+                  mutate(
+                    `/api/legislation/${year}`,
+                    'PUT',
+                    patch,
+                    `Parámetros legales ${year} actualizados en toda la nómina`,
+                  )
+                }
+              />
+            )}
 
-              {activeTab === 'legislacion' && (
-                <LegislationView
-                  legislationList={db.legislation}
-                  onSaveLegislation={(year, patch: Partial<LegislationParams>) =>
-                    mutate(
-                      `/api/legislation/${year}`,
-                      'PUT',
-                      patch,
-                      `Parámetros legales ${year} actualizados en toda la nómina`,
-                    )
-                  }
-                />
-              )}
+            {activeTab === 'empleados' && (
+              <EmployeesView
+                employees={db.employees}
+                benefits={db.benefits}
+                legislation={activeLegislation}
+                onCreateEmployee={(emp: Omit<Employee, 'id'>) =>
+                  mutate('/api/employees', 'POST', emp, 'Trabajador registrado')
+                }
+                onUpdateEmployee={(id, patch) =>
+                  mutate(`/api/employees/${id}`, 'PUT', patch, 'Trabajador actualizado')
+                }
+                onDeleteEmployee={(id) =>
+                  mutate(`/api/employees/${id}`, 'DELETE', undefined, 'Trabajador eliminado').catch(
+                    () => {},
+                  )
+                }
+              />
+            )}
 
-              {activeTab === 'empleados' && (
-                <EmployeesView
-                  employees={db.employees}
-                  benefits={db.benefits}
-                  legislation={activeLegislation}
-                  onCreateEmployee={(emp: Omit<Employee, 'id'>) =>
-                    mutate('/api/employees', 'POST', emp, 'Trabajador registrado')
-                  }
-                  onUpdateEmployee={(id, patch) =>
-                    mutate(`/api/employees/${id}`, 'PUT', patch, 'Trabajador actualizado')
-                  }
-                  onDeleteEmployee={(id) =>
-                    mutate(`/api/employees/${id}`, 'DELETE', undefined, 'Trabajador eliminado').catch(
-                      () => {},
-                    )
-                  }
-                />
-              )}
+            {activeTab === 'reportes' && (
+              <ReportsView
+                db={db}
+                period={activePeriod}
+                legislation={activeLegislation}
+                onOpenGoogleDrive={() => setActiveTab('drive')}
+              />
+            )}
 
-              {activeTab === 'reportes' && (
-                <ReportsView
-                  db={db}
-                  period={activePeriod}
-                  legislation={activeLegislation}
-                  onOpenGoogleDrive={() => setActiveTab('drive')}
-                />
-              )}
+            {activeTab === 'drive' && (
+              <GoogleWorkspaceView
+                db={db}
+                period={activePeriod}
+                legislation={activeLegislation}
+                onNotify={showToast}
+              />
+            )}
 
-              {activeTab === 'drive' && (
-                <GoogleWorkspaceView
-                  db={db}
-                  period={activePeriod}
-                  legislation={activeLegislation}
-                  onNotify={showToast}
-                />
-              )}
-
-              {activeTab === 'auditoria' && (
-                <AuditLogsView logs={db.auditLogs} />
-              )}
-            </>
-          )}
-        </main>
-      </div>
+            {activeTab === 'auditoria' && (
+              <AuditLogsView logs={db.auditLogs} />
+            )}
+          </>
+        )}
+      </main>
 
       {/* Preview Modal */}
       <PayslipPreviewModal
@@ -1153,6 +842,6 @@ export default function App() {
           {toastMessage}
         </div>
       )}
-  </AppLayout>
-);
+    </AppLayout>
+  );
 }

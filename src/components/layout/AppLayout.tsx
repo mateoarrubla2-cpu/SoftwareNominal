@@ -17,6 +17,10 @@ export function AppLayout({ children, activeTab, setActiveTab }: AppLayoutProps)
     return null;
   }
 
+  const handleSetActiveTab = (tab: string) => {
+    setActiveTab(tab);
+  };
+
   return (
     <div className="min-h-screen bg-[#F4F6FF] flex">
       <Sidebar
@@ -26,7 +30,7 @@ export function AppLayout({ children, activeTab, setActiveTab }: AppLayoutProps)
         isCollapsed={isCollapsed}
         setIsCollapsed={setIsCollapsed}
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
+        setActiveTab={handleSetActiveTab}
       />
 
       <div className="flex-1 flex flex-col min-w-0">
