@@ -54,7 +54,22 @@ const DATA_DIR = path.join(__dirname, 'data');
 const DB_PATH = path.join(DATA_DIR, 'payroll-db.json');
 const AUTH_DB_PATH = path.join(DATA_DIR, 'auth.db');
 
+const firebaseAppletConfig = (() => {
+  try {
+    return JSON.parse(
+      fs.readFileSync(path.join(__dirname, 'firebase-applet-config.json'), 'utf8'),
+    ) as { oAuthClientId?: string; projectId?: string };
+  } catch {
+    return {};
+  }
+})();
+const GOOGLE_OAUTH_CLIENT_ID = firebaseAppletConfig.oAuthClientId ?? '';
+const GOOGLE_PROJECT_ID = firebaseAppletConfig.projectId ?? '';
+
 if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+
+console.error('[Google OAuth] oAuthClientId esperado (proyecto):', GOOGLE_OAUTH_CLIENT_ID);
+console.error('[Google OAuth] projectId esperado:', GOOGLE_PROJECT_ID);
 
 const sqlDb = new Database(AUTH_DB_PATH);
 sqlDb.exec(`
@@ -912,6 +927,13 @@ async function startServer() {
         { signal: AbortSignal.timeout(10000) },
       );
       if (!verifyResponse.ok) {
+        const errorBody = await verifyResponse.text().catch(() => '');
+        console.error('[Google OAuth] tokeninfo falló:', {
+          status: verifyResponse.status,
+          statusText: verifyResponse.statusText,
+          body: errorBody,
+          idTokenPrefix: idToken.substring(0, 20) + '...',
+        });
         res.status(401).json({ error: 'No se pudo validar el token de Google.' });
         return;
       }
@@ -928,6 +950,18 @@ async function startServer() {
         expires_in?: number;
       };
       const email = String(verifiedUser.email ?? '').trim().toLowerCase();
+
+      const aud = verifiedUser.aud ?? verifiedUser.issued_to;
+      if (GOOGLE_OAUTH_CLIENT_ID && aud && aud !== GOOGLE_OAUTH_CLIENT_ID) {
+        console.error('[Google OAuth] aud no coincide con el proyecto actual:', {
+          aud,
+          esperado: GOOGLE_OAUTH_CLIENT_ID,
+          projectId: GOOGLE_PROJECT_ID,
+        });
+        res.status(401).json({ error: 'El token no pertenece a este proyecto de Google.' });
+        return;
+      }
+
       if (!verifiedUser.email_verified || !email) {
         res.status(401).json({ error: 'La cuenta de Google no está verificada.' });
         return;

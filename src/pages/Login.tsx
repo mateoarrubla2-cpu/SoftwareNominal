@@ -5,7 +5,7 @@ import { Button } from '../components/ui/Button.tsx';
 import { Card, CardBody } from '../components/ui/Card.tsx';
 import { Input } from '../components/ui/Input.tsx';
 import { GoogleSignInButton } from '../components/GoogleSignInButton.tsx';
-import { explainGoogleAuthError, googleIdentitySignIn } from '../lib/googleAuth.ts';
+import { explainGoogleAuthError, googleSignIn } from '../lib/googleAuth.ts';
 
 const demoCredentials = [
   { role: 'Administrador', email: 'admin@inamoc.edu.co', password: 'admin123', color: 'bg-emerald-700' },
@@ -51,8 +51,11 @@ export function Login() {
     setError('');
     setIsGoogleLoading(true);
     try {
-      const google = await googleIdentitySignIn();
-      await loginWithGoogle(google.idToken);
+      const google = await googleSignIn();
+      if (!google) {
+        throw new Error('Google no devolvió un access token.');
+      }
+      await loginWithGoogle(google.accessToken);
     } catch (requestError) {
       console.error('[Login] Google sign-in error real:', requestError);
       setError(explainGoogleAuthError(requestError));
