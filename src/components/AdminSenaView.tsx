@@ -316,7 +316,7 @@ export function AdminSenaView({
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Administración General SENA · Formación en Nómina
+            Panel Informativo · Formación en Nómina
           </h1>
           <p className="text-sm text-slate-600 mt-1">
             Control centralizado de instructores, grupos/fichas, aprendices matriculados y total de trabajadores simulados en el centro.
@@ -345,7 +345,7 @@ export function AdminSenaView({
             type="button"
             onClick={openNewStudent}
             disabled={fichas.length === 0}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-teal-700 rounded-md hover:bg-teal-800 disabled:opacity-50 cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] disabled:opacity-50 cursor-pointer whitespace-nowrap"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Nuevo Estudiante</span>
@@ -371,9 +371,9 @@ export function AdminSenaView({
         <div className="bg-white border border-slate-200 rounded-lg p-5">
           <div className="flex items-center justify-between text-xs font-medium text-slate-500">
             <span>Grupos / Fichas</span>
-            <Layers className="w-4 h-4 text-teal-700" />
+            <Layers className="w-4 h-4 text-[#3425F5]" />
           </div>
-          <p className="text-2xl font-bold font-mono tabular-nums text-teal-700 mt-1.5">
+          <p className="text-2xl font-bold font-mono tabular-nums text-[#3425F5] mt-1.5">
             {stats.totalFichas}
           </p>
           <p className="text-xs text-slate-500 mt-1">
@@ -478,7 +478,7 @@ export function AdminSenaView({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Buscar por nombre, correo o cédula..."
-                className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-600"
+                className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
               />
             </div>
 
@@ -486,7 +486,7 @@ export function AdminSenaView({
               <select
                 value={fichaFilter}
                 onChange={(e) => setFichaFilter(e.target.value)}
-                className="px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"
+                className="px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
               >
                 <option value="TODAS">Todas las fichas</option>
                 {fichas.map((f) => (
@@ -546,7 +546,7 @@ export function AdminSenaView({
                         <td className="py-3 px-4 text-right font-mono tabular-nums font-medium text-slate-900 whitespace-nowrap">
                           {instFichas.length}
                         </td>
-                        <td className="py-3 px-4 text-right font-mono tabular-nums text-teal-700 font-medium whitespace-nowrap">
+                        <td className="py-3 px-4 text-right font-mono tabular-nums text-[#3425F5] font-medium whitespace-nowrap">
                           {instStudents.length}
                         </td>
                         <td className="py-3 px-4 whitespace-nowrap">
@@ -643,7 +643,7 @@ export function AdminSenaView({
                         <td className="py-3 px-4 text-right font-mono tabular-nums font-medium text-slate-900 whitespace-nowrap">
                           {summary?.employeeCount ?? 0}
                         </td>
-                        <td className="py-3 px-4 text-right font-mono tabular-nums text-teal-700 whitespace-nowrap">
+                        <td className="py-3 px-4 text-right font-mono tabular-nums text-[#3425F5] whitespace-nowrap">
                           {summary?.payslipCount ?? 0}
                         </td>
                         <td className="py-3 px-4 whitespace-nowrap">
@@ -654,7 +654,7 @@ export function AdminSenaView({
                             <button
                               type="button"
                               onClick={() => onInspectWorkspace(wsKey)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-teal-800 bg-teal-50 border border-teal-200 rounded hover:bg-teal-100 cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#3425F5] bg-[#EEF0FF] border border-[#E1E6F5] rounded hover:bg-[#DDE2FF] cursor-pointer"
                             >
                               <Eye className="w-3.5 h-3.5" />
                               <span>Ver Panel</span>
@@ -741,7 +741,7 @@ export function AdminSenaView({
                         <td className="py-3 px-4 text-right font-mono tabular-nums font-medium text-slate-900 whitespace-nowrap">
                           {fichaStudents.length}
                         </td>
-                        <td className="py-3 px-4 text-right font-mono tabular-nums text-teal-700 whitespace-nowrap">
+                        <td className="py-3 px-4 text-right font-mono tabular-nums text-[#3425F5] whitespace-nowrap">
                           {summary?.employeeCount ?? 0}
                         </td>
                         <td className="py-3 px-4 text-right whitespace-nowrap">
@@ -749,7 +749,7 @@ export function AdminSenaView({
                             <button
                               type="button"
                               onClick={() => onInspectWorkspace(wsKey)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-teal-800 bg-teal-50 border border-teal-200 rounded hover:bg-teal-100 cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#3425F5] bg-[#EEF0FF] border border-[#E1E6F5] rounded hover:bg-[#DDE2FF] cursor-pointer"
                             >
                               <Building2 className="w-3.5 h-3.5" />
                               <span>Abrir Panel</span>
@@ -826,7 +826,7 @@ export function AdminSenaView({
       {/* Instructor Modal */}
       {instModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#101B3A]/50 p-4"
           role="dialog"
           aria-modal="true"
         >
@@ -854,7 +854,7 @@ export function AdminSenaView({
                   value={instName}
                   onChange={(e) => setInstName(e.target.value)}
                   placeholder="Ej. Prof. Carlos Andrés Pérez"
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-600"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
@@ -916,7 +916,7 @@ export function AdminSenaView({
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 text-sm font-medium text-white bg-teal-700 rounded-md hover:bg-teal-800 cursor-pointer"
+                  className="px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer"
                 >
                   {saving ? 'Guardando...' : 'Guardar Instructor'}
                 </button>
@@ -929,7 +929,7 @@ export function AdminSenaView({
       {/* Ficha Modal */}
       {fichaModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#101B3A]/50 p-4"
           role="dialog"
           aria-modal="true"
         >
@@ -1026,7 +1026,7 @@ export function AdminSenaView({
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 text-sm font-medium text-white bg-teal-700 rounded-md hover:bg-teal-800 cursor-pointer"
+                  className="px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer"
                 >
                   {saving ? 'Guardando...' : 'Guardar Ficha'}
                 </button>
@@ -1039,7 +1039,7 @@ export function AdminSenaView({
       {/* Student Modal */}
       {studentModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#101B3A]/50 p-4"
           role="dialog"
           aria-modal="true"
         >
@@ -1132,7 +1132,7 @@ export function AdminSenaView({
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 text-sm font-medium text-white bg-teal-700 rounded-md hover:bg-teal-800 cursor-pointer"
+                  className="px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer"
                 >
                   {saving ? 'Guardando...' : 'Guardar Estudiante'}
                 </button>
@@ -1145,7 +1145,7 @@ export function AdminSenaView({
       {/* Delete Confirmation Modal */}
       {confirmDelete && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#101B3A]/50 p-4"
           role="dialog"
           aria-modal="true"
         >

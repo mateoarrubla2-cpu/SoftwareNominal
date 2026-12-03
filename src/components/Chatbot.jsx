@@ -64,7 +64,7 @@ async function getLocalAnswer(question) {
     return getCiiuAnswer(question);
   }
   if (/dashboard|panel de control|resumen|estadistica/.test(query)) {
-    return `${DASHBOARD_INFO.title}\n${DASHBOARD_INFO.description}\n\n${DASHBOARD_INFO.sections.map((section) => `${section.title}: ${section.items.map((item) => `${item.label} — ${item.description}`).join('; ')}`).join('\n\n')}\n\nAbre “Panel Administrador SENA” desde la navegación para consultar el resumen y las acciones del centro.`;
+    return `${DASHBOARD_INFO.title}\n${DASHBOARD_INFO.description}\n\n${DASHBOARD_INFO.sections.map((section) => `${section.title}: ${section.items.map((item) => `${item.label} — ${item.description}`).join('; ')}`).join('\n\n')}\n\nAbre “Panel Informativo” desde la navegación para consultar el resumen y las acciones del centro.`;
   }
   if (/excel|xlsx|importar|exportar/.test(query)) {
     return `${EXCEL_IMPORT_INFO.title}\n\n${EXCEL_IMPORT_INFO.capabilities.map((item) => `• ${item.name}: ${item.description}`).join('\n\n')}\n\nPara cargar empleados, entra a Trabajadores → Importar Excel. Se aceptan XLSX, XLS y CSV; incluye al menos las columnas nombre y documento. La importación indica cuántas filas se guardaron u omitieron.`;
@@ -151,8 +151,8 @@ export function Chatbot() {
               </div>
               <div className="min-w-0">
                 <h2 className="font-display text-base font-bold leading-tight">Asistente de nómina</h2>
-                <p className="mt-1 flex items-center gap-1.5 text-sm text-teal-50">
-                  <span className="h-2 w-2 rounded-full bg-emerald-300" />
+                <p className="mt-1 flex items-center gap-1.5 text-sm text-[#E1E6F5]">
+                  <span className="h-2 w-2 rounded-full bg-[#5ED6C3]" />
                   Ayuda integrada · nómina y CIIU
                 </p>
               </div>
@@ -179,7 +179,7 @@ export function Chatbot() {
                       </div>
                     )}
                     <p className="whitespace-pre-wrap text-[15px] leading-6">{message.text}</p>
-                    <time className={`mt-2 block text-xs ${message.role === 'user' ? 'text-teal-50' : 'text-slate-500'}`}>
+                    <time className={`mt-2 block text-xs ${message.role === 'user' ? 'text-[#E1E6F5]' : 'text-slate-500'}`}>
                       {message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </time>
                   </div>
@@ -194,7 +194,7 @@ export function Chatbot() {
                         type="button"
                         key={question}
                         onClick={() => ask(question)}
-                        className="rounded-full border border-teal-200 bg-white px-3 py-2 text-sm font-medium text-teal-900 hover:border-teal-400 hover:bg-teal-50"
+                        className="rounded-full border border-[#E1E6F5] bg-white px-3 py-2 text-sm font-medium text-[#3425F5] hover:border-teal-400 hover:bg-[#EEF0FF]"
                       >
                         {question}
                       </button>
@@ -204,7 +204,7 @@ export function Chatbot() {
               )}
               {isLoading && (
                 <div className="flex items-center gap-2 text-sm text-slate-600" role="status">
-                  <span className="flex gap-1" aria-hidden="true"><i className="h-2 w-2 animate-pulse rounded-full bg-teal-700" /><i className="h-2 w-2 animate-pulse rounded-full bg-teal-700 [animation-delay:120ms]" /><i className="h-2 w-2 animate-pulse rounded-full bg-teal-700 [animation-delay:240ms]" /></span>
+                  <span className="flex gap-1" aria-hidden="true"><i className="h-2 w-2 animate-pulse rounded-full bg-[#3425F5]" /><i className="h-2 w-2 animate-pulse rounded-full bg-[#3425F5] [animation-delay:120ms]" /><i className="h-2 w-2 animate-pulse rounded-full bg-[#3425F5] [animation-delay:240ms]" /></span>
                   Buscando en la ayuda local…
                 </div>
               )}
@@ -221,7 +221,7 @@ export function Chatbot() {
               onChange={(event) => setInput(event.target.value)}
               placeholder="Escribe tu pregunta…"
               disabled={isLoading}
-              className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-900 placeholder:text-slate-500 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20 disabled:bg-slate-100"
+              className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-900 placeholder:text-slate-500 focus:border-[#3425F5] focus:outline-none focus:ring-2 focus:ring-[#3425F5]/20 disabled:bg-slate-100"
             />
             <button
               type="submit"
@@ -245,7 +245,7 @@ export function Chatbot() {
         >
           <span className="relative flex h-8 w-8 items-center justify-center rounded-full bg-white/15">
             <Bot className="h-5 w-5" aria-hidden="true" />
-            <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#075e57] bg-emerald-300" />
+            <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#075e57] bg-[#5ED6C3]" />
           </span>
           Ayuda de nómina
         </button>

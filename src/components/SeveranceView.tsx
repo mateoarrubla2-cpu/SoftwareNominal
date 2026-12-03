@@ -93,7 +93,7 @@ export function SeveranceView({
           className="lg:col-span-5 bg-white border border-slate-200 rounded-lg p-6 space-y-4"
         >
           <div className="flex items-center gap-2 pb-3 border-b border-slate-200">
-            <Calculator className="w-4 h-4 text-teal-700" />
+            <Calculator className="w-4 h-4 text-[#3425F5]" />
             <h2 className="text-base font-semibold text-slate-900">
               Parámetros de Liquidación
             </h2>
@@ -106,7 +106,7 @@ export function SeveranceView({
             <select
               value={employeeId}
               onChange={(e) => setEmployeeId(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
             >
               {employees.map((emp) => (
                 <option key={emp.id} value={emp.id}>
@@ -123,7 +123,7 @@ export function SeveranceView({
             <select
               value={cause}
               onChange={(e) => setCause(e.target.value as TerminationCause)}
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
             >
               <option value="Renuncia Voluntaria">Renuncia Voluntaria</option>
               <option value="Despido con Justa Causa">Despido con Justa Causa</option>
@@ -143,7 +143,7 @@ export function SeveranceView({
                 required
                 value={terminationDate}
                 onChange={(e) => setTerminationDate(e.target.value)}
-                className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-600"
+                className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
               />
             </div>
 
@@ -157,7 +157,7 @@ export function SeveranceView({
                 max="30"
                 value={pendingSalaryDays}
                 onChange={(e) => setPendingSalaryDays(e.target.value)}
-                className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-600"
+                className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
               />
             </div>
           </div>
@@ -175,7 +175,7 @@ export function SeveranceView({
           <button
             type="submit"
             disabled={saving || !selectedEmployee}
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-teal-700 rounded-md hover:bg-teal-800 disabled:opacity-60 cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] disabled:opacity-60 cursor-pointer"
           >
             <FileCheck2 className="w-4 h-4" />
             <span>
@@ -193,7 +193,7 @@ export function SeveranceView({
         {/* Live Calculation Preview */}
         {livePreview && (
           <div className="lg:col-span-7 bg-white border border-slate-200 rounded-lg overflow-hidden">
-            <div className="px-6 py-4 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2">
+            <div className="px-6 py-4 bg-[#101B3A] text-white flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="text-xs text-slate-300">Previsualización en Tiempo Real</p>
                 <h2 className="text-base font-semibold">
@@ -248,7 +248,7 @@ export function SeveranceView({
                       {livePreview.indemnizacionFormulaNote}
                     </span>
                   </dt>
-                  <dd className="font-mono tabular-nums font-semibold text-teal-700 shrink-0">
+                  <dd className="font-mono tabular-nums font-semibold text-[#3425F5] shrink-0">
                     {formatCOP(livePreview.indemnizacionAmount)}
                   </dd>
                 </div>
@@ -315,7 +315,7 @@ export function SeveranceView({
                     <td className="py-3 px-4 font-mono text-xs text-slate-600 whitespace-nowrap">
                       {formatShortDate(s.terminationDate)}
                     </td>
-                    <td className="py-3 px-4 text-right font-mono tabular-nums text-teal-700 whitespace-nowrap">
+                    <td className="py-3 px-4 text-right font-mono tabular-nums text-[#3425F5] whitespace-nowrap">
                       {formatCOP(s.indemnizacionAmount)}
                     </td>
                     <td className="py-3 px-4 text-right font-mono tabular-nums font-semibold text-slate-900 whitespace-nowrap">
@@ -325,7 +325,7 @@ export function SeveranceView({
                       <button
                         type="button"
                         onClick={() => exportSeverancePDF(s, company)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-slate-900 rounded hover:bg-slate-800 cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#101B3A] rounded hover:bg-[#17264A] cursor-pointer"
                       >
                         <Download className="w-3.5 h-3.5" />
                         <span>Acta PDF</span>

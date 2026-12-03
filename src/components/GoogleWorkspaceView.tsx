@@ -118,7 +118,7 @@ export function GoogleWorkspaceView({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-700">
               <div className="flex items-start gap-2.5 p-3 bg-slate-50 border border-slate-200 rounded-md">
-                <HardDrive className="w-4 h-4 text-teal-700 shrink-0 mt-0.5" />
+                <HardDrive className="w-4 h-4 text-[#3425F5] shrink-0 mt-0.5" />
                 <div>
                   <p className="font-semibold text-slate-900">Google Drive</p>
                   <p className="text-slate-500 mt-0.5">
@@ -127,7 +127,7 @@ export function GoogleWorkspaceView({
                 </div>
               </div>
               <div className="flex items-start gap-2.5 p-3 bg-slate-50 border border-slate-200 rounded-md">
-                <FileSpreadsheet className="w-4 h-4 text-teal-700 shrink-0 mt-0.5" />
+                <FileSpreadsheet className="w-4 h-4 text-[#3425F5] shrink-0 mt-0.5" />
                 <div>
                   <p className="font-semibold text-slate-900">Google Sheets</p>
                   <p className="text-slate-500 mt-0.5">
@@ -232,7 +232,7 @@ export function GoogleWorkspaceView({
             >
               <Icon
                 className={`w-4 h-4 ${
-                  active ? 'text-teal-700' : 'text-slate-500'
+                  active ? 'text-[#3425F5]' : 'text-slate-500'
                 }`}
               />
               <span>{tab.label}</span>

@@ -226,7 +226,7 @@ export function WorkspaceDocsPanel({
             type="button"
             disabled={generating !== null || !selectedEmployeeId}
             onClick={handleGenerateCertificate}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-teal-700 rounded-md hover:bg-teal-800 disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] disabled:opacity-60 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>
@@ -240,7 +240,7 @@ export function WorkspaceDocsPanel({
             type="button"
             disabled={generating !== null}
             onClick={handleGenerateMinutes}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-slate-900 rounded-md hover:bg-slate-800 disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#101B3A] rounded-md hover:bg-[#17264A] disabled:opacity-60 cursor-pointer"
           >
             <ScrollText className="w-3.5 h-3.5" />
             <span>
@@ -287,7 +287,7 @@ export function WorkspaceDocsPanel({
                     type="button"
                     onClick={() => openDoc(doc.id)}
                     className={`w-full p-3.5 text-left transition-colors cursor-pointer flex items-start gap-2.5 ${
-                      isSelected ? 'bg-teal-50/70' : 'hover:bg-slate-50'
+                      isSelected ? 'bg-[#EEF0FF]/70' : 'hover:bg-slate-50'
                     }`}
                   >
                     <FileText className="w-4 h-4 text-sky-700 shrink-0 mt-0.5" />
@@ -351,13 +351,13 @@ export function WorkspaceDocsPanel({
                     value={noteInput}
                     onChange={(e) => setNoteInput(e.target.value)}
                     placeholder="Ej. Verificado por Coordinación INAMOD..."
-                    className="flex-1 px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-600"
+                    className="flex-1 px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
                   />
                   <button
                     type="button"
                     disabled={!noteInput.trim()}
                     onClick={() => setConfirmAppendOpen(true)}
-                    className="px-4 py-2 text-xs font-medium text-white bg-teal-700 rounded-md hover:bg-teal-800 disabled:opacity-50 cursor-pointer whitespace-nowrap"
+                    className="px-4 py-2 text-xs font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] disabled:opacity-50 cursor-pointer whitespace-nowrap"
                   >
                     Agregar al Documento
                   </button>
@@ -371,7 +371,7 @@ export function WorkspaceDocsPanel({
       {/* Explicit Confirmation Modal for Appending to Existing Google Doc */}
       {confirmAppendOpen && selectedDoc && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#101B3A]/50 p-4"
           role="dialog"
           aria-modal="true"
         >
@@ -408,7 +408,7 @@ export function WorkspaceDocsPanel({
                   type="button"
                   disabled={appending}
                   onClick={handleConfirmAppend}
-                  className="px-3.5 py-2 text-xs font-medium text-white bg-teal-700 rounded-md hover:bg-teal-800 cursor-pointer disabled:opacity-60"
+                  className="px-3.5 py-2 text-xs font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer disabled:opacity-60"
                 >
                   {appending ? 'Guardando...' : 'Confirmar y Guardar'}
                 </button>

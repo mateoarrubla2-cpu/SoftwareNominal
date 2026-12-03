@@ -139,7 +139,7 @@ export function VacationsView({
             onClick={() => exportVacationsExcel(employees, vacations)}
             className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50 cursor-pointer whitespace-nowrap shrink-0"
           >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-teal-700" />
+            <FileSpreadsheet className="w-3.5 h-3.5 text-[#3425F5]" />
             <span>Excel</span>
           </button>
 
@@ -147,7 +147,7 @@ export function VacationsView({
             type="button"
             disabled={employees.length === 0}
             onClick={() => openNewModal()}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-teal-700 rounded-md hover:bg-teal-800 disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0"
           >
             <Plus className="w-4 h-4" />
             <span>Nueva Solicitud / Compensación</span>
@@ -166,7 +166,7 @@ export function VacationsView({
         </div>
         <div className="bg-white border border-slate-200 rounded-lg p-5">
           <p className="text-xs font-medium text-slate-500">Aprobadas y Compensadas</p>
-          <p className="text-2xl font-bold font-mono tabular-nums text-teal-700 mt-1.5">
+          <p className="text-2xl font-bold font-mono tabular-nums text-[#3425F5] mt-1.5">
             {approvedCount}
           </p>
           <p className="text-xs text-slate-500 mt-1">Descontadas del saldo causado</p>
@@ -247,7 +247,7 @@ export function VacationsView({
                       <td className="py-3 px-4 text-right font-mono tabular-nums font-semibold text-slate-900 whitespace-nowrap">
                         {v.businessDays}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono tabular-nums text-teal-700 whitespace-nowrap">
+                      <td className="py-3 px-4 text-right font-mono tabular-nums text-[#3425F5] whitespace-nowrap">
                         {v.compensatedAmount > 0 ? formatCOP(v.compensatedAmount) : '—'}
                       </td>
                       <td className="py-3 px-4 whitespace-nowrap">
@@ -259,7 +259,7 @@ export function VacationsView({
                             <button
                               type="button"
                               onClick={() => onUpdateVacationStatus(v.id, 'Aprobada')}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-white bg-teal-700 rounded hover:bg-teal-800 cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-white bg-[#3425F5] rounded hover:bg-[#2A1DD4] cursor-pointer"
                             >
                               <Check className="w-3.5 h-3.5" />
                               <span>Aprobar</span>
@@ -343,7 +343,7 @@ export function VacationsView({
                       <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-700 whitespace-nowrap">
                         {emp.compensatedVacationDays} d
                       </td>
-                      <td className="py-3 px-4 text-right font-mono tabular-nums font-semibold text-teal-700 whitespace-nowrap">
+                      <td className="py-3 px-4 text-right font-mono tabular-nums font-semibold text-[#3425F5] whitespace-nowrap">
                         {avail} d
                       </td>
                       <td className="py-3 px-4 text-right whitespace-nowrap">
@@ -367,7 +367,7 @@ export function VacationsView({
       {/* Modal */}
       {modalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#101B3A]/50 p-4"
           role="dialog"
           aria-modal="true"
         >
@@ -521,7 +521,7 @@ export function VacationsView({
                 <button
                   type="submit"
                   disabled={saving || estimatedDays <= 0}
-                  className="px-4 py-2 text-sm font-medium text-white bg-teal-700 rounded-md hover:bg-teal-800 cursor-pointer"
+                  className="px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer"
                 >
                   {saving ? 'Guardando...' : 'Guardar'}
                 </button>

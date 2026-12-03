@@ -67,8 +67,8 @@ interface StatCardProps {
 }
 
 const COLOR_CONFIG: Record<string, { bg: string; text: string; border: string }> = {
-  emerald: { bg: 'bg-emerald-50', text: 'text-emerald-600', border: 'border-emerald-200' },
-  teal: { bg: 'bg-teal-50', text: 'text-teal-600', border: 'border-teal-200' },
+  emerald: { bg: 'bg-[#E4F8F3]', text: 'text-[#0E9B80]', border: 'border-[#B5EDE1]' },
+  teal: { bg: 'bg-[#EEF0FF]', text: 'text-[#3425F5]', border: 'border-[#E1E6F5]' },
   blue: { bg: 'bg-blue-50', text: 'text-blue-600', border: 'border-blue-200' },
   amber: { bg: 'bg-amber-50', text: 'text-amber-600', border: 'border-amber-200' },
   rose: { bg: 'bg-rose-50', text: 'text-rose-600', border: 'border-rose-200' },

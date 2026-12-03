@@ -26,8 +26,8 @@ export function AuditLogsView({ logs }: AuditLogsViewProps) {
           </p>
         </div>
 
-        <div className="inline-flex items-center gap-2 text-xs text-teal-800 bg-teal-50 border border-teal-200 px-3 py-2 rounded-md self-start">
-          <ShieldCheck className="w-4 h-4 text-teal-700 shrink-0" />
+        <div className="inline-flex items-center gap-2 text-xs text-[#3425F5] bg-[#EEF0FF] border border-[#E1E6F5] px-3 py-2 rounded-md self-start">
+          <ShieldCheck className="w-4 h-4 text-[#3425F5] shrink-0" />
           <span>Registro inmutable · Cuentas bancarias enmascaradas en vistas</span>
         </div>
       </div>
@@ -87,7 +87,7 @@ export function AuditLogsView({ logs }: AuditLogsViewProps) {
                       <div className="font-medium text-slate-900">{log.usuario}</div>
                       <div className="font-mono text-slate-500">{log.rol}</div>
                     </td>
-                    <td className="py-3 px-4 font-mono font-semibold text-teal-700 whitespace-nowrap">
+                    <td className="py-3 px-4 font-mono font-semibold text-[#3425F5] whitespace-nowrap">
                       {log.accion}
                     </td>
                     <td className="py-3 px-4 font-mono text-slate-800 whitespace-nowrap">

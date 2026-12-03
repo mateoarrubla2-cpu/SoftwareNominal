@@ -66,7 +66,7 @@ export function CompanySettingsModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#101B3A]/50 p-4"
       role="dialog"
       aria-modal="true"
     >
@@ -180,7 +180,7 @@ export function CompanySettingsModal({
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 text-sm font-medium text-white bg-teal-700 rounded-md hover:bg-teal-800 cursor-pointer"
+              className="px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer"
             >
               {saving ? 'Guardando...' : 'Guardar Cambios'}
             </button>

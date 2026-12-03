@@ -71,7 +71,7 @@ export function ElectronicPayrollView({
           type="button"
           disabled={emittingAll || (pendingCount === 0 && rejectedCount === 0)}
           onClick={handleEmitAll}
-          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-teal-700 rounded-md hover:bg-teal-800 disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0 self-start"
+          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0 self-start"
         >
           <Send className="w-4 h-4" />
           <span>
@@ -84,7 +84,7 @@ export function ElectronicPayrollView({
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-white border border-slate-200 rounded-lg p-5">
           <p className="text-xs font-medium text-slate-500">Aprobados DIAN</p>
-          <p className="text-2xl font-bold font-mono tabular-nums text-teal-700 mt-1.5">
+          <p className="text-2xl font-bold font-mono tabular-nums text-[#3425F5] mt-1.5">
             {approvedCount}
           </p>
           <p className="text-xs text-slate-500 mt-1">Con CUNE validado</p>
@@ -172,7 +172,7 @@ export function ElectronicPayrollView({
                             <button
                               type="button"
                               onClick={() => onEmitDoc(doc.id, false)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-white bg-teal-700 rounded hover:bg-teal-800 cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-white bg-[#3425F5] rounded hover:bg-[#2A1DD4] cursor-pointer"
                             >
                               <Send className="w-3.5 h-3.5" />
                               <span>Emitir</span>
@@ -192,7 +192,7 @@ export function ElectronicPayrollView({
                           <button
                             type="button"
                             onClick={() => onEmitDoc(doc.id, false)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-white bg-slate-900 rounded hover:bg-slate-800 cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-white bg-[#101B3A] rounded hover:bg-[#17264A] cursor-pointer"
                           >
                             <RefreshCw className="w-3.5 h-3.5" />
                             <span>Reintentar</span>
@@ -211,12 +211,12 @@ export function ElectronicPayrollView({
       {/* XML Inspector Modal */}
       {inspectingDoc && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#101B3A]/50 p-4"
           role="dialog"
           aria-modal="true"
         >
           <div className="w-full max-w-3xl bg-white border border-slate-200 rounded-lg overflow-hidden">
-            <div className="flex items-center justify-between px-6 py-4 bg-slate-900 text-white">
+            <div className="flex items-center justify-between px-6 py-4 bg-[#101B3A] text-white">
               <div className="min-w-0">
                 <p className="text-xs font-mono text-slate-300">
                   XML Anexo Técnico DIAN · CUNE: {inspectingDoc.cune}
@@ -234,7 +234,7 @@ export function ElectronicPayrollView({
               </button>
             </div>
 
-            <div className="p-5 bg-slate-950 text-emerald-300 font-mono text-xs overflow-x-auto max-h-[60vh]">
+            <div className="p-5 bg-slate-950 text-[#8BE0D2] font-mono text-xs overflow-x-auto max-h-[60vh]">
               <pre className="whitespace-pre">{inspectingDoc.xmlContent}</pre>
             </div>
 
@@ -243,7 +243,7 @@ export function ElectronicPayrollView({
               <button
                 type="button"
                 onClick={() => downloadXml(inspectingDoc)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-teal-700 rounded-md hover:bg-teal-800 cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer whitespace-nowrap"
               >
                 <Download className="w-4 h-4" />
                 <span>Descargar .XML</span>

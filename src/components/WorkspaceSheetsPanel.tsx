@@ -243,7 +243,7 @@ export function WorkspaceSheetsPanel({
             type="button"
             disabled={creating}
             onClick={handleCreatePayrollSheet}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-teal-700 rounded-md hover:bg-teal-800 disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] disabled:opacity-60 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>
@@ -290,10 +290,10 @@ export function WorkspaceSheetsPanel({
                     type="button"
                     onClick={() => openSpreadsheet(sheet.id)}
                     className={`w-full p-3.5 text-left transition-colors cursor-pointer flex items-start gap-2.5 ${
-                      isSelected ? 'bg-teal-50/70' : 'hover:bg-slate-50'
+                      isSelected ? 'bg-[#EEF0FF]/70' : 'hover:bg-slate-50'
                     }`}
                   >
-                    <FileSpreadsheet className="w-4 h-4 text-teal-700 shrink-0 mt-0.5" />
+                    <FileSpreadsheet className="w-4 h-4 text-[#3425F5] shrink-0 mt-0.5" />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium text-slate-900 truncate">
                         {sheet.name}
@@ -334,7 +334,7 @@ export function WorkspaceSheetsPanel({
                         onClick={() => selectSheetTab(tab.title)}
                         className={`px-2.5 py-1 text-xs font-medium rounded border cursor-pointer ${
                           activeTabTitle === tab.title
-                            ? 'bg-teal-700 text-white border-teal-700'
+                            ? 'bg-[#3425F5] text-white border-[#3425F5]'
                             : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
                         }`}
                       >
@@ -348,7 +348,7 @@ export function WorkspaceSheetsPanel({
                   <button
                     type="button"
                     onClick={() => setConfirmOverwriteOpen(true)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-teal-800 bg-teal-50 border border-teal-200 rounded-md hover:bg-teal-100 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#3425F5] bg-[#EEF0FF] border border-[#E1E6F5] rounded-md hover:bg-[#DDE2FF] cursor-pointer"
                   >
                     <Upload className="w-3.5 h-3.5" />
                     <span>Sincronizar Nómina aquí</span>
@@ -410,7 +410,7 @@ export function WorkspaceSheetsPanel({
       {/* Confirmation Modal for Overwriting Existing Sheet Tab */}
       {confirmOverwriteOpen && selectedMeta && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#101B3A]/50 p-4"
           role="dialog"
           aria-modal="true"
         >
@@ -446,7 +446,7 @@ export function WorkspaceSheetsPanel({
                   type="button"
                   disabled={updating}
                   onClick={handleConfirmOverwriteTab}
-                  className="px-3.5 py-2 text-xs font-medium text-white bg-teal-700 rounded-md hover:bg-teal-800 cursor-pointer disabled:opacity-60"
+                  className="px-3.5 py-2 text-xs font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer disabled:opacity-60"
                 >
                   {updating ? 'Actualizando...' : 'Confirmar y Actualizar'}
                 </button>

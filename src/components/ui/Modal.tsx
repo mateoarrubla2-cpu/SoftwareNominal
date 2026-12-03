@@ -21,7 +21,7 @@ export function Modal({ isOpen, onClose, title, children, size = 'md' }: ModalPr
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
-      <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onClick={onClose} />
+      <div className="absolute inset-0 bg-[#101B3A]/60 backdrop-blur-sm transition-opacity" onClick={onClose} />
       <div
         className={`relative z-10 w-full bg-white rounded-xl shadow-xl border border-slate-200 my-8 ${sizes[size]} animate-slide-up`}
       >

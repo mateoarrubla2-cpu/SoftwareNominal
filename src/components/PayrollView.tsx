@@ -263,7 +263,7 @@ export function PayrollView({
               type="button"
               disabled={processing}
               onClick={() => handleProcess(false)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-teal-800 bg-teal-50 border border-teal-200 rounded-md hover:bg-teal-100 disabled:opacity-60 cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-[#3425F5] bg-[#EEF0FF] border border-[#E1E6F5] rounded-md hover:bg-[#DDE2FF] disabled:opacity-60 cursor-pointer whitespace-nowrap shrink-0"
             >
               <FileText className="w-4 h-4" />
               <span>Generar Desprendibles</span>
@@ -275,7 +275,7 @@ export function PayrollView({
               type="button"
               disabled={processing}
               onClick={() => handleProcess(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-teal-700 rounded-md hover:bg-teal-800 disabled:opacity-60 cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] disabled:opacity-60 cursor-pointer whitespace-nowrap shrink-0"
             >
               <CheckCheck className="w-4 h-4" />
               <span>Liquidar y Pagar</span>
@@ -318,7 +318,7 @@ export function PayrollView({
 
         <div className="bg-white border border-slate-200 rounded-lg p-5">
           <p className="text-xs font-medium text-slate-500">Seguridad Social + Parafiscales Empleador</p>
-          <p className="text-2xl font-bold font-mono tabular-nums text-teal-700 mt-1.5">
+          <p className="text-2xl font-bold font-mono tabular-nums text-[#3425F5] mt-1.5">
             {formatCOP(totalEmployerCost)}
           </p>
           <p className="text-xs text-slate-500 mt-1.5">
@@ -338,14 +338,14 @@ export function PayrollView({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Buscar por nombre, cédula o folio..."
-                className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-600"
+                className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
               />
             </div>
 
             <select
               value={deptFilter}
               onChange={(e) => setDeptFilter(e.target.value as 'Todos' | Department)}
-              className="px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
             >
               {DEPARTMENTS.map((d) => (
                 <option key={d} value={d}>
@@ -377,9 +377,9 @@ export function PayrollView({
             <button
               type="button"
               onClick={() => exportPayrollWorkbookExcel(db, period)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-teal-800 bg-teal-50 border border-teal-200 rounded-md hover:bg-teal-100 cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#3425F5] bg-[#EEF0FF] border border-[#E1E6F5] rounded-md hover:bg-[#DDE2FF] cursor-pointer whitespace-nowrap shrink-0"
             >
-              <FileSpreadsheet className="w-3.5 h-3.5 text-teal-700" />
+              <FileSpreadsheet className="w-3.5 h-3.5 text-[#3425F5]" />
               <span>Exportar Excel (.xlsx)</span>
             </button>
           </div>
@@ -434,7 +434,7 @@ export function PayrollView({
                       <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-700 whitespace-nowrap">
                         {extras > 0 ? `+${formatCOP(extras)}` : '—'}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono tabular-nums text-teal-700 whitespace-nowrap">
+                      <td className="py-3 px-4 text-right font-mono tabular-nums text-[#3425F5] whitespace-nowrap">
                         {p.benefitsTotal > 0 ? `+${formatCOP(p.benefitsTotal)}` : '—'}
                       </td>
                       <td className="py-3 px-4 text-right font-mono tabular-nums text-rose-700 whitespace-nowrap">
@@ -471,7 +471,7 @@ export function PayrollView({
                           <button
                             type="button"
                             onClick={() => exportPayslipPDF(p, db.company)}
-                            className="px-2.5 py-1.5 text-xs font-medium text-teal-700 bg-teal-50 border border-teal-200 rounded hover:bg-teal-100 cursor-pointer"
+                            className="px-2.5 py-1.5 text-xs font-medium text-[#3425F5] bg-[#EEF0FF] border border-[#E1E6F5] rounded hover:bg-[#DDE2FF] cursor-pointer"
                           >
                             PDF
                           </button>
@@ -489,7 +489,7 @@ export function PayrollView({
       {/* Colombian Overtime & Novedades Modal */}
       {editingPayslip && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 overflow-y-auto"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#101B3A]/50 p-4 overflow-y-auto"
           role="dialog"
           aria-modal="true"
         >
@@ -525,7 +525,7 @@ export function PayrollView({
                     onChange={(e) =>
                       setOvertime({ ...overtime, extraDiurna: Number(e.target.value) || 0 })
                     }
-                    className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-600"
+                    className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
                   />
                 </div>
                 <div>
@@ -539,7 +539,7 @@ export function PayrollView({
                     onChange={(e) =>
                       setOvertime({ ...overtime, extraNocturna: Number(e.target.value) || 0 })
                     }
-                    className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-600"
+                    className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
                   />
                 </div>
                 <div>
@@ -556,7 +556,7 @@ export function PayrollView({
                         extraDominicalDiurna: Number(e.target.value) || 0,
                       })
                     }
-                    className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-600"
+                    className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
                   />
                 </div>
                 <div>
@@ -573,7 +573,7 @@ export function PayrollView({
                         extraDominicalNocturna: Number(e.target.value) || 0,
                       })
                     }
-                    className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-600"
+                    className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
                   />
                 </div>
                 <div>
@@ -590,13 +590,13 @@ export function PayrollView({
                         recargoNocturno: Number(e.target.value) || 0,
                       })
                     }
-                    className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-600"
+                    className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
                   />
                 </div>
                 <div className="flex flex-col justify-end">
                   <div className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-md text-xs">
                     <span className="text-slate-500 block">Valor calculado extras:</span>
-                    <span className="font-mono font-semibold text-teal-700 text-sm">
+                    <span className="font-mono font-semibold text-[#3425F5] text-sm">
                       {formatCOP(previewOvertimeValue)}
                     </span>
                   </div>
@@ -613,7 +613,7 @@ export function PayrollView({
                     min="0"
                     value={bonusInput}
                     onChange={(e) => setBonusInput(e.target.value)}
-                    className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-600"
+                    className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
                   />
                 </div>
                 <div>
@@ -625,7 +625,7 @@ export function PayrollView({
                     min="0"
                     value={deductionInput}
                     onChange={(e) => setDeductionInput(e.target.value)}
-                    className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-600"
+                    className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
                   />
                 </div>
               </div>
@@ -641,7 +641,7 @@ export function PayrollView({
                 <button
                   type="submit"
                   disabled={savingAdj}
-                  className="px-4 py-2 text-sm font-medium text-white bg-teal-700 rounded-md hover:bg-teal-800 disabled:opacity-60 cursor-pointer"
+                  className="px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] disabled:opacity-60 cursor-pointer"
                 >
                   {savingAdj ? 'Recalculando...' : 'Aplicar y Recalcular'}
                 </button>
@@ -654,7 +654,7 @@ export function PayrollView({
       {/* New Period Modal */}
       {newPeriodModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#101B3A]/50 p-4"
           role="dialog"
           aria-modal="true"
         >
@@ -685,7 +685,7 @@ export function PayrollView({
                     setNewPeriodKey(e.target.value);
                     setPeriodError(null);
                   }}
-                  className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-600"
+                  className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
                 />
                 {periodAlreadyExists && (
                   <p className="mt-1.5 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded px-2.5 py-1.5">
@@ -701,7 +701,7 @@ export function PayrollView({
                 <select
                   value={newPeriodFreq}
                   onChange={(e) => setNewPeriodFreq(e.target.value as PayrollFrequency)}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
                 >
                   <option value="Mensual">Mensual</option>
                   <option value="Quincenal">Quincenal</option>
@@ -729,7 +729,7 @@ export function PayrollView({
                     periodAlreadyExists ||
                     !/^\d{4}-\d{2}$/.test(newPeriodKey)
                   }
-                  className="px-4 py-2 text-sm font-medium text-white bg-teal-700 rounded-md hover:bg-teal-800 disabled:opacity-60 cursor-pointer"
+                  className="px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] disabled:opacity-60 cursor-pointer"
                 >
                   {creatingPeriod ? 'Creando...' : 'Crear Período'}
                 </button>

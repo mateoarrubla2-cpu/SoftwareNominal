@@ -280,7 +280,7 @@ export function EmployeesView({
           <button
           type="button"
           onClick={openNewModal}
-          className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-teal-700 rounded-md hover:bg-teal-800 cursor-pointer whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer whitespace-nowrap shrink-0"
         >
           <Plus className="w-4 h-4" />
           <span>Nuevo Trabajador</span>
@@ -320,11 +320,11 @@ export function EmployeesView({
                 setImportMessage(null);
               }
             }}
-            className={`flex min-h-44 flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-6 text-center transition-colors sm:min-h-48 ${isImportDropTarget ? 'border-teal-700 bg-teal-50' : 'border-slate-300 bg-slate-50/70 hover:border-teal-500 hover:bg-teal-50/50'}`}
+            className={`flex min-h-44 flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-6 text-center transition-colors sm:min-h-48 ${isImportDropTarget ? 'border-[#3425F5] bg-[#EEF0FF]' : 'border-slate-300 bg-slate-50/70 hover:border-[#3425F5] hover:bg-[#EEF0FF]/50'}`}
           >
             {importFile ? (
               <>
-                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800">
+                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-[#C9F5EA] text-[#0A7A63]">
                   <FileSpreadsheet className="h-6 w-6" aria-hidden="true" />
                 </div>
                 <p className="max-w-full break-all text-sm font-semibold text-slate-900">{importFile.name}</p>
@@ -341,7 +341,7 @@ export function EmployeesView({
                     type="button"
                     onClick={() => void handleExcelImport(importFile)}
                     disabled={importing}
-                    className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-teal-800 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-900 disabled:cursor-wait disabled:opacity-60"
+                    className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#3425F5] px-4 py-2 text-sm font-semibold text-white hover:bg-[#2A1DD4] disabled:cursor-wait disabled:opacity-60"
                   >
                     <Upload className="h-4 w-4" aria-hidden="true" />
                     {importing ? 'Importando…' : 'Importar trabajadores'}
@@ -359,7 +359,7 @@ export function EmployeesView({
               </>
             ) : (
               <>
-                <div className={`mb-3 flex h-12 w-12 items-center justify-center rounded-xl ${isImportDropTarget ? 'bg-teal-700 text-white' : 'bg-white text-teal-800 shadow-sm ring-1 ring-slate-200'}`}>
+                <div className={`mb-3 flex h-12 w-12 items-center justify-center rounded-xl ${isImportDropTarget ? 'bg-[#3425F5] text-white' : 'bg-white text-[#3425F5] shadow-sm ring-1 ring-slate-200'}`}>
                   <FileUp className="h-6 w-6" aria-hidden="true" />
                 </div>
                 <p className="text-base font-semibold text-slate-900">{isImportDropTarget ? 'Suelta la hoja de cálculo aquí' : 'Arrastra tu archivo aquí'}</p>
@@ -395,14 +395,14 @@ export function EmployeesView({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar por nombre, cédula o cargo..."
-              className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
             />
           </div>
 
           <select
             value={deptFilter}
             onChange={(e) => setDeptFilter(e.target.value as 'Todos' | Department)}
-            className="px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"
+            className="px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
           >
             <option value="Todos">Todas las áreas</option>
             {DEPARTMENTS.map((d) => (
@@ -465,7 +465,7 @@ export function EmployeesView({
                         </div>
                         {(emp.ciiuCode || emp.ciiuActivity) && (
                           <div className="mt-1 max-w-md text-xs leading-5 text-slate-600">
-                            {emp.ciiuCode && <span className="font-mono font-semibold text-teal-800">CIIU {emp.ciiuCode}</span>}
+                            {emp.ciiuCode && <span className="font-mono font-semibold text-[#3425F5]">CIIU {emp.ciiuCode}</span>}
                             {emp.ciiuCode && emp.ciiuActivity && <span aria-hidden="true"> · </span>}
                             {emp.ciiuActivity && <span>{emp.ciiuActivity}</span>}
                           </div>
@@ -488,7 +488,7 @@ export function EmployeesView({
                           {emp.bankName} {maskBankAccount(emp.bankAccountNumber)}
                         </div>
                       </td>
-                      <td className="py-3 px-4 text-right font-mono tabular-nums font-medium text-teal-700 whitespace-nowrap">
+                      <td className="py-3 px-4 text-right font-mono tabular-nums font-medium text-[#3425F5] whitespace-nowrap">
                         {avail} d
                       </td>
                       <td className="py-3 px-4 whitespace-nowrap">
@@ -526,7 +526,7 @@ export function EmployeesView({
       {/* Modal */}
       {modalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 overflow-y-auto"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#101B3A]/50 p-4 overflow-y-auto"
           role="dialog"
           aria-modal="true"
         >
@@ -773,7 +773,7 @@ export function EmployeesView({
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 text-sm font-medium text-white bg-teal-700 rounded-md hover:bg-teal-800 cursor-pointer"
+                  className="px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer"
                 >
                   {saving ? 'Guardando...' : 'Guardar Trabajador'}
                 </button>

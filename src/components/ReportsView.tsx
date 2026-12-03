@@ -68,7 +68,7 @@ export function ReportsView({
           <button
             type="button"
             onClick={onOpenGoogleDrive}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-teal-800 bg-teal-50 border border-teal-200 rounded-md hover:bg-teal-100 cursor-pointer whitespace-nowrap self-start"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#3425F5] bg-[#EEF0FF] border border-[#E1E6F5] rounded-md hover:bg-[#DDE2FF] cursor-pointer whitespace-nowrap self-start"
           >
             <HardDrive className="w-4 h-4" />
             <span>Google Workspace (Drive / Sheets)</span>
@@ -80,7 +80,7 @@ export function ReportsView({
         <div className="bg-white border border-slate-200 rounded-lg p-5 flex flex-col justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-              <FileSpreadsheet className="w-4 h-4 text-teal-700 shrink-0" />
+              <FileSpreadsheet className="w-4 h-4 text-[#3425F5] shrink-0" />
               <span>Libro Integral de Nómina (Excel .xlsx)</span>
             </div>
             <p className="text-sm text-slate-600 mt-1.5">
@@ -92,7 +92,7 @@ export function ReportsView({
             <button
               type="button"
               onClick={() => exportPayrollWorkbookExcel(db, period)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-teal-700 rounded-md hover:bg-teal-800 cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer whitespace-nowrap"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Descargar Excel</span>
@@ -115,7 +115,7 @@ export function ReportsView({
             <button
               type="button"
               onClick={() => exportPayrollReportPDF(period, db.company)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-slate-900 rounded-md hover:bg-slate-800 cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#101B3A] rounded-md hover:bg-[#17264A] cursor-pointer whitespace-nowrap"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Descargar PDF</span>
@@ -137,7 +137,7 @@ export function ReportsView({
             <button
               type="button"
               onClick={() => exportAllPayslipsPDF(period, db.company)}
-              className="px-3 py-1.5 text-xs font-medium text-white bg-slate-900 rounded hover:bg-slate-800 cursor-pointer"
+              className="px-3 py-1.5 text-xs font-medium text-white bg-[#101B3A] rounded hover:bg-[#17264A] cursor-pointer"
             >
               Desprendibles PDF
             </button>
@@ -154,7 +154,7 @@ export function ReportsView({
         <div className="bg-white border border-slate-200 rounded-lg p-5 flex flex-col justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-              <FileSpreadsheet className="w-4 h-4 text-teal-700 shrink-0" />
+              <FileSpreadsheet className="w-4 h-4 text-[#3425F5] shrink-0" />
               <span>Vacaciones y Beneficios Adicionales</span>
             </div>
             <p className="text-sm text-slate-600 mt-1.5">
@@ -172,7 +172,7 @@ export function ReportsView({
             <button
               type="button"
               onClick={() => exportVacationsExcel(db.employees, db.vacations)}
-              className="px-3 py-1.5 text-xs font-medium text-teal-800 bg-teal-50 border border-teal-200 rounded hover:bg-teal-100 cursor-pointer"
+              className="px-3 py-1.5 text-xs font-medium text-[#3425F5] bg-[#EEF0FF] border border-[#E1E6F5] rounded hover:bg-[#DDE2FF] cursor-pointer"
             >
               Vacaciones Excel
             </button>
@@ -186,7 +186,7 @@ export function ReportsView({
             <button
               type="button"
               onClick={() => exportBenefitsExcel(db.benefits, db.employees)}
-              className="px-3 py-1.5 text-xs font-medium text-teal-800 bg-teal-50 border border-teal-200 rounded hover:bg-teal-100 cursor-pointer"
+              className="px-3 py-1.5 text-xs font-medium text-[#3425F5] bg-[#EEF0FF] border border-[#E1E6F5] rounded hover:bg-[#DDE2FF] cursor-pointer"
             >
               Beneficios Excel
             </button>

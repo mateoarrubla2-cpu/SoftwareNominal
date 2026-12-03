@@ -167,7 +167,7 @@ export function EventualitiesView({
         <button
           type="button"
           onClick={openNewModal}
-          className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-teal-700 rounded-md hover:bg-teal-800 cursor-pointer whitespace-nowrap shrink-0 self-start"
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer whitespace-nowrap shrink-0 self-start"
         >
           <Plus className="w-4 h-4" />
           <span>Registrar Eventualidad</span>
@@ -192,7 +192,7 @@ export function EventualitiesView({
         </div>
         <div className="bg-white border border-slate-200 rounded-lg p-5">
           <p className="text-xs font-medium text-slate-500">Bonificaciones por Eventualidad</p>
-          <p className="text-2xl font-bold font-mono tabular-nums text-teal-700 mt-1.5">
+          <p className="text-2xl font-bold font-mono tabular-nums text-[#3425F5] mt-1.5">
             +{formatCOP(totalBonuses)}
           </p>
           <p className="text-xs text-slate-500 mt-1">Sumadas automáticamente a nómina</p>
@@ -216,7 +216,7 @@ export function EventualitiesView({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar por trabajador o tipo..."
-              className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
             />
           </div>
 
@@ -295,7 +295,7 @@ export function EventualitiesView({
                             className={
                               ev.payrollImpact === 'Descuento'
                                 ? 'text-rose-700 font-medium'
-                                : 'text-teal-700 font-medium'
+                                : 'text-[#3425F5] font-medium'
                             }
                           >
                             {ev.payrollImpact === 'Descuento' ? '-' : '+'}
@@ -314,7 +314,7 @@ export function EventualitiesView({
                             <button
                               type="button"
                               onClick={() => onUpdateStatus(ev.id, 'Aplicada en Nómina')}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-teal-700 bg-teal-50 border border-teal-200 rounded hover:bg-teal-100 cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#3425F5] bg-[#EEF0FF] border border-[#E1E6F5] rounded hover:bg-[#DDE2FF] cursor-pointer"
                             >
                               <Check className="w-3.5 h-3.5" />
                               <span>Aplicar</span>
@@ -351,7 +351,7 @@ export function EventualitiesView({
       {/* Modal */}
       {modalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 overflow-y-auto"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#101B3A]/50 p-4 overflow-y-auto"
           role="dialog"
           aria-modal="true"
         >
@@ -510,7 +510,7 @@ export function EventualitiesView({
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 text-sm font-medium text-white bg-teal-700 rounded-md hover:bg-teal-800 cursor-pointer"
+                  className="px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer"
                 >
                   {saving ? 'Guardando...' : 'Guardar Eventualidad'}
                 </button>

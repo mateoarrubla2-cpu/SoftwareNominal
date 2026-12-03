@@ -182,7 +182,7 @@ export function SocialBenefitsView({
             </div>
             <div className="bg-white border border-slate-200 rounded-lg p-5">
               <p className="text-xs font-medium text-slate-500">Cesantías Acumuladas ({legislation.year})</p>
-              <p className="text-2xl font-bold font-mono tabular-nums text-teal-700 mt-1.5">
+              <p className="text-2xl font-bold font-mono tabular-nums text-[#3425F5] mt-1.5">
                 {formatCOP(totalCesantias)}
               </p>
               <p className="text-xs text-slate-500 mt-1">
@@ -273,7 +273,7 @@ export function SocialBenefitsView({
                         <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-600 whitespace-nowrap">
                           {c.daysYear} d
                         </td>
-                        <td className="py-3 px-4 text-right font-mono tabular-nums font-medium text-teal-700 whitespace-nowrap">
+                        <td className="py-3 px-4 text-right font-mono tabular-nums font-medium text-[#3425F5] whitespace-nowrap">
                           {formatCOP(c.cesantias)}
                         </td>
                         <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-700 whitespace-nowrap">
@@ -310,13 +310,13 @@ export function SocialBenefitsView({
               onClick={() => exportBenefitsExcel(benefits, employees)}
               className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50 cursor-pointer"
             >
-              <FileSpreadsheet className="w-3.5 h-3.5 text-teal-700" />
+              <FileSpreadsheet className="w-3.5 h-3.5 text-[#3425F5]" />
               <span>Excel</span>
             </button>
             <button
               type="button"
               onClick={openNewBenefit}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-teal-700 rounded-md hover:bg-teal-800 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Nuevo Beneficio</span>
@@ -402,7 +402,7 @@ export function SocialBenefitsView({
 
       {/* Edit Benefit Modal */}
       {editModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4" role="dialog" aria-modal="true">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#101B3A]/50 p-4" role="dialog" aria-modal="true">
           <div className="w-full max-w-md bg-white border border-slate-200 rounded-lg overflow-hidden">
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
               <h2 className="text-base font-semibold text-slate-900">
@@ -424,7 +424,7 @@ export function SocialBenefitsView({
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-600"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
@@ -492,7 +492,7 @@ export function SocialBenefitsView({
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 text-sm font-medium text-white bg-teal-700 rounded-md hover:bg-teal-800 cursor-pointer"
+                  className="px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer"
                 >
                   {saving ? 'Guardando...' : 'Guardar'}
                 </button>
@@ -504,7 +504,7 @@ export function SocialBenefitsView({
 
       {/* Assign Employees Modal */}
       {assigningBenefit && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4" role="dialog" aria-modal="true">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#101B3A]/50 p-4" role="dialog" aria-modal="true">
           <div className="w-full max-w-lg bg-white border border-slate-200 rounded-lg overflow-hidden">
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
               <div>
@@ -551,7 +551,7 @@ export function SocialBenefitsView({
               <button
                 type="button"
                 onClick={() => setAssigningBenefit(null)}
-                className="px-4 py-2 text-sm font-medium text-white bg-slate-900 rounded-md cursor-pointer"
+                className="px-4 py-2 text-sm font-medium text-white bg-[#101B3A] rounded-md cursor-pointer"
               >
                 Listo
               </button>

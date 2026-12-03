@@ -14,7 +14,7 @@ export function StatusIndicator({ status }: StatusIndicatorProps) {
     case 'Sí aplica':
     case 'Aplicada en Nómina':
       return (
-        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-teal-700 whitespace-nowrap">
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#3425F5] whitespace-nowrap">
           <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
           <span>{status}</span>
         </span>

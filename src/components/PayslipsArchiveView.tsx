@@ -52,13 +52,13 @@ export function PayslipsArchiveView({
             onClick={() => exportPayrollWorkbookExcel(db, period)}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50 cursor-pointer whitespace-nowrap"
           >
-            <FileSpreadsheet className="w-4 h-4 text-teal-700" />
+            <FileSpreadsheet className="w-4 h-4 text-[#3425F5]" />
             <span>Exportar Excel</span>
           </button>
           <button
             type="button"
             onClick={() => exportAllPayslipsPDF(period, db.company)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-teal-700 rounded-md hover:bg-teal-800 cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer whitespace-nowrap"
           >
             <Download className="w-4 h-4" />
             <span>Descargar Todos en PDF</span>
@@ -75,7 +75,7 @@ export function PayslipsArchiveView({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar por folio o trabajador..."
-              className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
             />
           </div>
 
@@ -157,7 +157,7 @@ export function PayslipsArchiveView({
                           <button
                             type="button"
                             onClick={() => onMarkPayslipPaid(period.periodKey, p.id)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-teal-700 bg-white border border-teal-300 rounded hover:bg-teal-50 cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#3425F5] bg-white border border-[#E1E6F5] rounded hover:bg-[#EEF0FF] cursor-pointer"
                           >
                             <Check className="w-3.5 h-3.5" />
                             <span>Pagar</span>
@@ -174,7 +174,7 @@ export function PayslipsArchiveView({
                         <button
                           type="button"
                           onClick={() => exportPayslipPDF(p, db.company)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-white bg-slate-900 rounded hover:bg-slate-800 cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-white bg-[#101B3A] rounded hover:bg-[#17264A] cursor-pointer"
                         >
                           <Download className="w-3.5 h-3.5" />
                           <span>PDF</span>

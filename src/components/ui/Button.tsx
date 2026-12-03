@@ -22,11 +22,11 @@ export function Button({
   ...props
 }: ButtonProps) {
   const variants = {
-    primary: 'bg-emerald-700 text-white hover:bg-emerald-800 focus:ring-emerald-500',
+    primary: 'bg-[#3425F5] text-white hover:bg-[#2A1DD4] focus:ring-[#3425F5]',
     secondary: 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 hover:text-slate-900 focus:ring-slate-500',
     ghost: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus:ring-slate-500',
     danger: 'bg-red-50 text-red-700 hover:bg-red-100 hover:text-red-900 focus:ring-red-500',
-    success: 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 hover:text-emerald-900 focus:ring-emerald-500',
+    success: 'bg-[#E4F8F3] text-[#0E9B80] hover:bg-[#C9F5EA] hover:text-[#0A7A63] focus:ring-[#3425F5]',
   };
 
   const sizes = {

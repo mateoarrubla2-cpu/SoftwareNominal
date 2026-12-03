@@ -22,7 +22,7 @@ export function Input({ label, error, leftIcon, className = '', ...props }: Inpu
         )}
         <input
           {...props}
-          className={`block w-full pl-10 pr-4 py-2.5 text-sm bg-white border rounded-md text-slate-900 placeholder-slate-400 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 ${
+          className={`block w-full pl-10 pr-4 py-2.5 text-sm bg-white border rounded-md text-slate-900 placeholder-slate-400 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#3425F5] focus:border-[#18B99B] ${
             error ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-slate-200'
           } ${className}`}
         />

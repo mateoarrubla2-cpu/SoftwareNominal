@@ -8,9 +8,9 @@ import { GoogleSignInButton } from '../components/GoogleSignInButton.tsx';
 import { explainGoogleAuthError, googleIdentitySignIn } from '../lib/googleAuth.ts';
 
 const demoCredentials = [
-  { role: 'Administrador', email: 'admin@inamoc.edu.co', password: 'admin123', color: 'bg-emerald-700' },
-  { role: 'Instructor', email: 'alejandro.restrepo@misena.edu.co', password: 'inst123', color: 'bg-blue-700' },
-  { role: 'Estudiante SENA', email: 'laura.gomez@soy.sena.edu.co', password: 'est123', color: 'bg-amber-700' },
+  { role: 'Administrador', email: 'admin@inamoc.edu.co', password: 'admin123', color: 'bg-[#3425F5]' },
+  { role: 'Instructor', email: 'alejandro.restrepo@misena.edu.co', password: 'inst123', color: 'bg-[#3425F5]' },
+  { role: 'Estudiante SENA', email: 'laura.gomez@soy.sena.edu.co', password: 'est123', color: 'bg-[#3425F5]' },
 ];
 
 type LoginMode = 'login' | 'register';
@@ -79,7 +79,7 @@ export function Login() {
       <div className="w-full max-w-lg">
         <div className="mb-7 flex flex-col items-center text-center">
           <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <Building2 className="h-7 w-7 text-emerald-800" aria-hidden="true" />
+            <Building2 className="h-7 w-7 text-[#0A7A63]" aria-hidden="true" />
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-950">INAMOC Nómina</h1>
           <p className="mt-1 text-base text-slate-700">Acceso SENA y espacio independiente para personas naturales</p>
@@ -92,8 +92,8 @@ export function Login() {
               <button type="button" role="tab" aria-selected={mode === 'register'} onClick={() => changeMode('register')} className={`min-h-11 rounded-lg px-3 text-sm font-semibold ${mode === 'register' ? 'bg-white text-slate-950 shadow-sm' : 'text-slate-700 hover:text-slate-950'}`}>Crear cuenta personal</button>
             </div>
 
-            <div className="mb-5 flex items-start gap-3 rounded-xl border border-teal-200 bg-teal-50/70 p-3.5">
-              {mode === 'register' ? <UserRound className="mt-0.5 h-5 w-5 shrink-0 text-teal-800" /> : <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-teal-800" />}
+            <div className="mb-5 flex items-start gap-3 rounded-xl border border-[#E1E6F5] bg-[#EEF0FF]/70 p-3.5">
+              {mode === 'register' ? <UserRound className="mt-0.5 h-5 w-5 shrink-0 text-[#3425F5]" /> : <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#3425F5]" />}
               <div>
                 <p className="text-sm font-semibold text-slate-900">{mode === 'register' ? 'Acceso para cualquier persona natural' : 'Usa correo institucional o personal'}</p>
                 <p className="mt-0.5 text-sm leading-5 text-slate-700">{mode === 'register' ? 'Tu cuenta tendrá un espacio de nómina privado e independiente. No necesitas correo SENA.' : 'Las personas naturales pueden iniciar con su correo personal; las cuentas SENA conservan sus espacios y permisos.'}</p>

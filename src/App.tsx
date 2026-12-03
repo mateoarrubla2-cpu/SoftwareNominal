@@ -347,7 +347,7 @@ export default function App() {
 
   const activeTabLabel =
     activeTab === 'admin-sena'
-      ? 'Panel Administrador SENA'
+      ? 'Panel Informativo'
       : activeTab === 'instructor-fichas'
         ? 'Mis Fichas y Estudiantes'
         : PAYROLL_NAV.find((i) => i.id === activeTab)?.label ?? 'Pagas y Nómina';
@@ -370,7 +370,7 @@ export default function App() {
 
   const navItems = [
     ...(role === 'ADMINISTRADOR'
-      ? [{ id: 'admin-sena', label: 'Panel Administrador SENA', icon: Layers }]
+      ? [{ id: 'admin-sena', label: 'Panel Informativo', icon: Layers }]
       : []),
     ...(role === 'INSTRUCTOR'
       ? [{ id: 'instructor-fichas', label: 'Mis Fichas y Estudiantes', icon: GraduationCap }]
@@ -387,7 +387,7 @@ export default function App() {
     >
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 z-40 bg-slate-900/40 lg:hidden"
+          className="fixed inset-0 z-40 bg-[#101B3A]/40 lg:hidden"
           onClick={() => setMobileMenuOpen(false)}
         />
       )}
@@ -852,7 +852,7 @@ export default function App() {
       {toastMessage && (
         <div
           role="status"
-          className="fixed bottom-5 right-5 z-50 px-4 py-2.5 bg-slate-900 text-white text-sm font-medium rounded-md shadow-lg border border-slate-700"
+          className="fixed bottom-5 right-5 z-50 px-4 py-2.5 bg-[#101B3A] text-white text-sm font-medium rounded-md shadow-lg border border-slate-700"
         >
           {toastMessage}
         </div>

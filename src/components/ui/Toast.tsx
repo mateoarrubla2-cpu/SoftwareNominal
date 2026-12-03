@@ -7,7 +7,7 @@ interface ToastProps {
 }
 
 const typeConfig = {
-  success: { bg: 'bg-emerald-50', text: 'text-emerald-900', border: 'border-emerald-200', iconColor: 'text-emerald-600' },
+  success: { bg: 'bg-[#E4F8F3]', text: 'text-[#0A7A63]', border: 'border-[#B5EDE1]', iconColor: 'text-[#0E9B80]' },
   error: { bg: 'bg-red-50', text: 'text-red-900', border: 'border-red-200', iconColor: 'text-red-600' },
   info: { bg: 'bg-blue-50', text: 'text-blue-900', border: 'border-blue-200', iconColor: 'text-blue-600' },
 };

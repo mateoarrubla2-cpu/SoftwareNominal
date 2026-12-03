@@ -21,13 +21,13 @@ export function PayslipPreviewModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#101B3A]/50 p-4 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="payslip-modal-title"
     >
       <div className="w-full max-w-2xl bg-white border border-slate-200 rounded-lg overflow-hidden my-auto">
-        <div className="flex items-center justify-between gap-4 px-6 py-4 bg-slate-900 text-white">
+        <div className="flex items-center justify-between gap-4 px-6 py-4 bg-[#101B3A] text-white">
           <div className="min-w-0">
             <p className="text-xs text-slate-300 font-mono tabular-nums">
               Desprendible de Pago · {payslip.receiptNumber} · {payslip.frequency}
@@ -42,7 +42,7 @@ export function PayslipPreviewModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 text-slate-300 hover:text-white rounded-md hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-2 text-slate-300 hover:text-white rounded-md hover:bg-[#17264A] transition-colors cursor-pointer"
             aria-label="Cerrar vista previa"
           >
             <X className="w-4 h-4" />
@@ -221,7 +221,7 @@ export function PayslipPreviewModal({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4 bg-slate-900 text-white rounded-lg">
+          <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4 bg-[#101B3A] text-white rounded-lg">
             <div>
               <p className="text-xs text-slate-300">Neto Líquido a Pagar</p>
               <p className="text-xs text-slate-400 mt-0.5">
@@ -239,7 +239,7 @@ export function PayslipPreviewModal({
             <button
               type="button"
               onClick={() => onMarkPaid(payslip)}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-teal-700 bg-white border border-teal-300 rounded-md hover:bg-teal-50 cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-[#3425F5] bg-white border border-[#E1E6F5] rounded-md hover:bg-[#EEF0FF] cursor-pointer whitespace-nowrap"
             >
               <Check className="w-4 h-4" />
               <span>Marcar Pagado</span>
@@ -248,7 +248,7 @@ export function PayslipPreviewModal({
           <button
             type="button"
             onClick={() => exportPayslipPDF(payslip, company)}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-teal-700 rounded-md hover:bg-teal-800 cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer whitespace-nowrap"
           >
             <Download className="w-4 h-4" />
             <span>Descargar Desprendible PDF</span>

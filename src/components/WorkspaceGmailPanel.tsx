@@ -239,7 +239,7 @@ export function WorkspaceGmailPanel({
         {/* Left: Send Payslip / Notification Composer */}
         <div className="xl:col-span-6 bg-white border border-slate-200 rounded-lg p-5 space-y-4">
           <div className="flex items-center gap-2 pb-3 border-b border-slate-200">
-            <Mail className="w-4 h-4 text-teal-700" />
+            <Mail className="w-4 h-4 text-[#3425F5]" />
             <h2 className="text-base font-semibold text-slate-900">
               Enviar Desprendible o Notificación por Gmail
             </h2>
@@ -345,7 +345,7 @@ export function WorkspaceGmailPanel({
                 type="button"
                 disabled={busy || !toEmail.trim() || !subject.trim()}
                 onClick={() => setConfirmSendOpen(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-teal-700 rounded-md hover:bg-teal-800 cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer disabled:opacity-50"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>Enviar por Gmail</span>
@@ -387,7 +387,7 @@ export function WorkspaceGmailPanel({
                   if (e.key === 'Enter') loadMessages();
                 }}
                 placeholder="Buscar correos (ej. nómina, desprendible, from:...) y presionar Enter"
-                className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-600"
+                className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
               />
             </div>
           </div>
@@ -408,7 +408,7 @@ export function WorkspaceGmailPanel({
                   <div
                     key={msg.id}
                     className={`p-3.5 transition-colors ${
-                      isSelected ? 'bg-teal-50/50' : 'hover:bg-slate-50'
+                      isSelected ? 'bg-[#EEF0FF]/50' : 'hover:bg-slate-50'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3">
@@ -450,7 +450,7 @@ export function WorkspaceGmailPanel({
       {/* Explicit Confirmation Modal Before Sending Email */}
       {confirmSendOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#101B3A]/50 p-4"
           role="dialog"
           aria-modal="true"
         >
@@ -481,7 +481,7 @@ export function WorkspaceGmailPanel({
                   <strong className="text-slate-900">{subject}</strong>
                 </p>
                 {attachmentChoice !== 'none' && (
-                  <p className="inline-flex items-center gap-1 text-teal-800 font-medium pt-1">
+                  <p className="inline-flex items-center gap-1 text-[#3425F5] font-medium pt-1">
                     <FileText className="w-3.5 h-3.5" />
                     <span>
                       Adjunto:{' '}
@@ -504,7 +504,7 @@ export function WorkspaceGmailPanel({
                   type="button"
                   disabled={busy}
                   onClick={handleConfirmSend}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-teal-700 rounded-md hover:bg-teal-800 cursor-pointer disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer disabled:opacity-60"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>{busy ? 'Enviando...' : 'Confirmar y Enviar'}</span>
@@ -518,7 +518,7 @@ export function WorkspaceGmailPanel({
       {/* Explicit Confirmation Modal Before Trashing Email */}
       {confirmTrashMsg && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#101B3A]/50 p-4"
           role="dialog"
           aria-modal="true"
         >

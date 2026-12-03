@@ -50,9 +50,9 @@ function getCategoryStyles(cat: CalendarEventCategory): {
   switch (cat) {
     case 'pago':
       return {
-        bg: 'bg-teal-50',
-        text: 'text-teal-800',
-        border: 'border-teal-200',
+        bg: 'bg-[#EEF0FF]',
+        text: 'text-[#3425F5]',
+        border: 'border-[#E1E6F5]',
         label: 'Pagos de Nómina',
       };
     case 'vacaciones':
@@ -179,7 +179,7 @@ export function CalendarView({
             onClick={() => jumpToMonth(2026, 9)}
             className={`px-3 py-1.5 text-xs font-medium rounded-md border cursor-pointer ${
               year === 2026 && month === 9
-                ? 'bg-slate-900 text-white border-slate-900'
+                ? 'bg-[#101B3A] text-white border-slate-900'
                 : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
             }`}
           >
@@ -190,7 +190,7 @@ export function CalendarView({
             onClick={() => jumpToMonth(2026, 10)}
             className={`px-3 py-1.5 text-xs font-medium rounded-md border cursor-pointer ${
               year === 2026 && month === 10
-                ? 'bg-slate-900 text-white border-slate-900'
+                ? 'bg-[#101B3A] text-white border-slate-900'
                 : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
             }`}
           >
@@ -201,7 +201,7 @@ export function CalendarView({
             onClick={() => jumpToMonth(2026, 11)}
             className={`px-3 py-1.5 text-xs font-medium rounded-md border cursor-pointer ${
               year === 2026 && month === 11
-                ? 'bg-slate-900 text-white border-slate-900'
+                ? 'bg-[#101B3A] text-white border-slate-900'
                 : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
             }`}
           >
@@ -299,7 +299,7 @@ export function CalendarView({
                   onClick={() => setSelectedDate(dateKey)}
                   className={`min-h-24 p-1.5 text-left align-top flex flex-col gap-1 transition-colors cursor-pointer ${
                     isSelected
-                      ? 'bg-teal-50/40 ring-2 ring-inset ring-teal-600'
+                      ? 'bg-[#EEF0FF]/40 ring-2 ring-inset ring-[#3425F5]'
                       : 'hover:bg-slate-50'
                   }`}
                 >
@@ -307,9 +307,9 @@ export function CalendarView({
                     <span
                       className={`font-mono text-xs tabular-nums px-1.5 py-0.5 rounded ${
                         isToday
-                          ? 'bg-slate-900 text-white font-semibold'
+                          ? 'bg-[#101B3A] text-white font-semibold'
                           : isSelected
-                            ? 'text-teal-800 font-bold'
+                            ? 'text-[#3425F5] font-bold'
                             : 'text-slate-700'
                       }`}
                     >
@@ -360,7 +360,7 @@ export function CalendarView({
               <button
                 type="button"
                 onClick={() => onQuickAddEventuality(selectedDate)}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-teal-800 bg-teal-50 border border-teal-200 rounded-md hover:bg-teal-100 cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#3425F5] bg-[#EEF0FF] border border-[#E1E6F5] rounded-md hover:bg-[#DDE2FF] cursor-pointer whitespace-nowrap"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Eventualidad</span>
@@ -400,7 +400,7 @@ export function CalendarView({
                       </p>
                       <p className="text-xs text-slate-600">{ev.subtitle}</p>
                       {ev.amount !== undefined && ev.amount > 0 && (
-                        <p className="text-xs font-mono font-semibold text-teal-700 pt-0.5">
+                        <p className="text-xs font-mono font-semibold text-[#3425F5] pt-0.5">
                           Importe: {formatCOP(ev.amount)}
                         </p>
                       )}

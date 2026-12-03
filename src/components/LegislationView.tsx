@@ -117,7 +117,7 @@ export function LegislationView({
                 required
                 value={smmlv}
                 onChange={(e) => setSmmlv(e.target.value)}
-                className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-600"
+                className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
               />
               <p className="text-xs text-slate-500 mt-1 font-mono">
                 Tope 2 SMMLV: {formatCOP((Number(smmlv) || 0) * 2)}
@@ -133,7 +133,7 @@ export function LegislationView({
                 required
                 value={auxilio}
                 onChange={(e) => setAuxilio(e.target.value)}
-                className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-600"
+                className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
               />
               <p className="text-xs text-slate-500 mt-1">
                 Aplica automáticamente si salario ≤ 2 SMMLV
@@ -149,7 +149,7 @@ export function LegislationView({
                 required
                 value={uvt}
                 onChange={(e) => setUvt(e.target.value)}
-                className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-600"
+                className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
               />
               <p className="text-xs text-slate-500 mt-1 font-mono">
                 Base exenta Retefuente (95 UVT): {formatCOP((Number(uvt) || 0) * 95)}
@@ -299,7 +299,7 @@ export function LegislationView({
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-teal-700 rounded-md hover:bg-teal-800 disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] disabled:opacity-60 cursor-pointer"
           >
             <Save className="w-4 h-4" />
             <span>

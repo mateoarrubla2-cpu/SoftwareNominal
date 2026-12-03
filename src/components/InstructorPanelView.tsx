@@ -234,7 +234,7 @@ export function InstructorPanelView({
         <button
           type="button"
           onClick={openNewFichaModal}
-          className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-teal-700 rounded-md hover:bg-teal-800 cursor-pointer whitespace-nowrap self-start shrink-0"
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer whitespace-nowrap self-start shrink-0"
         >
           <FolderPlus className="w-4 h-4" />
           <span>Crear Nueva Ficha / Panel</span>
@@ -245,7 +245,7 @@ export function InstructorPanelView({
       <div className="bg-white border border-slate-200 rounded-lg p-5 space-y-4">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Layers className="w-4 h-4 text-teal-700" />
+            <Layers className="w-4 h-4 text-[#3425F5]" />
             <h2 className="text-base font-semibold text-slate-900">
               Mis Fichas y Clases ({fichas.length})
             </h2>
@@ -263,7 +263,7 @@ export function InstructorPanelView({
             <button
               type="button"
               onClick={openNewFichaModal}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-teal-700 rounded-md hover:bg-teal-800 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Crear Primera Ficha</span>
@@ -281,7 +281,7 @@ export function InstructorPanelView({
                   onClick={() => onSelectFicha(f.id)}
                   className={`p-4 rounded-lg border transition-colors cursor-pointer flex flex-col justify-between gap-3 ${
                     isSelected
-                      ? 'border-teal-600 bg-teal-50/40'
+                      ? 'border-[#3425F5] bg-[#EEF0FF]/40'
                       : 'border-slate-200 bg-white hover:bg-slate-50'
                   }`}
                 >
@@ -334,7 +334,7 @@ export function InstructorPanelView({
                         e.stopPropagation();
                         onOpenFichaPayrollPanel(f.id);
                       }}
-                      className="font-medium text-teal-800 hover:text-teal-950 cursor-pointer"
+                      className="font-medium text-[#3425F5] hover:text-[#3425F5] cursor-pointer"
                     >
                       Abrir Nómina →
                     </button>
@@ -366,9 +366,9 @@ export function InstructorPanelView({
             <div className="bg-white border border-slate-200 rounded-lg p-5">
               <div className="flex items-center justify-between text-xs font-medium text-slate-500">
                 <span>Trabajadores (Panel Ficha)</span>
-                <Briefcase className="w-4 h-4 text-teal-700" />
+                <Briefcase className="w-4 h-4 text-[#3425F5]" />
               </div>
-              <p className="text-2xl font-bold font-mono tabular-nums text-teal-700 mt-1.5">
+              <p className="text-2xl font-bold font-mono tabular-nums text-[#3425F5] mt-1.5">
                 {fichaSummary?.employeeCount ?? 0}
               </p>
               <p className="text-xs text-slate-500 mt-1">
@@ -422,14 +422,14 @@ export function InstructorPanelView({
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Buscar estudiante..."
-                    className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-600"
+                    className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#3425F5]"
                   />
                 </div>
 
                 <button
                   type="button"
                   onClick={() => onOpenFichaPayrollPanel(activeFicha.id)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-teal-800 bg-teal-50 border border-teal-200 rounded-md hover:bg-teal-100 cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#3425F5] bg-[#EEF0FF] border border-[#E1E6F5] rounded-md hover:bg-[#DDE2FF] cursor-pointer whitespace-nowrap"
                 >
                   <Receipt className="w-3.5 h-3.5" />
                   <span>Ir a Mi Panel de Nómina</span>
@@ -438,7 +438,7 @@ export function InstructorPanelView({
                 <button
                   type="button"
                   onClick={openNewStudentModal}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-teal-700 rounded-md hover:bg-teal-800 cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer whitespace-nowrap"
                 >
                   <UserPlus className="w-3.5 h-3.5" />
                   <span>Agregar Estudiante</span>
@@ -485,7 +485,7 @@ export function InstructorPanelView({
                           <td className="py-3 px-4 text-right font-mono tabular-nums font-medium text-slate-900 whitespace-nowrap">
                             {summary?.employeeCount ?? 0}
                           </td>
-                          <td className="py-3 px-4 text-right font-mono tabular-nums text-teal-700 whitespace-nowrap">
+                          <td className="py-3 px-4 text-right font-mono tabular-nums text-[#3425F5] whitespace-nowrap">
                             {summary?.payslipCount ?? 0}
                           </td>
                           <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-600 whitespace-nowrap">
@@ -499,7 +499,7 @@ export function InstructorPanelView({
                               <button
                                 type="button"
                                 onClick={() => onInspectStudentWorkspace(st.id)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-teal-800 bg-teal-50 border border-teal-200 rounded hover:bg-teal-100 cursor-pointer"
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#3425F5] bg-[#EEF0FF] border border-[#E1E6F5] rounded hover:bg-[#DDE2FF] cursor-pointer"
                               >
                                 <Eye className="w-3.5 h-3.5" />
                                 <span>Ver Práctica</span>
@@ -542,7 +542,7 @@ export function InstructorPanelView({
       {/* Ficha Modal */}
       {fichaModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#101B3A]/50 p-4"
           role="dialog"
           aria-modal="true"
         >
@@ -624,7 +624,7 @@ export function InstructorPanelView({
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 text-sm font-medium text-white bg-teal-700 rounded-md hover:bg-teal-800 cursor-pointer"
+                  className="px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer"
                 >
                   {saving ? 'Guardando...' : 'Guardar Ficha'}
                 </button>
@@ -637,7 +637,7 @@ export function InstructorPanelView({
       {/* Student Modal */}
       {studentModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#101B3A]/50 p-4"
           role="dialog"
           aria-modal="true"
         >
@@ -730,7 +730,7 @@ export function InstructorPanelView({
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 text-sm font-medium text-white bg-teal-700 rounded-md hover:bg-teal-800 cursor-pointer"
+                  className="px-4 py-2 text-sm font-medium text-white bg-[#3425F5] rounded-md hover:bg-[#2A1DD4] cursor-pointer"
                 >
                   {saving ? 'Guardando...' : 'Guardar Estudiante'}
                 </button>
@@ -743,7 +743,7 @@ export function InstructorPanelView({
       {/* Delete Confirmation Modal */}
       {confirmDelete && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#101B3A]/50 p-4"
           role="dialog"
           aria-modal="true"
         >
