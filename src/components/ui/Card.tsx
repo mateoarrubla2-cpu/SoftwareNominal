@@ -63,9 +63,19 @@ interface StatCardProps {
   icon?: React.ReactNode;
   trend?: string;
   trendPositive?: boolean;
+  color?: 'emerald' | 'teal' | 'blue' | 'amber' | 'rose';
 }
 
-export function StatCard({ title, value, icon, trend, trendPositive }: StatCardProps) {
+const COLOR_CONFIG: Record<string, { bg: string; text: string; border: string }> = {
+  emerald: { bg: 'bg-emerald-50', text: 'text-emerald-600', border: 'border-emerald-200' },
+  teal: { bg: 'bg-teal-50', text: 'text-teal-600', border: 'border-teal-200' },
+  blue: { bg: 'bg-blue-50', text: 'text-blue-600', border: 'border-blue-200' },
+  amber: { bg: 'bg-amber-50', text: 'text-amber-600', border: 'border-amber-200' },
+  rose: { bg: 'bg-rose-50', text: 'text-rose-600', border: 'border-rose-200' },
+};
+
+export function StatCard({ title, value, icon, trend, trendPositive, color = 'emerald' }: StatCardProps) {
+  const c = COLOR_CONFIG[color];
   return (
     <Card className="stat-card">
       <div className="flex items-start justify-between">
@@ -73,12 +83,12 @@ export function StatCard({ title, value, icon, trend, trendPositive }: StatCardP
           <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">{title}</p>
           <p className="text-2xl font-bold text-slate-900 mt-1">{value}</p>
         </div>
-        <div className="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600">
+        <div className={`w-10 h-10 rounded-lg ${c.bg} flex items-center justify-center ${c.text}`}>
           {icon || <ChevronRight className="w-5 h-5" />}
         </div>
       </div>
       {trend && (
-        <p className={`text-xs font-medium mt-2 ${trendPositive ? 'text-emerald-600' : 'text-red-600'}`}>
+        <p className={`text-xs font-medium mt-2 ${trendPositive ? c.text : 'text-red-600'}`}>
           {trendPositive ? '▲' : '▼'} {trend}
         </p>
       )}

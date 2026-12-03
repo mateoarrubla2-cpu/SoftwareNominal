@@ -67,16 +67,16 @@ export function Sidebar({ userRole, userName, onLogout, isCollapsed, setIsCollap
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 overflow-hidden bg-[#edf7f0] text-[#274536] border-r border-[#d8e9dd] flex flex-col transition-all duration-300 shadow-[12px_0_32px_rgba(34,96,67,.10)] ${
+        className={`fixed inset-y-0 left-0 z-50 w-72 overflow-hidden bg-[#0f3d2e] text-white border-r border-[#1b5e4a] flex flex-col transition-all duration-300 shadow-[12px_0_32px_rgba(8,115,107,.15)] ${
           isCollapsed ? 'translate-x-[-100%]' : 'translate-x-0'
         } lg:static lg:translate-x-0`}
       >
         {/* Header */}
-        <div className="relative h-[72px] flex items-center justify-between px-4 border-b border-[#d8e9dd] bg-[#f6fbf8]">
-          <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#9fc7ad] to-transparent" />
+        <div className="relative h-[72px] flex items-center justify-between px-5 border-b border-[#1b5e4a] bg-gradient-to-b from-[#0f3d2e] to-[#0e3a2c]">
+          <div className="absolute inset-x-0 bottom-0 h-[3px] bg-gradient-to-r from-transparent via-[#4ade80] to-transparent" />
           <button
             onClick={handleToggle}
-            className="lg:hidden p-2 text-slate-600 hover:text-slate-900"
+            className="lg:hidden p-2.5 text-emerald-100 hover:text-white"
             aria-label="Menú"
           >
             {isCollapsed ? (
@@ -85,37 +85,37 @@ export function Sidebar({ userRole, userName, onLogout, isCollapsed, setIsCollap
               <Menu className="w-5 h-5" />
             )}
           </button>
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-[#2f7652] shadow-[0_6px_16px_rgba(47,118,82,.22)] flex items-center justify-center text-white ring-1 ring-white/70">
-              <Building2 className="w-5 h-5" />
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#4ade80] to-[#08736b] shadow-[0_8px_20px_rgba(74,222,128,.35)] flex items-center justify-center text-white ring-2 ring-white/20">
+              <Building2 className="w-5 h-5 text-[#064e3b]" />
             </div>
             <div className="min-w-0">
-              <h1 className="text-sm font-bold tracking-[0.08em] text-[#1f5138] block truncate">INAMOC</h1>
-              <p className="text-[10px] font-medium text-[#71917d] block truncate">Nómina SENA</p>
+              <h1 className="text-sm font-bold tracking-[0.06em] text-white block truncate leading-tight">INAMOC</h1>
+              <p className="text-[10px] font-medium text-[#a7d7c5] block truncate leading-none">Nómina SENA</p>
             </div>
           </div>
           <button
             onClick={() => setMobileOpen(true)}
-            className="hidden lg:block p-2 text-slate-600 hover:text-slate-900"
+            className="hidden lg:block p-2.5 text-emerald-200 hover:text-white"
             aria-label="Perfil"
           >
-            <div className="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center text-slate-600">
+            <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-emerald-100 ring-1 ring-white/20">
               {userName.charAt(0).toUpperCase()}
             </div>
           </button>
         </div>
 
         {/* User Profile */}
-        <div className="px-4 py-4 border-b border-[#d8e9dd] bg-[#e8f3ec]/70">
+        <div className="px-5 py-5 border-b border-[#1b5e4a] bg-[#0e3a2c]/80 backdrop-blur-sm">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-white/80 border border-[#c4dbcD] shadow-sm flex items-center justify-center text-[#2f7652] font-bold">
+            <div className="w-10 h-10 rounded-full bg-white/10 border border-white/20 shadow-sm flex items-center justify-center text-emerald-100 font-bold">
               {userName.charAt(0).toUpperCase()}
             </div>
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-[#274536] truncate">{userName}</p>
+              <p className="text-sm font-semibold text-white truncate">{userName}</p>
               <div className="mt-0.5 flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#63a77f] ring-2 ring-[#d7eadf]" />
-                <p className="text-[11px] text-[#668573] font-medium">{ROLE_LABELS[userRole as keyof typeof ROLE_LABELS] || userRole}</p>
+                <span className="w-1.5 h-1.5 rounded-full bg-[#4ade80] ring-2 ring-[#0e3a2c]" />
+                <p className="text-[11px] text-[#a7d7c5] font-medium">{ROLE_LABELS[userRole as keyof typeof ROLE_LABELS] || userRole}</p>
               </div>
             </div>
           </div>
@@ -123,21 +123,21 @@ export function Sidebar({ userRole, userName, onLogout, isCollapsed, setIsCollap
 
         {/* Navigation */}
         <nav className="flex-1 py-4 overflow-y-auto">
-          <div className="px-3 space-y-1">
+          <div className="px-4 space-y-0.5">
             {navItems.map((item) => {
               const isActive = location.pathname === item.path;
               return (
                 <Link
                   key={item.id}
                   to={item.path}
-                  className={`group relative flex items-center gap-3 mx-1 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ${
+                  className={`group relative flex items-center gap-3 mx-1 px-4 py-3 rounded-2xl text-sm font-medium transition-all duration-200 ${
                     isActive
-                      ? 'bg-white/90 text-[#2f7652] shadow-[0_5px_18px_rgba(71,120,91,.10)] ring-1 ring-[#d1e4d7]'
-                      : 'text-[#5f796b] hover:bg-white/55 hover:text-[#2d6044] hover:translate-x-0.5'
+                      ? 'bg-[#1b5e4a]/60 text-white shadow-[0_5px_18px_rgba(8,115,107,.25)] ring-1 ring-[#4ade80]/30'
+                      : 'text-[#a7d7c5]/80 hover:bg-white/10 hover:text-white hover:translate-x-0.5'
                   }`}
                 >
-                  {isActive && <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-[#4e9870]" />}
-                  <item.icon className={`w-4 h-4 shrink-0 transition-transform group-hover:scale-105 ${isActive ? 'text-[#3d8360]' : 'text-[#94aa9d]'}`} />
+                  {isActive && <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-[#4ade80]" />}
+                  <item.icon className={`w-4 h-4 shrink-0 transition-transform group-hover:scale-105 ${isActive ? 'text-[#4ade80]' : 'text-[#94c7b3]'}`} />
                   <span className={isCollapsed ? 'hidden' : 'block'}>{item.label}</span>
                 </Link>
               );
@@ -146,12 +146,12 @@ export function Sidebar({ userRole, userName, onLogout, isCollapsed, setIsCollap
         </nav>
 
         {/* Footer - Logout */}
-        <div className="p-4 border-t border-slate-100">
+        <div className="p-4 border-t border-[#1b5e4a] bg-[#0e3a2c]">
           <button
             onClick={onLogout}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50 hover:text-red-800 transition-colors border-transparent"
+            className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-emerald-100 hover:bg-white/10 hover:text-white transition-colors border-transparent"
           >
-            <LogOut className="w-4 h-4" />
+            <LogOut className="w-4 h-4 text-[#4ade80]" />
             <span className={isCollapsed ? 'hidden' : 'block'}>Cerrar sesión</span>
           </button>
         </div>
@@ -160,22 +160,22 @@ export function Sidebar({ userRole, userName, onLogout, isCollapsed, setIsCollap
       {/* Mobile Sidebar Overlay */}
       {mobileOpen && (
         <div
-          className="fixed inset-y-0 left-0 z-50 w-64 bg-[#edf7f0] border-r border-[#d8e9dd] flex flex-col transform transition-transform duration-300 translate-x-0 shadow-[12px_0_32px_rgba(34,96,67,.16)]"
+          className="fixed inset-y-0 left-0 z-50 w-72 bg-[#0f3d2e] border-r border-[#1b5e4a] flex flex-col transform transition-transform duration-300 translate-x-0 shadow-[12px_0_32px_rgba(8,115,107,.20]]"
         >
-          <div className="h-[72px] flex items-center justify-between px-4 border-b border-[#d8e9dd] bg-[#f6fbf8]">
+          <div className="h-[72px] flex items-center justify-between px-5 border-b border-[#1b5e4a] bg-gradient-to-b from-[#0f3d2e] to-[#0e3a2c]">
             <div>
-              <h1 className="text-sm font-bold tracking-[0.08em] text-[#1f5138]">INAMOC</h1>
-              <p className="text-[10px] font-medium text-[#71917d]">Nómina SENA</p>
+              <h1 className="text-sm font-bold tracking-[0.06em] text-white">INAMOC</h1>
+              <p className="text-[10px] font-medium text-[#a7d7c5]">Nómina SENA</p>
             </div>
             <button
               onClick={() => setMobileOpen(false)}
-              className="p-2 text-slate-600 hover:text-slate-900"
+              className="p-2.5 text-emerald-200 hover:text-white"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
           <nav className="flex-1 py-4 overflow-y-auto">
-            <div className="px-3 space-y-1">
+            <div className="px-4 space-y-0.5">
               {navItems.map((item) => {
                 const isActive = location.pathname === item.path;
                 return (
@@ -183,29 +183,29 @@ export function Sidebar({ userRole, userName, onLogout, isCollapsed, setIsCollap
                     key={item.id}
                     to={item.path}
                     onClick={() => setMobileOpen(false)}
-                    className={`group relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                    className={`group relative flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-medium transition-colors ${
                       isActive
-                        ? 'bg-white/90 text-[#2f7652] ring-1 ring-[#d1e4d7] shadow-sm'
-                        : 'text-[#5f796b] hover:bg-white/55 hover:text-[#2d6044]'
+                        ? 'bg-[#1b5e4a]/60 text-white ring-1 ring-[#4ade80]/30 shadow-sm'
+                        : 'text-[#a7d7c5]/80 hover:bg-white/10 hover:text-white'
                     }`}
                   >
-                    {isActive && <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-[#4e9870]" />}
-                    <item.icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#3d8360]' : 'text-[#94aa9d]'}`} />
+                    {isActive && <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-[#4ade80]" />}
+                    <item.icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#4ade80]' : 'text-[#94c7b3]'}`} />
                     <span>{item.label}</span>
                   </Link>
                 );
               })}
             </div>
           </nav>
-          <div className="p-4 border-t border-slate-100">
+          <div className="p-4 border-t border-[#1b5e4a] bg-[#0e3a2c]">
             <button
               onClick={() => {
                 onLogout();
                 setMobileOpen(false);
               }}
-              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50 transition-colors"
+              className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-emerald-100 hover:bg-white/10 hover:text-white transition-colors"
             >
-              <LogOut className="w-4 h-4" />
+              <LogOut className="w-4 h-4 text-[#4ade80]" />
               <span>Cerrar sesión</span>
             </button>
           </div>

@@ -9,7 +9,7 @@ export function AppLayout() {
   const [isCollapsed, setIsCollapsed] = React.useState(false);
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_82%_8%,rgba(166,211,184,.22),transparent_24rem),linear-gradient(135deg,#f8faf9_0%,#f3f7f4_100%)] flex">
+    <div className="min-h-screen bg-gradient-to-b from-[#f8faf9] to-[#eef3f3] flex">
       <Sidebar
         userRole={state.user?.role || 'ESTUDIANTE'}
         userName={state.user?.full_name || 'Usuario'}
