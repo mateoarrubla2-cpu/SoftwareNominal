@@ -684,7 +684,7 @@ export default function App() {
           </div>
         )}
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-350 w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 w-full min-w-0">
           {activeTab === 'admin-sena' && role === 'ADMINISTRADOR' && (
             <AdminSenaView
               stats={platform.globalStats}
