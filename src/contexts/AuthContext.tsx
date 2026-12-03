@@ -95,11 +95,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return payload.user;
   }, []);
 
-  const loginWithGoogle = useCallback(async (accessToken: string) => {
+  const loginWithGoogle = useCallback(async (idToken: string) => {
     const response = await fetch('/api/auth/google', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ accessToken }),
+      body: JSON.stringify({ idToken }),
     });
     const payload = (await response.json().catch(() => ({}))) as LoginResponse & { error?: string };
     if (!response.ok || !payload.user) {

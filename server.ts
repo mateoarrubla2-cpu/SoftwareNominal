@@ -58,7 +58,7 @@ const firebaseAppletConfig = (() => {
   try {
     return JSON.parse(
       fs.readFileSync(path.join(__dirname, 'firebase-applet-config.json'), 'utf8'),
-    ) as { oAuthClientId?: string; projectId?: string };
+    ) as { oAuthClientId?: string; projectId?: string; apiKey?: string };
   } catch {
     return {};
   }
@@ -914,60 +914,64 @@ async function startServer() {
     });
   });
 
-  app.post('/api/auth/google', async (req, res) => {
-    const accessToken = String(req.body?.accessToken ?? req.body?.idToken ?? '').trim();
-    if (!accessToken) {
-      res.status(400).json({ error: 'Google no devolvió un token de acceso.' });
+    app.post('/api/auth/google', async (req, res) => {
+    const idToken = String(req.body?.idToken ?? '').trim();
+    if (!idToken) {
+      res.status(400).json({ error: 'Google no devolvi' + String.fromCharCode(237) + ' un token de identidad.' });
       return;
     }
 
     try {
+      const apiKey = String(process.env.FIREBASE_API_KEY ?? firebaseAppletConfig.apiKey ?? '');
+      if (!apiKey) {
+        res.status(503).json({ error: 'Falta configurar la API key de Firebase en el servidor.' });
+        return;
+      }
+
       const verifyResponse = await fetch(
-        `https://www.googleapis.com/oauth2/v3/tokeninfo?access_token=${encodeURIComponent(accessToken)}`,
-        { signal: AbortSignal.timeout(10000) },
+        `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ idToken }),
+          signal: AbortSignal.timeout(10000),
+        },
       );
       if (!verifyResponse.ok) {
         const errorBody = await verifyResponse.text().catch(() => '');
-        console.error('[Google OAuth] tokeninfo (access_token) falló:', {
+        console.error('[Google OAuth] Firebase accounts:lookup falló:', {
           status: verifyResponse.status,
           statusText: verifyResponse.statusText,
           body: errorBody,
-          accessTokenPrefix: accessToken.substring(0, 20) + '...',
+          idTokenPrefix: idToken.substring(0, 20) + '...',
         });
         res.status(401).json({ error: 'No se pudo validar el token de Google.' });
         return;
       }
-      const verifiedUser = await verifyResponse.json() as {
-        audience?: string;
-        aud?: string;
-        email?: string;
-        email_verified?: boolean;
-        name?: string;
-        picture?: string;
-        given_name?: string;
-        family_name?: string;
-        locale?: string;
-        issued_to?: string;
-        expires_in?: number;
+      const verifyPayload = await verifyResponse.json() as {
+        users?: Array<{
+          localId?: string;
+          email?: string;
+          emailVerified?: boolean;
+          displayName?: string;
+          providerUserInfo?: Array<{ providerId?: string }>;
+        }>;
+        error?: { message?: string };
       };
-      const email = String(verifiedUser.email ?? '').trim().toLowerCase();
-
-      const aud = verifiedUser.audience ?? verifiedUser.aud ?? verifiedUser.issued_to;
-      if (GOOGLE_OAUTH_CLIENT_ID && aud && aud !== GOOGLE_OAUTH_CLIENT_ID) {
-        console.error('[Google OAuth] aud no coincide con el proyecto actual:', {
-          aud,
-          esperado: GOOGLE_OAUTH_CLIENT_ID,
-          projectId: GOOGLE_PROJECT_ID,
-        });
-        res.status(401).json({ error: 'El token no pertenece a este proyecto de Google.' });
+      const verifiedUser = verifyPayload.users?.[0];
+      if (!verifyResponse.ok || !verifiedUser?.localId || !verifiedUser.email || !verifiedUser.emailVerified) {
+        res.status(401).json({ error: 'Firebase no pudo validar una cuenta Google verificada.' });
+        return;
+      }
+      const hasGoogleProvider = verifiedUser?.providerUserInfo?.some(
+        (provider) => provider.providerId === 'google.com',
+      );
+      if (!hasGoogleProvider) {
+        res.status(401).json({ error: 'La cuenta no proviene de Google.' });
         return;
       }
 
-      if (!verifiedUser.email_verified || !email) {
-        res.status(401).json({ error: 'La cuenta de Google no está verificada.' });
-        return;
-      }
-
+      const email = verifiedUser.email.trim().toLowerCase();
       if (email === String(process.env.ADMIN_EMAIL ?? 'admin@inamoc.edu.co').toLowerCase()) {
         res.status(403).json({ error: 'El correo administrativo debe ingresar por su método institucional configurado.' });
         return;
@@ -975,8 +979,8 @@ async function startServer() {
 
       const platform = ensurePlatformDatabase();
       let role: UserRole = 'PERSONA_NATURAL';
-      let actorId = `PN-${verifiedUser.issued_to ?? verifiedUser.aud ?? 'google'}`;
-      let fullName = String(verifiedUser.name ?? verifiedUser.given_name ?? email.split('@')[0]).trim();
+      let actorId = `PN-${verifiedUser.localId}`;
+      let fullName = verifiedUser.displayName?.trim() || email.split('@')[0];
       const existingInstructor = platform.instructors.find((item) => item.email.toLowerCase() === email && item.active);
       const existingStudent = platform.students.find((item) => item.email.toLowerCase() === email && item.active);
       const existingNaturalAccount = readNaturalAccounts().find((item) => item.email.toLowerCase() === email && item.active);
@@ -1008,7 +1012,7 @@ async function startServer() {
             role: 'PERSONA_NATURAL',
             authProvider: 'google',
             passwordSalt: randomSalt,
-            passwordHash: scryptSync(randomBytes(32).toString('hex'), randomSalt, 64).toString('hex'),
+            passwordHash: scryptSync(randomBytes(32).toString('hex'), randomBytes(16).toString('hex'), 64).toString('hex'),
           });
           saveNaturalAccounts(accounts);
           platform.workspaces[`person:${accountId}`] = createBlankPayrollWorkspace({
