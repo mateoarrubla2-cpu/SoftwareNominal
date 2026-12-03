@@ -1,6 +1,16 @@
 import * as React from 'react';
-import { Bell, Calendar, Search, User, HelpCircle } from 'lucide-react';
-import { ROLE_LABELS } from '@/types/auth';
+import {
+  Search,
+  Bell,
+  Calendar,
+  Maximize,
+  Monitor,
+  ChevronDown,
+  Menu,
+  X,
+  Building2,
+} from 'lucide-react';
+import { useLocation } from 'react-router-dom';
 
 interface HeaderProps {
   userName: string;
@@ -9,68 +19,102 @@ interface HeaderProps {
   onProfileClick: () => void;
 }
 
+const BREADCRUMBS: Record<string, string> = {
+  '/dashboard': 'Pagas y Nómina',
+  '/desprendibles': 'Desprendibles PDF',
+  '/prestaciones': 'Prestaciones y Beneficios',
+  '/vacaciones': 'Vacaciones',
+  '/eventualidades': 'Eventualidades',
+  '/calendario': 'Calendario Laboral',
+  '/trabajadores': 'Trabajadores',
+  '/reportes': 'Reportes PDF / Excel',
+};
+
 export function Header({ userName, userRole, onNotificationClick, onProfileClick }: HeaderProps) {
+  const location = useLocation();
+  const breadcrumb = BREADCRUMBS[location.pathname] || 'Dashboard';
+
   return (
-    <header className="h-16 bg-[#fbfdfc]/92 backdrop-blur-xl border-b border-[#dfe9e2] px-4 sm:px-6 flex items-center justify-between shrink-0 sticky top-0 z-30 shadow-[0_4px_18px_rgba(48,91,67,.05)]">
-      <div className="flex items-center gap-4">
-        <div className="hidden lg:flex items-center gap-1">
-          <div className="w-2 h-6 bg-emerald-600 rounded-full" />
-          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-            Panel de Control
-          </span>
-        </div>
-        <h1 className="text-sm font-semibold text-slate-900 hidden sm:block">
-          {getPageTitle()}
-        </h1>
-      </div>
-
-      <div className="flex items-center gap-3">
-        <div className="hidden md:flex items-center gap-2 bg-slate-50 rounded-lg px-3 py-1.5 border border-slate-200">
-          <Search className="w-4 h-4 text-slate-400" />
-          <input
-            type="text"
-            placeholder="Buscar..."
-            className="w-32 text-xs bg-transparent border-none outline-none focus:ring-0 text-slate-700 placeholder-slate-400"
-          />
-        </div>
-
+    <header className="h-[76px] bg-[#FFFFFF] border-b border-[#E1E6F5] px-4 sm:px-6 flex items-center justify-between shrink-0 sticky top-0 z-30 shadow-[0_1px_3px_rgba(20,32,68,.04)]">
+      {/* Left: Logo + Breadcrumb */}
+      <div className="flex items-center gap-4 lg:gap-6">
         <button
-          onClick={onNotificationClick}
-          className="relative p-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors"
-          aria-label="Notificaciones"
+          className="lg:hidden p-2 text-[#68799E] hover:text-[#3425F5] rounded-lg hover:bg-[#E4F8F3] transition-colors"
+          aria-label="Menú lateral"
         >
-          <Bell className="w-5 h-5" />
-          <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
+          <Menu className="w-5 h-5" />
         </button>
 
+        <div className="flex items-center gap-2 bg-[#F4F6FF] rounded-lg px-3 py-1.5 border border-[#E1E6F5]">
+          <Building2 className="w-4 h-4 text-[#3425F5]" />
+          <span className="text-xs font-semibold text-[#142044] uppercase tracking-tighter">SENA Nómina Lab</span>
+        </div>
+
+        <div className="hidden lg:flex items-center gap-1">
+          <div className="w-[1px] h-3 bg-[#E1E6F5]" />
+          <span className="text-[10px] font-medium text-[#68799E] uppercase tracking-tighter">{breadcrumb}</span>
+        </div>
+      </div>
+
+      {/* Center: Search */}
+      <div className="hidden lg:flex items-center gap-2 bg-[#F4F6FF] rounded-lg px-3 py-1.5 border border-[#E1E6F5] w-64">
+        <Search className="w-4 h-4 text-[#68799E]" />
+        <input
+          type="text"
+          placeholder="Buscar empleados, recibos..."
+          className="w-full text-xs bg-transparent border-none outline-none focus:ring-0 text-[#142044] placeholder-[#68799E]"
+        />
+      </div>
+
+      {/* Right: Controls + Profile */}
+      <div className="flex items-center gap-3">
+        {/* Period selector */}
+        <div className="hidden lg:flex items-center gap-2 bg-[#FFFFFF] rounded-lg px-3 py-1.5 border border-[#E1E6F5] shadow-soft">
+          <Calendar className="w-4 h-4 text-[#68799E]" />
+          <span className="text-xs font-medium text-[#142044]">Noviembre 2026</span>
+          <ChevronDown className="w-3 h-3 text-[#68799E]" />
+        </div>
+
+        {/* Appearance toggle */}
+        <button
+          className="p-2 text-[#68799E] hover:text-[#3425F5] hover:bg-[#E4F8F3] rounded-lg transition-colors"
+          aria-label="Apariencia"
+        >
+          <Monitor className="w-4 h-4" />
+        </button>
+
+        {/* Full screen */}
+        <button
+          className="p-2 text-[#68799E] hover:text-[#3425F5] hover:bg-[#E4F8F3] rounded-lg transition-colors"
+          aria-label="Pantalla completa"
+        >
+          <Maximize className="w-4 h-4" />
+        </button>
+
+        {/* Notifications */}
+        <button
+          onClick={onNotificationClick}
+          className="relative p-2 text-[#68799E] hover:text-[#3425F5] hover:bg-[#E4F8F3] rounded-lg transition-colors"
+          aria-label="Notificaciones"
+        >
+          <Bell className="w-4 h-4" />
+        </button>
+
+        {/* Profile */}
         <button
           onClick={onProfileClick}
-          className="relative p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors group"
+          className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-[#142044] hover:bg-[#E4F8F3] transition-colors group"
           aria-label="Perfil de usuario"
         >
-          <div className="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-600 font-semibold group-hover:scale-105 transition-transform">
+          <div className="w-8 h-8 rounded-full bg-[#3425F5] flex items-center justify-center text-white font-semibold text-xs">
             {userName.charAt(0).toUpperCase()}
           </div>
-          <span className="hidden sm:block text-xs font-medium text-slate-700">{userName}</span>
-          <span className="hidden sm:inline-block px-2 py-0.5 rounded text-[10px] font-semibold {getRoleBadgeClass(userRole)}">
-            {ROLE_LABELS[userRole as keyof typeof ROLE_LABELS]}
-          </span>
+          <div className="hidden sm:block">
+            <span className="text-xs font-medium text-[#142044] block">{userName}</span>
+            <span className="text-[10px] text-[#68799E] block">{userRole === 'ADMINISTRADOR' ? 'Administrador' : 'Persona natural'}</span>
+          </div>
         </button>
       </div>
     </header>
   );
-}
-
-function getRoleBadgeClass(role: string): string {
-  switch (role) {
-    case 'ADMINISTRADOR': return 'bg-emerald-100 text-emerald-700 border-emerald-200';
-    case 'INSTRUCTOR': return 'bg-blue-100 text-blue-700 border-blue-200';
-    case 'ESTUDIANTE': return 'bg-amber-100 text-amber-700 border-amber-200';
-    default: return 'bg-slate-100 text-slate-700 border-slate-200';
-  }
-}
-
-function getPageTitle(): string {
-  // This could be dynamic based on route
-  return 'Dashboard';
 }
