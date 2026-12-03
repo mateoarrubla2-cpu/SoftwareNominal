@@ -1,10 +1,13 @@
 import * as React from 'react';
-import { Outlet } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
 import { useAuth } from '@/contexts/AuthContext';
 
-export function AppLayout() {
+interface AppLayoutProps {
+  children: React.ReactNode;
+}
+
+export function AppLayout({ children }: AppLayoutProps) {
   const { state, logout } = useAuth();
   const [isCollapsed, setIsCollapsed] = React.useState(false);
 
@@ -26,7 +29,7 @@ export function AppLayout() {
           onProfileClick={() => {}}
         />
         <main className="flex-1 p-4 sm:p-6 lg:p-8 w-full min-w-0">
-          <Outlet />
+          {children}
         </main>
       </div>
     </div>

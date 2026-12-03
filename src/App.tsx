@@ -24,9 +24,10 @@ import {
    X,
  } from 'lucide-react';
 
- import { Chatbot } from './components/Chatbot.jsx';
- import { Login } from './pages/Login.tsx';
+import { Chatbot } from './components/Chatbot.jsx';
+import { Login } from './pages/Login.tsx';
 import { useAuth } from './contexts/AuthContext.tsx';
+import { AppLayout } from './components/layout/AppLayout';
 import { AdminSenaView } from './components/AdminSenaView.tsx';
 import { AuditLogsView } from './components/AuditLogsView.tsx';
 import { CalendarView } from './components/CalendarView.tsx';
@@ -363,7 +364,7 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen bg-[#eef3f3] text-[#17243a] flex">
+    <AppLayout>
       {mobileMenuOpen && (
         <div
           className="fixed inset-0 z-40 bg-slate-900/40 lg:hidden"
@@ -373,9 +374,7 @@ export default function App() {
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-slate-200 flex flex-col justify-between transition-transform duration-150 lg:static lg:translate-x-0 ${
-          mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
+        className="hidden"
       >
         <div className="flex-1 overflow-y-auto">
           {/* Brand Wordmark */}
@@ -598,7 +597,7 @@ export default function App() {
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 bg-white border-b border-slate-200 px-4 sm:px-8 flex items-center justify-between gap-4 shrink-0">
+        <header className="hidden h-16 bg-white border-b border-slate-200 px-4 sm:px-8 flex items-center justify-between gap-4 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -1154,6 +1153,6 @@ export default function App() {
           {toastMessage}
         </div>
       )}
-    </div>
-  );
+  </AppLayout>
+);
 }
