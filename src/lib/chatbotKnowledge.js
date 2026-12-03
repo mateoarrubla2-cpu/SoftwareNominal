@@ -264,7 +264,7 @@ export const LEGAL_CALCULATIONS_INFO = {
   contributions: {
     health: 'EPS: 12.5% sobre el salario base (8.5% empleador, 4% empleado)',
     pension: 'Pensión: 16% sobre el salario base (12% empleador, 4% empleado)',
-    arl: 'ARL: Varía según el nivel de riesgo (0.522% a 6.960%),
+    arl: 'ARL: Varía según el nivel de riesgo (0.522% a 6.960%)',
     cajaCompensacion: 'Caja de Compensación: 4% sobre el salario base (empleador)',
     icbf: 'ICBF: 3% sobre el salario base (empleador)',
     sena: 'SENA: 2% sobre el salario base (empleador)'
@@ -813,6 +813,18 @@ export const FAQ_ENTRIES = [
     answer: 'Salud: 12.5% total (8.5% empleador, 4% empleado). Pensión: 16% total (12% empleador, 4% empleado). Ambos sobre el salario base.'
   }
 ];
+
+export const APP_OPERATION_GUIDE = {
+  trabajador: 'Para registrar un trabajador: 1) entra a Trabajadores; 2) pulsa Nuevo Trabajador; 3) completa nombre, cédula, correo y cargo; 4) elige área, contrato, fecha de ingreso, salario, riesgo ARL y beneficios; 5) guarda.',
+  periodo: 'Para crear y procesar nómina: 1) abre Pagas y Nómina; 2) crea el período con mes, año y frecuencia; 3) verifica los trabajadores; 4) usa Procesar Nómina; 5) revisa los totales y después puedes pagar o exportar.',
+  excel: 'En Reportes o nómina selecciona Exportar Excel. Para empleados, prepara columnas nombre, documento, cargo, salario_base, ficha_id y estado. El sistema muestra validación antes de confirmar una carga masiva.',
+  vacaciones: 'Para gestionar vacaciones: abre Vacaciones, selecciona el trabajador, registra las fechas y el tipo de solicitud. El sistema calcula los días hábiles y crea el estado Pendiente hasta su aprobación.',
+  pdf: 'Abre Desprendibles PDF, selecciona el período y el trabajador, luego usa Vista previa o Descargar PDF. El desprendible muestra devengados, deducciones y aportes.',
+  seguridad: 'Administradores pueden usar todos los módulos. Instructores administran sus fichas y supervisan estudiantes sin modificar sus prácticas. Estudiantes solo ven y operan su propio espacio.',
+  eventualidad: 'Abre Eventualidades, crea o selecciona una novedad, asigna el trabajador y el período, define el tipo y el monto o duración; revisa el impacto antes de guardar.',
+  legislacion: 'En Legislación Actual puedes consultar o modificar los parámetros legales del año activo: SMMLV, auxilio de transporte, UVT y porcentajes de aportes.',
+  despido: 'En Despidos y Liquidación registra la fecha, causa y datos aplicables. El sistema calcula cesantías, intereses, primas, vacaciones y otras variables vigentes.'
+};
 
 export const KNOWLEDGE_CATEGORIES = [
   'general',

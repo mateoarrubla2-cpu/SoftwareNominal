@@ -2425,6 +2425,13 @@ async function startServer() {
       appType: 'spa',
     });
     app.use(vite.middlewares);
+    // SPA fallback para React Router en desarrollo: sirve index.html
+    // para rutas que no son API ni archivos estáticos.
+    app.use((req, res, next) => {
+      if (req.originalUrl.startsWith('/api')) return next();
+      if (req.originalUrl.includes('.')) return next();
+      res.status(200).sendFile(path.join(__dirname, 'index.html'));
+    });
   } else {
     const distPath = path.join(__dirname, 'dist');
     app.use(express.static(distPath));
