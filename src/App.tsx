@@ -1,14 +1,19 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
+  ArrowLeft,
   Building2,
   CalendarDays,
   CalendarRange,
   ClipboardList,
+  Eye,
+  FileBarChart2,
   FileCheck2,
+  FileCode2,
   Gift,
   GraduationCap,
   HardDrive,
   Layers,
+  Menu,
   Receipt,
   RotateCcw,
   Scale,
@@ -16,203 +21,334 @@ import {
   ShieldAlert,
   UserMinus,
   Users,
+  X,
 } from 'lucide-react';
-import {
-  Empleado,
-  FichaSENA,
-  EstudianteSENA,
-  InstructorSENA,
-  PeriodoNomina,
-  PlanBeneficio,
-  ReciboNomina,
-  SolicitudVacacion,
-  Eventualidad,
-  LiquidacionDespido,
-  EspacioTrabajo,
-  Empresa,
-  ParametroLegislativo,
-  EntradaAuditoria,
-  Rol,
-} from './types/payroll';
-import { api } from './lib/api';
+import { AdminSenaView } from './components/AdminSenaView.tsx';
+import { AuditLogsView } from './components/AuditLogsView.tsx';
+import { CalendarView } from './components/CalendarView.tsx';
+import { CompanySettingsModal } from './components/CompanySettingsModal.tsx';
+import { ElectronicPayrollView } from './components/ElectronicPayrollView.tsx';
+import { EmployeesView } from './components/EmployeesView.tsx';
+import { EventualitiesView } from './components/EventualitiesView.tsx';
+import { GoogleWorkspaceView } from './components/GoogleWorkspaceView.tsx';
+import { InstructorPanelView } from './components/InstructorPanelView.tsx';
+import { LegislationView } from './components/LegislationView.tsx';
+import { PayrollView } from './components/PayrollView.tsx';
+import { PayslipPreviewModal } from './components/PayslipPreviewModal.tsx';
+import { PayslipsArchiveView } from './components/PayslipsArchiveView.tsx';
+import { ReportsView } from './components/ReportsView.tsx';
+import { SeveranceView } from './components/SeveranceView.tsx';
+import { SocialBenefitsView } from './components/SocialBenefitsView.tsx';
+import { VacationsView } from './components/VacationsView.tsx';
+import { createBlankPayrollWorkspace } from './data/seedData.ts';
+import { setExportDriveNotifier } from './lib/exportEngine.ts';
+import type {
+  BenefitPlan,
+  CompanyConfig,
+  Employee,
+  EventualityImpact,
+  EventualityStatus,
+  EventualityType,
+  LegislationParams,
+  PayrollDatabase,
+  PayrollFrequency,
+  Payslip,
+  PeriodAdjustment,
+  ScopedPlatformResponse,
+  SenaFicha,
+  SenaInstructor,
+  SenaStudent,
+  TerminationCause,
+  UserRole,
+  VacationStatus,
+  VacationType,
+} from './types/payroll.ts';
 
-type AppTab =
-  | 'dashboard'
-  | 'empresa'
-  | 'legislacion'
-  | 'instructores'
-  | 'fichas'
-  | 'estudiantes'
-  | 'espacios'
-  | 'empleados'
-  | 'beneficios'
-  | 'periodos'
-  | 'recibos'
+type PayrollTab =
+  | 'pagas'
+  | 'desprendibles'
+  | 'prestaciones'
   | 'vacaciones'
   | 'eventualidades'
-  | 'liquidaciones'
-  | 'auditorias';
+  | 'calendario'
+  | 'despidos'
+  | 'electronica'
+  | 'legislacion'
+  | 'empleados'
+  | 'reportes'
+  | 'drive'
+  | 'auditoria';
 
-const ROLE_LABELS: Record<Rol, string> = {
-  ADMINISTRADOR: 'Administrador',
-  INSTRUCTOR: 'Instructor',
-  ESTUDIANTE: 'Estudiante',
-};
+type AppTab = 'admin-sena' | 'instructor-fichas' | PayrollTab;
 
-const NAV_ITEMS: { id: AppTab; label: string; icon: React.ElementType }[] = [
-  { id: 'dashboard', label: 'Panel', icon: Building2 },
-  { id: 'empresa', label: 'Empresa', icon: Settings },
-  { id: 'legislacion', label: 'Legislación', icon: Scale },
-  { id: 'instructores', label: 'Instructores', icon: GraduationCap },
-  { id: 'fichas', label: 'Fichas', icon: Layers },
-  { id: 'estudiantes', label: 'Estudiantes', icon: Users },
-  { id: 'espacios', label: 'Espacios', icon: HardDrive },
-  { id: 'empleados', label: 'Empleados', icon: Users },
-  { id: 'beneficios', label: 'Beneficios', icon: Gift },
-  { id: 'periodos', label: 'Períodos', icon: CalendarRange },
-  { id: 'recibos', label: 'Recibos', icon: FileCheck2 },
+const PAYROLL_NAV: { id: PayrollTab; label: string; icon: typeof Receipt }[] = [
+  { id: 'pagas', label: 'Pagas y Nómina', icon: Receipt },
+  { id: 'desprendibles', label: 'Desprendibles PDF', icon: FileCheck2 },
+  { id: 'prestaciones', label: 'Prestaciones y Beneficios', icon: Gift },
   { id: 'vacaciones', label: 'Vacaciones', icon: CalendarDays },
   { id: 'eventualidades', label: 'Eventualidades', icon: ClipboardList },
-  { id: 'liquidaciones', label: 'Liquidaciones', icon: UserMinus },
-  { id: 'auditorias', label: 'Auditoría', icon: ShieldAlert },
+  { id: 'calendario', label: 'Calendario Laboral', icon: CalendarRange },
+  { id: 'despidos', label: 'Despidos y Liquidación', icon: UserMinus },
+  { id: 'electronica', label: 'Nómina Electrónica XML', icon: FileCode2 },
+  { id: 'legislacion', label: 'Legislación Actual', icon: Scale },
+  { id: 'empleados', label: 'Trabajadores', icon: Users },
+  { id: 'reportes', label: 'Reportes PDF / Excel', icon: FileBarChart2 },
+  { id: 'drive', label: 'Google Workspace', icon: HardDrive },
+  { id: 'auditoria', label: 'Bitácora de Auditoría', icon: ShieldAlert },
 ];
 
-export default function App() {
-  const [rol, setRol] = useState<Rol>('ADMINISTRADOR');
-  const [tab, setTab] = useState<AppTab>('dashboard');
-  const [loading, setLoading] = useState<boolean>(false);
-  const [error, setError] = useState<string | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
-  const [empresas, setEmpresas] = useState<Empresa[]>([]);
-  const [legislaciones, setLegislaciones] = useState<ParametroLegislativo[]>([]);
-  const [instructores, setInstructores] = useState<InstructorSENA[]>([]);
-  const [fichas, setFichas] = useState<FichaSENA[]>([]);
-  const [estudiantes, setEstudiantes] = useState<EstudianteSENA[]>([]);
-  const [espacios, setEspacios] = useState<EspacioTrabajo[]>([]);
-  const [empleados, setEmpleados] = useState<Empleado[]>([]);
-  const [beneficios, setBeneficios] = useState<PlanBeneficio[]>([]);
-  const [periodos, setPeriodos] = useState<PeriodoNomina[]>([]);
-  const [recibos, setRecibos] = useState<ReciboNomina[]>([]);
-  const [vacaciones, setVacaciones] = useState<SolicitudVacacion[]>([]);
-  const [eventualidades, setEventualidades] = useState<Eventualidad[]>([]);
-  const [liquidaciones, setLiquidaciones] = useState<LiquidacionDespido[]>([]);
-  const [auditorias, setAuditorias] = useState<EntradaAuditoria[]>([]);
+const EMPTY_FALLBACK_WORKSPACE: PayrollDatabase = createBlankPayrollWorkspace();
 
-  const espacioSeleccionado = useRef<string>('');
+export default function App() {
+  const [platform, setPlatform] = useState<ScopedPlatformResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // RBAC Simulator state (Admin / Instructor / Estudiante)
+  const [role, setRole] = useState<UserRole>('ADMINISTRADOR');
+  const [selectedInstructorId, setSelectedInstructorId] = useState<string>('INST-001');
+  const [selectedStudentId, setSelectedStudentId] = useState<string>('EST-001');
+
+  // Known actors cache for RBAC switcher dropdowns (server still strictly scopes /api/platform)
+  const [knownInstructors, setKnownInstructors] = useState<{ id: string; fullName: string }[]>([]);
+  const [knownStudents, setKnownStudents] = useState<{ id: string; fullName: string }[]>([]);
+
+  const [activeTab, setActiveTab] = useState<AppTab>('admin-sena');
+  const [selectedWorkspaceId, setSelectedWorkspaceId] = useState<string>('');
+  const [selectedPeriodKey, setSelectedPeriodKey] = useState<string>('2026-11');
+
+  const [previewPayslip, setPreviewPayslip] = useState<Payslip | null>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [calendarEventualityDate, setCalendarEventualityDate] = useState<string | null>(null);
 
   function showToast(msg: string) {
-    setToast(msg);
-    setTimeout(() => setToast((t) => (t === msg ? null : t)), 3500);
+    setToastMessage(msg);
+    setTimeout(() => {
+      setToastMessage((prev) => (prev === msg ? null : prev));
+    }, 3400);
   }
 
-  async function loadData() {
-    setLoading(true);
-    setError(null);
+  function getActorIdForRole(targetRole: UserRole): string {
+    if (targetRole === 'ADMINISTRADOR') return 'ADMIN';
+    if (targetRole === 'INSTRUCTOR') return selectedInstructorId;
+    return selectedStudentId;
+  }
+
+  function getDemoEmail(
+    targetRole: UserRole,
+    actorId: string,
+    plat: ScopedPlatformResponse | null,
+  ): string {
+    if (targetRole === 'ADMINISTRADOR') return 'admin.centro@misena.edu.co';
+    if (targetRole === 'INSTRUCTOR') {
+      return (
+        plat?.instructors.find((i) => i.id === actorId)?.email ??
+        'instructor@misena.edu.co'
+      );
+    }
+    return (
+      plat?.students.find((s) => s.id === actorId)?.email ??
+      'aprendiz@soy.sena.edu.co'
+    );
+  }
+
+  async function fetchPlatform(
+    targetRole: UserRole = role,
+    targetActorId: string = getActorIdForRole(targetRole),
+    targetWorkspaceId: string = selectedWorkspaceId,
+  ) {
     try {
-      const [
-        e, l, i, f, es, sp, emp, b, p, r, v, ev, li, a,
-      ] = await Promise.allSettled([
-        api.empresas.list(),
-        api.legislacion.list(),
-        api.instructores.list(),
-        api.fichas.list(),
-        api.estudiantes.list(),
-        api.espaciosTrabajo.list(),
-        api.empleados.list(),
-        api.beneficios.list(),
-        api.periodos.list(),
-        api.recibos.list(),
-        api.vacaciones.list(),
-        api.eventualidades.list(),
-        api.liquidaciones.list(),
-        api.auditorias.list(),
-      ]);
+      setError(null);
+      const params = new URLSearchParams({
+        role: targetRole,
+        actorId: targetActorId,
+      });
+      if (targetWorkspaceId && targetRole !== 'ESTUDIANTE') {
+        params.set('workspaceId', targetWorkspaceId);
+      }
 
-      if (e.status === 'fulfilled') setEmpresas(e.value.results ?? []);
-      if (l.status === 'fulfilled') setLegislaciones(l.value.results ?? []);
-      if (i.status === 'fulfilled') setInstructores(i.value.results ?? []);
-      if (f.status === 'fulfilled') setFichas(f.value.results ?? []);
-      if (es.status === 'fulfilled') setEstudiantes(es.value.results ?? []);
-      if (sp.status === 'fulfilled') setEspacios(sp.value.results ?? []);
-      if (emp.status === 'fulfilled') setEmpleados(emp.value.results ?? []);
-      if (b.status === 'fulfilled') setBeneficios(b.value.results ?? []);
-      if (p.status === 'fulfilled') setPeriodos(p.value.results ?? []);
-      if (r.status === 'fulfilled') setRecibos(r.value.results ?? []);
-      if (v.status === 'fulfilled') setVacaciones(v.value.results ?? []);
-      if (ev.status === 'fulfilled') setEventualidades(ev.value.results ?? []);
-      if (li.status === 'fulfilled') setLiquidaciones(li.value.results ?? []);
-      if (a.status === 'fulfilled') setAuditorias(a.value.results ?? []);
+      const res = await fetch(`/api/platform?${params.toString()}`, {
+        headers: {
+          'x-demo-role': targetRole,
+          'x-actor-id': targetActorId,
+          ...(targetWorkspaceId && targetRole !== 'ESTUDIANTE'
+            ? { 'x-workspace-id': targetWorkspaceId }
+            : {}),
+        },
+      });
+      if (!res.ok) {
+        const errPayload = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(errPayload.error ?? 'No se pudo cargar la plataforma SENA');
+      }
+      const data = (await res.json()) as ScopedPlatformResponse;
+      setPlatform(data);
 
-      if (espacios.length > 0 && !espacioSeleccionado.current) {
-        espacioSeleccionado.current = espacios[0].id;
+      const actorsRes = await fetch('/api/demo/actors');
+      if (actorsRes.ok) {
+        const actorsData = (await actorsRes.json()) as {
+          instructors: { id: string; fullName: string }[];
+          students: { id: string; fullName: string }[];
+        };
+        setKnownInstructors(actorsData.instructors);
+        setKnownStudents(actorsData.students);
+      } else if (targetRole === 'ADMINISTRADOR') {
+        setKnownInstructors(
+          data.instructors.map((i) => ({ id: i.id, fullName: i.fullName })),
+        );
+        setKnownStudents(
+          data.students.map((s) => ({ id: s.id, fullName: s.fullName })),
+        );
+      }
+
+      const effectiveWsId =
+        data.activeWorkspaceId || Object.keys(data.workspaces)[0] || '';
+      setSelectedWorkspaceId(effectiveWsId);
+
+      const wsDb = data.workspaces[effectiveWsId];
+      if (wsDb && wsDb.periods.length > 0) {
+        if (!wsDb.periods.some((p) => p.periodKey === selectedPeriodKey)) {
+          setSelectedPeriodKey(wsDb.periods[0].periodKey);
+        }
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error al cargar datos');
+      setError(err instanceof Error ? err.message : 'Error de conexión');
     } finally {
       setLoading(false);
     }
   }
 
   useEffect(() => {
-    loadData();
+    fetchPlatform('ADMINISTRADOR', 'ADMIN', '');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const espacioActivo = useMemo(
-    () => espacios.find((e) => e.id === espacioSeleccionado.current),
-    [espacios, espacioSeleccionado.current]
-  );
+  useEffect(() => {
+    setExportDriveNotifier((msg) => showToast(msg));
+    return () => setExportDriveNotifier(null);
+  }, []);
 
-  const empleadosDelEspacio = useMemo(
-    () => empleados.filter((e) => e.espacio_trabajo === espacioSeleccionado.current),
-    [empleados, espacioSeleccionado.current]
-  );
+  async function handleSwitchRole(nextRole: UserRole) {
+    setRole(nextRole);
+    setPreviewPayslip(null);
+    const nextActorId =
+      nextRole === 'ADMINISTRADOR'
+        ? 'ADMIN'
+        : nextRole === 'INSTRUCTOR'
+          ? selectedInstructorId || knownInstructors[0]?.id || 'INST-001'
+          : selectedStudentId || knownStudents[0]?.id || 'EST-001';
 
-  const recibosDelEspacio = useMemo(
-    () =>
-      recibos.filter((r) => {
-        const emp = empleados.find((e) => e.id === r.empleado);
-        return emp && emp.espacio_trabajo === espacioSeleccionado.current;
-      }),
-    [recibos, empleados, espacioSeleccionado.current]
-  );
+    if (nextRole === 'INSTRUCTOR') {
+      setSelectedInstructorId(nextActorId);
+      setActiveTab('instructor-fichas');
+    } else if (nextRole === 'ESTUDIANTE') {
+      setSelectedStudentId(nextActorId);
+      setActiveTab('pagas');
+    } else {
+      setActiveTab('admin-sena');
+    }
 
-  function handleRoleChange(next: Rol) {
-    setRol(next);
-    setTab('dashboard');
+    await fetchPlatform(nextRole, nextActorId, '');
   }
 
-  function handleTabChange(next: AppTab) {
-    setTab(next);
+  async function handleSwitchInstructor(instId: string) {
+    setSelectedInstructorId(instId);
+    setActiveTab('instructor-fichas');
+    await fetchPlatform('INSTRUCTOR', instId, '');
   }
 
-  function formatCOP(amount: number): string {
-    return new Intl.NumberFormat('es-CO', {
-      style: 'currency',
-      currency: 'COP',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(Math.round(amount));
+  async function handleSwitchStudent(studentId: string) {
+    setSelectedStudentId(studentId);
+    setActiveTab('pagas');
+    await fetchPlatform('ESTUDIANTE', studentId, `student:${studentId}`);
+  }
+
+  async function mutate(
+    url: string,
+    method: 'POST' | 'PUT' | 'PATCH' | 'DELETE',
+    body?: unknown,
+    successToast?: string,
+    overrideWorkspaceId?: string,
+  ) {
+    const actorId = getActorIdForRole(role);
+    const workspaceId = overrideWorkspaceId ?? selectedWorkspaceId;
+    const demoUser = getDemoEmail(role, actorId, platform);
+
+    const res = await fetch(url, {
+      method,
+      headers: {
+        'Content-Type': 'application/json',
+        'x-demo-role': role,
+        'x-actor-id': actorId,
+        'x-workspace-id': workspaceId,
+        'x-demo-user': demoUser,
+      },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+
+    if (!res.ok) {
+      const payload = (await res.json().catch(() => ({}))) as { error?: string };
+      const errMsg = payload.error ?? 'Error al procesar operación';
+      showToast(errMsg);
+      throw new Error(errMsg);
+    }
+
+    const updated = (await res.json()) as ScopedPlatformResponse;
+    setPlatform(updated);
+
+    const actorsRes = await fetch('/api/demo/actors');
+    if (actorsRes.ok) {
+      const actorsData = (await actorsRes.json()) as {
+        instructors: { id: string; fullName: string }[];
+        students: { id: string; fullName: string }[];
+      };
+      setKnownInstructors(actorsData.instructors);
+      setKnownStudents(actorsData.students);
+    }
+
+    const nextWsId =
+      updated.activeWorkspaceId || Object.keys(updated.workspaces)[0] || '';
+    if (nextWsId) {
+      setSelectedWorkspaceId(nextWsId);
+    }
+
+    const activeWsDb = updated.workspaces[nextWsId];
+    if (previewPayslip && activeWsDb) {
+      const p = activeWsDb.periods.find(
+        (per) => per.periodKey === previewPayslip.periodKey,
+      );
+      const s = p?.payslips.find((sl) => sl.id === previewPayslip.id);
+      if (s) setPreviewPayslip(s);
+    }
+
+    if (successToast) showToast(successToast);
   }
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
         <div className="text-sm text-slate-600 font-medium">
-          Cargando datos de INAMOC Nómina...
+          Cargando Plataforma SENA de Formación en Nómina...
         </div>
       </div>
     );
   }
 
-  if (error) {
+  if (error || !platform) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 p-6">
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
         <div className="max-w-md w-full bg-white border border-slate-200 rounded-lg p-6 text-center space-y-4">
-          <h1 className="text-lg font-semibold text-slate-900">Error</h1>
+          <h1 className="text-lg font-semibold text-slate-900">
+            Error de Conexión
+          </h1>
           <p className="text-sm text-slate-600">{error}</p>
           <button
             type="button"
-            onClick={loadData}
+            onClick={() => {
+              setLoading(true);
+              fetchPlatform();
+            }}
             className="px-4 py-2 text-sm font-medium text-white bg-teal-700 rounded-md cursor-pointer"
           >
             Reintentar
@@ -222,10 +358,78 @@ export default function App() {
     );
   }
 
+  const db =
+    platform.workspaces[selectedWorkspaceId] ??
+    platform.workspaces[platform.activeWorkspaceId] ??
+    Object.values(platform.workspaces)[0] ??
+    EMPTY_FALLBACK_WORKSPACE;
+
+  const activePeriod =
+    db.periods.find((p) => p.periodKey === selectedPeriodKey) ?? db.periods[0];
+  const activeLegislation =
+    db.legislation.find((l) => l.year === activePeriod?.year) ?? db.legislation[0];
+
+  const pendingVacationsCount = db.vacations.filter(
+    (v) => v.status === 'Pendiente',
+  ).length;
+  const activeEventualitiesCount = (db.eventualities ?? []).filter(
+    (e) => e.status !== 'Cerrada',
+  ).length;
+
+  const activeInstructor = platform.instructors.find(
+    (i) => i.id === selectedInstructorId,
+  ) ?? platform.instructors[0];
+
+  const activeStudent = platform.students.find(
+    (s) => s.id === selectedStudentId,
+  ) ?? platform.students[0];
+
+  const selectedFichaId = selectedWorkspaceId.startsWith('ficha:')
+    ? selectedWorkspaceId.slice('ficha:'.length)
+    : platform.fichas[0]?.id ?? '';
+
+  const isInstructorSupervisingStudent =
+    role === 'INSTRUCTOR' && selectedWorkspaceId.startsWith('student:');
+  const supervisedStudent = isInstructorSupervisingStudent
+    ? platform.students.find(
+        (s) => `student:${s.id}` === selectedWorkspaceId,
+      )
+    : undefined;
+
+  const isViewingPayrollWorkspace =
+    activeTab !== 'admin-sena' && activeTab !== 'instructor-fichas';
+
+  const activeTabLabel =
+    activeTab === 'admin-sena'
+      ? 'Panel Administrador SENA'
+      : activeTab === 'instructor-fichas'
+        ? 'Mis Fichas y Estudiantes'
+        : PAYROLL_NAV.find((i) => i.id === activeTab)?.label ?? 'Pagas y Nómina';
+
+  const roleSubtitle =
+    role === 'ADMINISTRADOR'
+      ? 'Administrador SENA'
+      : role === 'INSTRUCTOR'
+        ? activeInstructor?.fullName ?? 'Instructor SENA'
+        : activeStudent?.fullName ?? 'Estudiante SENA';
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex">
-      <aside className="fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-slate-200 flex flex-col lg:static lg:translate-x-0">
+      {mobileMenuOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-slate-900/40 lg:hidden"
+          onClick={() => setMobileMenuOpen(false)}
+        />
+      )}
+
+      {/* Sidebar */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-slate-200 flex flex-col justify-between transition-transform duration-150 lg:static lg:translate-x-0 ${
+          mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
         <div className="flex-1 overflow-y-auto">
+          {/* Brand Wordmark */}
           <div className="h-16 flex items-center justify-between px-5 border-b border-slate-200">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-7 h-7 rounded-md bg-teal-700 text-white flex items-center justify-center shrink-0">
@@ -233,771 +437,820 @@ export default function App() {
               </div>
               <div className="min-w-0">
                 <span className="font-display text-sm font-bold tracking-tight text-slate-900 block truncate">
-                  INAMOC Nómina
+                  SENA Nómina Lab
                 </span>
                 <span className="text-[11px] text-slate-500 block truncate">
-                  SENA - Gestión Humana
+                  Formación en Gestión Humana
                 </span>
               </div>
             </div>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(false)}
+              className="lg:hidden p-1.5 text-slate-500 hover:text-slate-900 cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
 
+          {/* RBAC Role Switcher Demo (3 Roles) */}
           <div className="p-3 border-b border-slate-200 bg-slate-50/70 space-y-2">
-            <p className="text-xs font-medium text-slate-500 px-1">Rol (RBAC)</p>
+            <p className="text-xs font-medium text-slate-500 px-1">
+              Simulador de Rol SENA (RBAC)
+            </p>
             <div className="grid grid-cols-3 gap-1 p-1 bg-slate-200/70 rounded-md">
-              {(['ADMINISTRADOR', 'INSTRUCTOR', 'ESTUDIANTE'] as Rol[]).map(
-                (r) => (
-                  <button
-                    key={r}
-                    type="button"
-                    onClick={() => handleRoleChange(r)}
-                    className={`py-1.5 text-[11px] font-medium rounded transition-colors cursor-pointer ${
-                      rol === r
-                        ? 'bg-white text-slate-900 shadow-sm'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    {ROLE_LABELS[r]}
-                  </button>
-                )
-              )}
+              <button
+                type="button"
+                onClick={() => handleSwitchRole('ADMINISTRADOR')}
+                className={`py-1.5 text-[11px] font-medium rounded transition-colors cursor-pointer ${
+                  role === 'ADMINISTRADOR'
+                    ? 'bg-white text-slate-900 shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Admin
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSwitchRole('INSTRUCTOR')}
+                className={`py-1.5 text-[11px] font-medium rounded transition-colors cursor-pointer ${
+                  role === 'INSTRUCTOR'
+                    ? 'bg-white text-slate-900 shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Instructor
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSwitchRole('ESTUDIANTE')}
+                className={`py-1.5 text-[11px] font-medium rounded transition-colors cursor-pointer ${
+                  role === 'ESTUDIANTE'
+                    ? 'bg-white text-slate-900 shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Estudiante
+              </button>
             </div>
+
+            {role === 'INSTRUCTOR' && knownInstructors.length > 0 && (
+              <select
+                value={selectedInstructorId}
+                onChange={(e) => handleSwitchInstructor(e.target.value)}
+                className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-600"
+                aria-label="Seleccionar instructor"
+              >
+                {knownInstructors.map((inst) => (
+                  <option key={inst.id} value={inst.id}>
+                    {inst.fullName}
+                  </option>
+                ))}
+              </select>
+            )}
+
+            {role === 'ESTUDIANTE' && knownStudents.length > 0 && (
+              <select
+                value={selectedStudentId}
+                onChange={(e) => handleSwitchStudent(e.target.value)}
+                className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-600"
+                aria-label="Seleccionar estudiante"
+              >
+                {knownStudents.map((st) => (
+                  <option key={st.id} value={st.id}>
+                    {st.fullName}
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
 
-          <nav className="p-3 space-y-0.5" aria-label="Navegación">
-            {NAV_ITEMS.map((item) => {
-              const isActive = tab === item.id;
+          {/* Primary Role Navigation */}
+          <nav className="p-3 space-y-0.5" aria-label="Navegación SENA">
+            {role === 'ADMINISTRADOR' && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('admin-sena');
+                    setMobileMenuOpen(false);
+                  }}
+                  className={`w-full flex items-center gap-2.5 px-3 py-2 text-sm font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                    activeTab === 'admin-sena'
+                      ? 'bg-teal-50 text-teal-800'
+                      : 'text-slate-700 hover:text-slate-900 hover:bg-slate-50'
+                  }`}
+                >
+                  <Building2
+                    className={`w-4 h-4 shrink-0 ${
+                      activeTab === 'admin-sena' ? 'text-teal-700' : 'text-slate-400'
+                    }`}
+                  />
+                  <span className="truncate">Gestión Centro SENA</span>
+                </button>
+                <div className="pt-2 pb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  Módulos del Panel Activo
+                </div>
+              </>
+            )}
+
+            {role === 'INSTRUCTOR' && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('instructor-fichas');
+                    setMobileMenuOpen(false);
+                  }}
+                  className={`w-full flex items-center gap-2.5 px-3 py-2 text-sm font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                    activeTab === 'instructor-fichas'
+                      ? 'bg-teal-50 text-teal-800'
+                      : 'text-slate-700 hover:text-slate-900 hover:bg-slate-50'
+                  }`}
+                >
+                  <Layers
+                    className={`w-4 h-4 shrink-0 ${
+                      activeTab === 'instructor-fichas'
+                        ? 'text-teal-700'
+                        : 'text-slate-400'
+                    }`}
+                  />
+                  <span className="truncate">Mis Fichas y Estudiantes</span>
+                </button>
+                <div className="pt-2 pb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  {isInstructorSupervisingStudent
+                    ? 'Supervisión Aprendiz'
+                    : 'Panel de Nómina (Ficha)'}
+                </div>
+              </>
+            )}
+
+            {role === 'ESTUDIANTE' && (
+              <div className="pb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                Mi Panel de Práctica
+              </div>
+            )}
+
+            {PAYROLL_NAV.map((item) => {
               const Icon = item.icon;
+              const isActive = activeTab === item.id;
               return (
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => handleTabChange(item.id)}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 text-sm font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                  onClick={() => {
+                    setActiveTab(item.id);
+                    setMobileMenuOpen(false);
+                  }}
+                  className={`w-full flex items-center justify-between gap-2 px-3 py-2 text-sm font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                     isActive
                       ? 'bg-teal-50 text-teal-800'
                       : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
                   }`}
                 >
-                  <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-teal-700' : 'text-slate-400'}`} />
-                  <span className="truncate">{item.label}</span>
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <Icon
+                      className={`w-4 h-4 shrink-0 ${
+                        isActive ? 'text-teal-700' : 'text-slate-400'
+                      }`}
+                    />
+                    <span className="truncate">{item.label}</span>
+                  </span>
+                  {item.id === 'vacaciones' && pendingVacationsCount > 0 && (
+                    <span className="font-mono text-xs tabular-nums text-amber-700 font-semibold">
+                      {pendingVacationsCount}
+                    </span>
+                  )}
+                  {item.id === 'eventualidades' && activeEventualitiesCount > 0 && (
+                    <span className="font-mono text-xs tabular-nums text-teal-700 font-semibold">
+                      {activeEventualitiesCount}
+                    </span>
+                  )}
                 </button>
               );
             })}
           </nav>
+        </div>
 
-          {espacioActivo && (
-            <div className="p-4 border-t border-slate-200 space-y-2">
-              <div className="min-w-0">
-                <p className="text-xs font-semibold text-slate-900 truncate">
-                  Espacio: {espacioActivo.id}
-                </p>
-                <p className="text-xs text-slate-500 font-mono truncate">
-                  {empleadosDelEspacio.length} empleados
-                </p>
-              </div>
-            </div>
-          )}
+        {/* Footer Actions */}
+        <div className="p-4 border-t border-slate-200 space-y-2">
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-slate-900 truncate">
+              {db.company.name}
+            </p>
+            <p className="text-xs text-slate-500 font-mono truncate">
+              {role === 'ESTUDIANTE' && platform.fichas[0]
+                ? `Ficha ${platform.fichas[0].code} · ${platform.fichas[0].name}`
+                : `${db.employees.length} trabajadores en panel`}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 pt-1">
+            {!isInstructorSupervisingStudent && (
+              <button
+                type="button"
+                onClick={() => setSettingsOpen(true)}
+                className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50 cursor-pointer"
+              >
+                <Settings className="w-3.5 h-3.5" />
+                <span>Empresa</span>
+              </button>
+            )}
+
+            {role === 'ADMINISTRADOR' ? (
+              <button
+                type="button"
+                onClick={() =>
+                  mutate(
+                    '/api/demo/reset',
+                    'POST',
+                    undefined,
+                    'Plataforma SENA restaurada a estado inicial',
+                  )
+                }
+                className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50 cursor-pointer"
+                title="Restaurar plataforma inicial SENA"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Reiniciar</span>
+              </button>
+            ) : !isInstructorSupervisingStudent && selectedWorkspaceId ? (
+              <button
+                type="button"
+                onClick={() =>
+                  mutate(
+                    `/api/sena/workspaces/${encodeURIComponent(selectedWorkspaceId)}/reset-blank`,
+                    'POST',
+                    undefined,
+                    'Panel limpiado a estado en blanco',
+                  )
+                }
+                className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50 cursor-pointer"
+                title="Vaciar este panel para iniciar una nueva práctica desde cero"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Limpiar</span>
+              </button>
+            ) : null}
+          </div>
         </div>
       </aside>
 
-      <div className="flex-1 flex flex-col min-w-0 lg:ml-64">
+      {/* Main Content */}
+      <div className="flex-1 flex flex-col min-w-0">
         <header className="h-16 bg-white border-b border-slate-200 px-4 sm:px-8 flex items-center justify-between gap-4 shrink-0">
-          <div className="flex items-center gap-2 text-sm text-slate-500 min-w-0 truncate">
-            <span className="font-medium text-slate-900 truncate">{ROLE_LABELS[rol]}</span>
-            <span className="hidden sm:inline text-slate-300" aria-hidden="true">/</span>
-            <span className="font-medium text-slate-900 truncate">
-              {NAV_ITEMS.find((i) => i.id === tab)?.label ?? 'Panel'}
-            </span>
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              className="lg:hidden p-2 text-slate-600 border border-slate-200 rounded-md cursor-pointer"
+              aria-label="Abrir menú"
+            >
+              <Menu className="w-4 h-4" />
+            </button>
+            <div className="flex items-center gap-2 text-sm text-slate-500 min-w-0 truncate">
+              <span className="hidden sm:inline truncate">{roleSubtitle}</span>
+              <span className="hidden sm:inline text-slate-300" aria-hidden="true">
+                /
+              </span>
+              <span className="font-medium text-slate-900 truncate">
+                {activeTabLabel}
+              </span>
+            </div>
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
-            <select
-              value={espacioSeleccionado.current}
-              onChange={(e) => (espacioSeleccionado.current = e.target.value as string)}
-              className="hidden md:block px-3 py-1.5 text-xs font-medium text-slate-900 bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-600 max-w-56"
-              aria-label="Espacio de trabajo"
-            >
-              {espacios.map((e) => (
-                <option key={e.id} value={e.id}>
-                  Espacio {e.id}
-                </option>
-              ))}
-            </select>
+            {role === 'INSTRUCTOR' &&
+              isViewingPayrollWorkspace &&
+              !isInstructorSupervisingStudent &&
+              platform.fichas.length > 0 && (
+                <select
+                  value={selectedWorkspaceId}
+                  onChange={(e) => setSelectedWorkspaceId(e.target.value)}
+                  className="hidden md:block px-3 py-1.5 text-xs font-medium text-slate-900 bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-600 max-w-56"
+                  aria-label="Ficha activa"
+                >
+                  {platform.fichas.map((f) => (
+                    <option key={f.id} value={`ficha:${f.id}`}>
+                      Ficha {f.code} · {f.name}
+                    </option>
+                  ))}
+                </select>
+              )}
+
+            {isViewingPayrollWorkspace && activePeriod && (
+              <select
+                value={activePeriod.periodKey}
+                onChange={(e) => setSelectedPeriodKey(e.target.value)}
+                className="px-3 py-1.5 text-sm font-medium text-slate-900 bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-600 whitespace-nowrap"
+                aria-label="Período de nómina"
+              >
+                {db.periods.map((p) => (
+                  <option key={p.periodKey} value={p.periodKey}>
+                    {p.label} ({p.status})
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-8 max-w-[1400px] w-full mx-auto">
-          <div className="mb-6 flex items-center justify-between">
-            <h1 className="text-xl font-semibold text-slate-900">
-              {NAV_ITEMS.find((i) => i.id === tab)?.label ?? 'Panel'}
-            </h1>
+        {/* Supervision Banner when Instructor inspects a Student's panel */}
+        {isInstructorSupervisingStudent && supervisedStudent && (
+          <div className="bg-amber-50 border-b border-amber-200 px-4 sm:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-xs text-amber-900">
+              <Eye className="w-4 h-4 text-amber-700 shrink-0" />
+              <span>
+                Supervisando práctica de{' '}
+                <strong className="font-semibold">{supervisedStudent.fullName}</strong>{' '}
+                ({db.employees.length} trabajadores ·{' '}
+                {db.periods.reduce((s, p) => s + p.payslips.length, 0)} recibos) ·{' '}
+                <span className="font-mono">Solo lectura</span>
+              </span>
+            </div>
             <button
               type="button"
               onClick={() => {
-                loadData();
-                showToast('Datos actualizados');
+                const ownFicha = platform.fichas.find(
+                  (f) => f.id === supervisedStudent.fichaId,
+                );
+                if (ownFicha) setSelectedWorkspaceId(`ficha:${ownFicha.id}`);
+                setActiveTab('instructor-fichas');
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium text-amber-900 bg-white border border-amber-300 rounded hover:bg-amber-100 cursor-pointer"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>Actualizar</span>
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Volver a Mis Fichas</span>
             </button>
           </div>
+        )}
 
-          {tab === 'dashboard' && (
-            <DashboardView
-              empresas={empresas}
-              instructores={instructores}
-              fichas={fichas}
-              estudiantes={estudiantes}
-              empleados={empleadosDelEspacio}
-              beneficios={beneficios}
-              periodos={periodos}
-              recibos={recibosDelEspacio}
-              vacaciones={vacaciones}
-              eventualidades={eventualidades}
-              liquidaciones={liquidaciones}
-              formatCOP={formatCOP}
+        <main className="flex-1 p-4 sm:p-8 max-w-[1400px] w-full mx-auto">
+          {activeTab === 'admin-sena' && role === 'ADMINISTRADOR' && (
+            <AdminSenaView
+              stats={platform.globalStats}
+              instructors={platform.instructors}
+              fichas={platform.fichas}
+              students={platform.students}
+              workspaceSummaries={platform.workspaceSummaries}
+              onCreateInstructor={(payload: Omit<SenaInstructor, 'id' | 'createdAt'>) =>
+                mutate(
+                  '/api/sena/instructors',
+                  'POST',
+                  payload,
+                  'Instructor registrado en el centro SENA',
+                )
+              }
+              onUpdateInstructor={(id, patch) =>
+                mutate(
+                  `/api/sena/instructors/${id}`,
+                  'PUT',
+                  patch,
+                  'Datos del instructor actualizados',
+                )
+              }
+              onDeleteInstructor={(id) =>
+                mutate(
+                  `/api/sena/instructors/${id}`,
+                  'DELETE',
+                  undefined,
+                  'Instructor eliminado',
+                )
+              }
+              onCreateFicha={(payload) =>
+                mutate(
+                  '/api/sena/fichas',
+                  'POST',
+                  payload,
+                  'Grupo / ficha creada con su panel de nómina',
+                )
+              }
+              onUpdateFicha={(id, patch: Partial<SenaFicha>) =>
+                mutate(
+                  `/api/sena/fichas/${id}`,
+                  'PUT',
+                  patch,
+                  'Grupo / ficha actualizada',
+                )
+              }
+              onDeleteFicha={(id) =>
+                mutate(
+                  `/api/sena/fichas/${id}`,
+                  'DELETE',
+                  undefined,
+                  'Grupo / ficha eliminada',
+                )
+              }
+              onCreateStudent={(payload) =>
+                mutate(
+                  '/api/sena/students',
+                  'POST',
+                  payload,
+                  'Estudiante creado con su panel en blanco',
+                )
+              }
+              onUpdateStudent={(id, patch: Partial<SenaStudent>) =>
+                mutate(
+                  `/api/sena/students/${id}`,
+                  'PUT',
+                  patch,
+                  'Estudiante actualizado',
+                )
+              }
+              onDeleteStudent={(id) =>
+                mutate(
+                  `/api/sena/students/${id}`,
+                  'DELETE',
+                  undefined,
+                  'Estudiante eliminado',
+                )
+              }
+              onInspectWorkspace={(workspaceId) => {
+                setSelectedWorkspaceId(workspaceId);
+                setActiveTab('pagas');
+              }}
             />
           )}
 
-          {tab === 'empresa' && (
-            <EmpresaView
-              empresas={empresas}
-              onRefresh={loadData}
+          {activeTab === 'instructor-fichas' && role === 'INSTRUCTOR' && (
+            <InstructorPanelView
+              instructor={activeInstructor}
+              fichas={platform.fichas}
+              students={platform.students}
+              selectedFichaId={selectedFichaId}
+              workspaceSummaries={platform.workspaceSummaries}
+              onSelectFicha={(fichaId) =>
+                setSelectedWorkspaceId(`ficha:${fichaId}`)
+              }
+              onOpenFichaPayrollPanel={(fichaId) => {
+                setSelectedWorkspaceId(`ficha:${fichaId}`);
+                setActiveTab('pagas');
+              }}
+              onInspectStudentWorkspace={(studentId) => {
+                setSelectedWorkspaceId(`student:${studentId}`);
+                setActiveTab('pagas');
+              }}
+              onCreateFicha={(payload) =>
+                mutate(
+                  '/api/sena/fichas',
+                  'POST',
+                  payload,
+                  'Nueva ficha / clase creada con su panel de nómina',
+                )
+              }
+              onUpdateFicha={(id, patch) =>
+                mutate(
+                  `/api/sena/fichas/${id}`,
+                  'PUT',
+                  patch,
+                  'Ficha actualizada',
+                )
+              }
+              onDeleteFicha={(id) =>
+                mutate(
+                  `/api/sena/fichas/${id}`,
+                  'DELETE',
+                  undefined,
+                  'Ficha eliminada',
+                )
+              }
+              onCreateStudent={(payload) =>
+                mutate(
+                  '/api/sena/students',
+                  'POST',
+                  payload,
+                  'Estudiante agregado con su panel en blanco',
+                )
+              }
+              onUpdateStudent={(id, patch) =>
+                mutate(
+                  `/api/sena/students/${id}`,
+                  'PUT',
+                  patch,
+                  'Estudiante actualizado',
+                )
+              }
+              onDeleteStudent={(id) =>
+                mutate(
+                  `/api/sena/students/${id}`,
+                  'DELETE',
+                  undefined,
+                  'Estudiante eliminado',
+                )
+              }
             />
           )}
 
-          {tab === 'legislacion' && (
-            <LegislacionView
-              legislaciones={legislaciones}
-              onRefresh={loadData}
-            />
-          )}
+          {isViewingPayrollWorkspace && (
+            <>
+              {activeTab === 'pagas' && (
+                <PayrollView
+                  db={db}
+                  period={activePeriod}
+                  onSelectPeriod={setSelectedPeriodKey}
+                  onCreatePeriod={(periodKey, frequency: PayrollFrequency) =>
+                    mutate(
+                      '/api/payroll/periods',
+                      'POST',
+                      { periodKey, frequency },
+                      'Nuevo período creado',
+                    )
+                  }
+                  onChangeFrequency={(periodKey, frequency: PayrollFrequency) =>
+                    mutate(
+                      `/api/payroll/${periodKey}/frequency`,
+                      'PATCH',
+                      { frequency },
+                      `Periodicidad cambiada a ${frequency}`,
+                    )
+                  }
+                  onSaveAdjustment={(periodKey, employeeId, adjustment: PeriodAdjustment) =>
+                    mutate(
+                      `/api/payroll/${periodKey}/adjustment`,
+                      'PATCH',
+                      { employeeId, adjustment },
+                      'Novedades y horas extras recalculadas',
+                    )
+                  }
+                  onProcessPeriod={(periodKey, markPaid) =>
+                    mutate(
+                      `/api/payroll/${periodKey}/process`,
+                      'POST',
+                      { markPaid },
+                      markPaid
+                        ? 'Nómina liquidada y desprendibles pagados'
+                        : 'Desprendibles generados automáticamente',
+                    )
+                  }
+                  onPreviewPayslip={setPreviewPayslip}
+                />
+              )}
 
-          {tab === 'instructores' && (
-            <CatalogoView
-              title="Instructores SENA"
-              items={instructores.map((i) => ({
-                id: i.id,
-                nombre: i.nombre_completo,
-                documento: i.documento_identidad,
-                correo: i.correo,
-                activo: i.activo,
-              }))}
-              onRefresh={loadData}
-            />
-          )}
+              {activeTab === 'desprendibles' && (
+                <PayslipsArchiveView
+                  db={db}
+                  period={activePeriod}
+                  onPreviewPayslip={setPreviewPayslip}
+                  onMarkPayslipPaid={(periodKey, payslipId) =>
+                    mutate(
+                      `/api/payroll/${periodKey}/payslips/${payslipId}/pay`,
+                      'PATCH',
+                      undefined,
+                      'Desprendible marcado como pagado',
+                    ).catch(() => {})
+                  }
+                />
+              )}
 
-          {tab === 'fichas' && (
-            <CatalogoView
-              title="Fichas / Grupos"
-              items={fichas.map((f) => ({
-                id: f.id,
-                nombre: `${f.codigo} · ${f.nombre}`,
-                documento: f.programa,
-                correo: f.horario,
-                activo: true,
-              }))}
-              onRefresh={loadData}
-            />
-          )}
+              {activeTab === 'prestaciones' && (
+                <SocialBenefitsView
+                  employees={db.employees}
+                  benefits={db.benefits}
+                  legislation={activeLegislation}
+                  company={db.company}
+                  onCreateBenefit={(b: Omit<BenefitPlan, 'id'>) =>
+                    mutate('/api/benefits', 'POST', b, 'Beneficio creado')
+                  }
+                  onUpdateBenefit={(id, patch) =>
+                    mutate(`/api/benefits/${id}`, 'PUT', patch, 'Beneficio actualizado')
+                  }
+                  onUpdateEmployeeBenefits={(empId, benefitIds) =>
+                    mutate(
+                      `/api/employees/${empId}`,
+                      'PUT',
+                      { benefitIds },
+                      'Asignación de beneficios actualizada',
+                    ).catch(() => {})
+                  }
+                />
+              )}
 
-          {tab === 'estudiantes' && (
-            <CatalogoView
-              title="Estudiantes SENA"
-              items={estudiantes.map((e) => ({
-                id: e.id,
-                nombre: e.nombre_completo,
-                documento: e.documento_identidad,
-                correo: e.correo,
-                activo: e.activo,
-              }))}
-              onRefresh={loadData}
-            />
-          )}
+              {activeTab === 'vacaciones' && (
+                <VacationsView
+                  employees={db.employees}
+                  vacations={db.vacations}
+                  legislation={activeLegislation}
+                  company={db.company}
+                  onCreateVacation={(req: {
+                    employeeId: string;
+                    startDate: string;
+                    endDate: string;
+                    type: VacationType;
+                    status: VacationStatus;
+                    compensatedDays?: number;
+                    notes: string;
+                  }) =>
+                    mutate('/api/vacations', 'POST', req, 'Solicitud registrada')
+                  }
+                  onUpdateVacationStatus={(id, status: VacationStatus) =>
+                    mutate(
+                      `/api/vacations/${id}`,
+                      'PATCH',
+                      { status },
+                      `Solicitud ${status.toLowerCase()}`,
+                    ).catch(() => {})
+                  }
+                />
+              )}
 
-          {tab === 'empleados' && (
-            <EmpleadosView
-              empleados={empleadosDelEspacio}
-              onRefresh={loadData}
-              formatCOP={formatCOP}
-            />
-          )}
+              {activeTab === 'eventualidades' && (
+                <EventualitiesView
+                  employees={db.employees}
+                  eventualities={db.eventualities ?? []}
+                  initialDateForModal={calendarEventualityDate}
+                  onClearInitialDate={() => setCalendarEventualityDate(null)}
+                  onCreateEventuality={(payload: {
+                    employeeId: string;
+                    type: EventualityType;
+                    startDate: string;
+                    endDate: string;
+                    payrollImpact: EventualityImpact;
+                    amount: number;
+                    status: EventualityStatus;
+                    description: string;
+                  }) =>
+                    mutate(
+                      '/api/eventualities',
+                      'POST',
+                      payload,
+                      'Eventualidad registrada y sincronizada con nómina',
+                    )
+                  }
+                  onUpdateStatus={(id, status: EventualityStatus) =>
+                    mutate(
+                      `/api/eventualities/${id}`,
+                      'PATCH',
+                      { status },
+                      `Eventualidad marcada como ${status}`,
+                    ).catch(() => {})
+                  }
+                  onDeleteEventuality={(id) =>
+                    mutate(
+                      `/api/eventualities/${id}`,
+                      'DELETE',
+                      undefined,
+                      'Eventualidad eliminada',
+                    ).catch(() => {})
+                  }
+                />
+              )}
 
-          {tab === 'beneficios' && (
-            <CatalogoView
-              title="Planes de Beneficio"
-              items={beneficios.map((b) => ({
-                id: b.id,
-                nombre: b.nombre,
-                documento: b.categoria,
-                correo: formatCOP(b.monto_mensual),
-                activo: b.activo,
-              }))}
-              onRefresh={loadData}
-            />
-          )}
+              {activeTab === 'calendario' && (
+                <CalendarView
+                  db={db}
+                  onQuickAddEventuality={
+                    isInstructorSupervisingStudent
+                      ? undefined
+                      : (dateStr) => {
+                          setCalendarEventualityDate(dateStr);
+                          setActiveTab('eventualidades');
+                        }
+                  }
+                />
+              )}
 
-          {tab === 'periodos' && (
-            <CatalogoView
-              title="Períodos de Nómina"
-              items={periodos
-                .filter((p) => p.espacio_trabajo === espacioSeleccionado.current)
-                .map((p) => ({
-                  id: String(p.id),
-                  nombre: p.clave_periodo,
-                  documento: p.etiqueta,
-                  correo: p.estado,
-                  activo: p.estado !== 'Pagada',
-                }))}
-              onRefresh={loadData}
-            />
-          )}
+              {activeTab === 'despidos' && (
+                <SeveranceView
+                  employees={db.employees}
+                  severances={db.severances}
+                  legislation={activeLegislation}
+                  company={db.company}
+                  onCreateSeverance={(payload: {
+                    employeeId: string;
+                    terminationDate: string;
+                    cause: TerminationCause;
+                    pendingSalaryDays: number;
+                    markRetired: boolean;
+                  }) =>
+                    mutate(
+                      '/api/severances',
+                      'POST',
+                      payload,
+                      'Liquidación definitiva calculada y guardada',
+                    )
+                  }
+                />
+              )}
 
-          {tab === 'recibos' && (
-            <RecibosView
-              recibos={recibosDelEspacio}
-              onRefresh={loadData}
-              formatCOP={formatCOP}
-            />
-          )}
+              {activeTab === 'electronica' && (
+                <ElectronicPayrollView
+                  docs={db.electronicDocs}
+                  period={activePeriod}
+                  onEmitDoc={(docId, simulateReject) =>
+                    mutate(
+                      `/api/electronic-payroll/${docId}/emit`,
+                      'POST',
+                      { simulateReject },
+                      simulateReject
+                        ? 'Rechazo DIAN simulado (listo para reintento)'
+                        : 'Documento XML aprobado por DIAN',
+                    ).catch(() => {})
+                  }
+                  onEmitAllPeriod={(periodKey) =>
+                    mutate(
+                      `/api/electronic-payroll/period/${periodKey}/emit-all`,
+                      'POST',
+                      undefined,
+                      'Lote de Nómina Electrónica transmitido a DIAN',
+                    )
+                  }
+                />
+              )}
 
-          {tab === 'vacaciones' && (
-            <CatalogoView
-              title="Solicitudes de Vacaciones"
-              items={vacaciones
-                .filter((v) => {
-                  const emp = empleados.find((e) => e.id === v.empleado);
-                  return emp && emp.espacio_trabajo === espacioSeleccionado.current;
-                })
-                .map((v) => ({
-                  id: v.id,
-                  nombre: v.empleado,
-                  documento: v.tipo,
-                  correo: v.estado,
-                  activo: v.estado === 'Pendiente',
-                }))}
-              onRefresh={loadData}
-            />
-          )}
+              {activeTab === 'legislacion' && (
+                <LegislationView
+                  legislationList={db.legislation}
+                  onSaveLegislation={(year, patch: Partial<LegislationParams>) =>
+                    mutate(
+                      `/api/legislation/${year}`,
+                      'PUT',
+                      patch,
+                      `Parámetros legales ${year} actualizados en toda la nómina`,
+                    )
+                  }
+                />
+              )}
 
-          {tab === 'eventualidades' && (
-            <CatalogoView
-              title="Eventualidades"
-              items={eventualidades
-                .filter((ev) => {
-                  const emp = empleados.find((e) => e.id === ev.empleado);
-                  return emp && emp.espacio_trabajo === espacioSeleccionado.current;
-                })
-                .map((ev) => ({
-                  id: ev.id,
-                  nombre: ev.empleado,
-                  documento: ev.tipo,
-                  correo: formatCOP(ev.monto),
-                  activo: ev.estado === 'Activa',
-                }))}
-              onRefresh={loadData}
-            />
-          )}
+              {activeTab === 'empleados' && (
+                <EmployeesView
+                  employees={db.employees}
+                  benefits={db.benefits}
+                  legislation={activeLegislation}
+                  onCreateEmployee={(emp: Omit<Employee, 'id'>) =>
+                    mutate('/api/employees', 'POST', emp, 'Trabajador registrado')
+                  }
+                  onUpdateEmployee={(id, patch) =>
+                    mutate(`/api/employees/${id}`, 'PUT', patch, 'Trabajador actualizado')
+                  }
+                  onDeleteEmployee={(id) =>
+                    mutate(`/api/employees/${id}`, 'DELETE', undefined, 'Trabajador eliminado').catch(
+                      () => {},
+                    )
+                  }
+                />
+              )}
 
-          {tab === 'liquidaciones' && (
-            <CatalogoView
-              title="Liquidaciones por Despido"
-              items={liquidaciones
-                .filter((l) => {
-                  const emp = empleados.find((e) => e.id === l.empleado);
-                  return emp && emp.espacio_trabajo === espacioSeleccionado.current;
-                })
-                .map((l) => ({
-                  id: l.id,
-                  nombre: l.nombre_empleado,
-                  documento: l.causa,
-                  correo: formatCOP(l.total_liquidacion),
-                  activo: true,
-                }))}
-              onRefresh={loadData}
-            />
-          )}
+              {activeTab === 'reportes' && (
+                <ReportsView
+                  db={db}
+                  period={activePeriod}
+                  legislation={activeLegislation}
+                  onOpenGoogleDrive={() => setActiveTab('drive')}
+                />
+              )}
 
-          {tab === 'auditorias' && (
-            <CatalogoView
-              title="Bitácora de Auditoría"
-              items={auditorias
-                .filter((a) => a.espacio_trabajo === espacioSeleccionado.current)
-                .map((a) => ({
-                  id: a.id,
-                  nombre: a.usuario,
-                  documento: a.accion,
-                  correo: a.entidad_afectada,
-                  activo: true,
-                }))}
-              onRefresh={loadData}
-            />
+              {activeTab === 'drive' && (
+                <GoogleWorkspaceView
+                  db={db}
+                  period={activePeriod}
+                  legislation={activeLegislation}
+                  onNotify={showToast}
+                />
+              )}
+
+              {activeTab === 'auditoria' && (
+                <AuditLogsView logs={db.auditLogs} />
+              )}
+            </>
           )}
         </main>
       </div>
 
-      {toast && (
+      {/* Preview Modal */}
+      <PayslipPreviewModal
+        payslip={previewPayslip}
+        company={db.company}
+        onClose={() => setPreviewPayslip(null)}
+        onMarkPaid={
+          !isInstructorSupervisingStudent
+            ? (slip) =>
+                mutate(
+                  `/api/payroll/${slip.periodKey}/payslips/${slip.id}/pay`,
+                  'PATCH',
+                  undefined,
+                  'Pago confirmado en desprendible',
+                ).catch(() => {})
+            : undefined
+        }
+      />
+
+      <CompanySettingsModal
+        open={settingsOpen}
+        company={db.company}
+        onClose={() => setSettingsOpen(false)}
+        onSave={(patch: Partial<CompanyConfig>) =>
+          mutate('/api/company', 'PUT', patch, 'Datos del espacio guardados')
+        }
+      />
+
+      {toastMessage && (
         <div
           role="status"
           className="fixed bottom-5 right-5 z-50 px-4 py-2.5 bg-slate-900 text-white text-sm font-medium rounded-md shadow-lg border border-slate-700"
         >
-          {toast}
+          {toastMessage}
         </div>
       )}
-    </div>
-  );
-}
-
-function DashboardView(props: {
-  empresas: Empresa[];
-  instructores: InstructorSENA[];
-  fichas: FichaSENA[];
-  estudiantes: EstudianteSENA[];
-  empleados: Empleado[];
-  beneficios: PlanBeneficio[];
-  periodos: PeriodoNomina[];
-  recibos: ReciboNomina[];
-  vacaciones: SolicitudVacacion[];
-  eventualidades: Eventualidad[];
-  liquidaciones: LiquidacionDespido[];
-  formatCOP: (amount: number) => string;
-}) {
-  const {
-    empresas,
-    instructores,
-    fichas,
-    estudiantes,
-    empleados,
-    beneficios,
-    periodos,
-    recibos,
-    vacaciones,
-    eventualidades,
-    liquidaciones,
-    formatCOP,
-  } = props;
-
-  const totalPagoNeto = recibos.reduce((s, r) => s + r.pago_neto, 0);
-  const totalPagoBruto = recibos.reduce((s, r) => s + r.pago_bruto, 0);
-  const pendientes = recibos.filter((r) => r.estado_pago === 'Pendiente').length;
-  const pagados = recibos.filter((r) => r.estado_pago === 'Pagado').length;
-
-  return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard
-          title="Empresas"
-          value={empresas.length}
-          icon={Building2}
-          color="bg-blue-50 text-blue-700"
-        />
-        <StatCard
-          title="Empleados"
-          value={empleados.length}
-          icon={Users}
-          color="bg-teal-50 text-teal-700"
-        />
-        <StatCard
-          title="Recibos Pendientes"
-          value={pendientes}
-          icon={FileCheck2}
-          color="bg-amber-50 text-amber-700"
-        />
-        <StatCard
-          title="Total Pagado Neto"
-          value={formatCOP(totalPagoNeto)}
-          icon={Receipt}
-          color="bg-green-50 text-green-700"
-        />
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-white border border-slate-200 rounded-lg p-6">
-          <h3 className="text-sm font-semibold text-slate-900 mb-4">Resumen General</h3>
-          <div className="space-y-3 text-sm">
-            <div className="flex justify-between">
-              <span className="text-slate-500">Instructores</span>
-              <span className="font-medium">{instructores.length}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-500">Fichas</span>
-              <span className="font-medium">{fichas.length}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-500">Estudiantes</span>
-              <span className="font-medium">{estudiantes.length}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-500">Períodos</span>
-              <span className="font-medium">{periodos.length}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-500">Beneficios</span>
-              <span className="font-medium">{beneficios.length}</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white border border-slate-200 rounded-lg p-6">
-          <h3 className="text-sm font-semibold text-slate-900 mb-4">Estado de Pagos</h3>
-          <div className="space-y-3 text-sm">
-            <div className="flex justify-between">
-              <span className="text-slate-500">Pagados</span>
-              <span className="font-medium text-green-600">{pagados}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-500">Pendientes</span>
-              <span className="font-medium text-amber-600">{pendientes}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-500">Pago Bruto Total</span>
-              <span className="font-medium">{formatCOP(totalPagoBruto)}</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white border border-slate-200 rounded-lg p-6">
-          <h3 className="text-sm font-semibold text-slate-900 mb-4">Solicitudes Recientes</h3>
-          <div className="space-y-3 text-sm">
-            <div className="flex justify-between">
-              <span className="text-slate-500">Vacaciones</span>
-              <span className="font-medium">{vacaciones.length}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-500">Eventualidades</span>
-              <span className="font-medium">{eventualidades.length}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-500">Liquidaciones</span>
-              <span className="font-medium">{liquidaciones.length}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function StatCard(props: {
-  title: string;
-  value: number | string;
-  icon: React.ElementType;
-  color: string;
-}) {
-  const { title, value, icon: Icon, color } = props;
-  return (
-    <div className="bg-white border border-slate-200 rounded-lg p-5">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">{title}</p>
-          <p className="text-2xl font-bold text-slate-900 mt-1">{value}</p>
-        </div>
-        <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${color}`}>
-          <Icon className="w-5 h-5" />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function EmpresaView(props: {
-  empresas: Empresa[];
-  onRefresh: () => void;
-}) {
-  const { empresas, onRefresh } = props;
-  return (
-    <div className="bg-white border border-slate-200 rounded-lg p-6">
-      <div className="flex items-center justify-between mb-6">
-        <h3 className="text-sm font-semibold text-slate-900 uppercase tracking-wider">Empresas</h3>
-        <button
-          type="button"
-          onClick={onRefresh}
-          className="text-xs font-medium text-teal-600 hover:text-teal-800"
-        >
-          Actualizar
-        </button>
-      </div>
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead>
-            <tr className="border-b border-slate-200">
-              <th className="pb-3 text-slate-500 font-medium uppercase text-xs">Nombre</th>
-              <th className="pb-3 text-slate-500 font-medium uppercase text-xs">NIT</th>
-              <th className="pb-3 text-slate-500 font-medium uppercase text-xs">Ciudad</th>
-              <th className="pb-3 text-slate-500 font-medium uppercase text-xs">Año Activo</th>
-              <th className="pb-3 text-slate-500 font-medium uppercase text-xs">Frecuencia</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {empresas.map((emp) => (
-              <tr key={emp.id}>
-                <td className="py-3 text-slate-900 font-medium">{emp.nombre}</td>
-                <td className="py-3 text-slate-500">{emp.nit}</td>
-                <td className="py-3 text-slate-500">{emp.ciudad}</td>
-                <td className="py-3 text-slate-500">{emp.ano_activo}</td>
-                <td className="py-3 text-slate-500">{emp.frecuencia_predeterminada}</td>
-              </tr>
-            ))}
-            {empresas.length === 0 && (
-              <tr>
-                <td colSpan={5} className="py-6 text-center text-slate-500">
-                  No hay empresas registradas.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-}
-
-function LegislacionView(props: {
-  legislaciones: ParametroLegislativo[];
-  onRefresh: () => void;
-}) {
-  const { legislaciones, onRefresh } = props;
-  return (
-    <div className="bg-white border border-slate-200 rounded-lg p-6">
-      <div className="flex items-center justify-between mb-6">
-        <h3 className="text-sm font-semibold text-slate-900 uppercase tracking-wider">Parámetros Legislativos</h3>
-        <button
-          type="button"
-          onClick={onRefresh}
-          className="text-xs font-medium text-teal-600 hover:text-teal-800"
-        >
-          Actualizar
-        </button>
-      </div>
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead>
-            <tr className="border-b border-slate-200">
-              <th className="pb-3 text-slate-500 font-medium uppercase text-xs">Año</th>
-              <th className="pb-3 text-slate-500 font-medium uppercase text-xs">SMMLV</th>
-              <th className="pb-3 text-slate-500 font-medium uppercase text-xs">Aux. Transporte</th>
-              <th className="pb-3 text-slate-500 font-medium uppercase text-xs">UVT</th>
-              <th className="pb-3 text-slate-500 font-medium uppercase text-xs">Salud Emp. %</th>
-              <th className="pb-3 text-slate-500 font-medium uppercase text-xs">Pensión Emp. %</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {legislaciones.map((l) => (
-              <tr key={l.id}>
-                <td className="py-3 text-slate-900 font-medium">{l.ano}</td>
-                <td className="py-3 text-slate-500">{l.smmlv}</td>
-                <td className="py-3 text-slate-500">{l.auxilio_transporte}</td>
-                <td className="py-3 text-slate-500">{l.uvt}</td>
-                <td className="py-3 text-slate-500">{l.salud_empleado_pct}%</td>
-                <td className="py-3 text-slate-500">{l.pension_empleado_pct}%</td>
-              </tr>
-            ))}
-            {legislaciones.length === 0 && (
-              <tr>
-                <td colSpan={6} className="py-6 text-center text-slate-500">
-                  No hay parámetros legislativos registrados.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-}
-
-function EmpleadosView(props: {
-  empleados: Empleado[];
-  onRefresh: () => void;
-  formatCOP: (amount: number) => string;
-}) {
-  const { empleados, onRefresh, formatCOP } = props;
-  return (
-    <div className="bg-white border border-slate-200 rounded-lg p-6">
-      <div className="flex items-center justify-between mb-6">
-        <h3 className="text-sm font-semibold text-slate-900 uppercase tracking-wider">Empleados</h3>
-        <button
-          type="button"
-          onClick={onRefresh}
-          className="text-xs font-medium text-teal-600 hover:text-teal-800"
-        >
-          Actualizar
-        </button>
-      </div>
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead>
-            <tr className="border-b border-slate-200">
-              <th className="pb-3 text-slate-500 font-medium uppercase text-xs">ID</th>
-              <th className="pb-3 text-slate-500 font-medium uppercase text-xs">Nombre</th>
-              <th className="pb-3 text-slate-500 font-medium uppercase text-xs">Documento</th>
-              <th className="pb-3 text-slate-500 font-medium uppercase text-xs">Cargo</th>
-              <th className="pb-3 text-slate-500 font-medium uppercase text-xs">Salario Base</th>
-              <th className="pb-3 text-slate-500 font-medium uppercase text-xs">Estado</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {empleados.map((e) => (
-              <tr key={e.id}>
-                <td className="py-3 text-slate-500 font-mono">{e.id}</td>
-                <td className="py-3 text-slate-900 font-medium">{e.nombre_completo}</td>
-                <td className="py-3 text-slate-500">{e.documento_identidad}</td>
-                <td className="py-3 text-slate-500">{e.cargo}</td>
-                <td className="py-3 text-slate-500">{formatCOP(e.salario_base)}</td>
-                <td className="py-3">
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                    e.estado === 'Activo'
-                      ? 'bg-green-100 text-green-700'
-                      : e.estado === 'Vacaciones'
-                      ? 'bg-amber-100 text-amber-700'
-                      : 'bg-red-100 text-red-700'
-                  }`}>
-                    {e.estado}
-                  </span>
-                </td>
-              </tr>
-            ))}
-            {empleados.length === 0 && (
-              <tr>
-                <td colSpan={6} className="py-6 text-center text-slate-500">
-                  No hay empleados registrados en este espacio.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-}
-
-function RecibosView(props: {
-  recibos: ReciboNomina[];
-  onRefresh: () => void;
-  formatCOP: (amount: number) => string;
-}) {
-  const { recibos, onRefresh, formatCOP } = props;
-  return (
-    <div className="bg-white border border-slate-200 rounded-lg p-6">
-      <div className="flex items-center justify-between mb-6">
-        <h3 className="text-sm font-semibold text-slate-900 uppercase tracking-wider">Recibos de Nómina</h3>
-        <button
-          type="button"
-          onClick={onRefresh}
-          className="text-xs font-medium text-teal-600 hover:text-teal-800"
-        >
-          Actualizar
-        </button>
-      </div>
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead>
-            <tr className="border-b border-slate-200">
-              <th className="pb-3 text-slate-500 font-medium uppercase text-xs">Número Recibo</th>
-              <th className="pb-3 text-slate-500 font-medium uppercase text-xs">Empleado</th>
-              <th className="pb-3 text-slate-500 font-medium uppercase text-xs">Período</th>
-              <th className="pb-3 text-slate-500 font-medium uppercase text-xs">Pago Bruto</th>
-              <th className="pb-3 text-slate-500 font-medium uppercase text-xs">Pago Neto</th>
-              <th className="pb-3 text-slate-500 font-medium uppercase text-xs">Estado</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {recibos.map((r) => (
-              <tr key={r.id}>
-                <td className="py-3 text-slate-500 font-mono">{r.numero_recibo}</td>
-                <td className="py-3 text-slate-900 font-medium">{r.nombre_empleado}</td>
-                <td className="py-3 text-slate-500">{r.etiqueta_periodo}</td>
-                <td className="py-3 text-slate-500">{formatCOP(r.pago_bruto)}</td>
-                <td className="py-3 text-slate-500">{formatCOP(r.pago_neto)}</td>
-                <td className="py-3">
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                    r.estado_pago === 'Pagado'
-                      ? 'bg-green-100 text-green-700'
-                      : 'bg-amber-100 text-amber-700'
-                  }`}>
-                    {r.estado_pago}
-                  </span>
-                </td>
-              </tr>
-            ))}
-            {recibos.length === 0 && (
-              <tr>
-                <td colSpan={6} className="py-6 text-center text-slate-500">
-                  No hay recibos de nómina registrados.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-}
-
-function CatalogoView(props: {
-  title: string;
-  items: Array<{
-    id: string;
-    nombre: string;
-    documento: string;
-    correo: string;
-    activo: boolean;
-  }>;
-  onRefresh: () => void;
-}) {
-  const { title, items, onRefresh } = props;
-  return (
-    <div className="bg-white border border-slate-200 rounded-lg p-6">
-      <div className="flex items-center justify-between mb-6">
-        <h3 className="text-sm font-semibold text-slate-900 uppercase tracking-wider">{title}</h3>
-        <button
-          type="button"
-          onClick={onRefresh}
-          className="text-xs font-medium text-teal-600 hover:text-teal-800"
-        >
-          Actualizar
-        </button>
-      </div>
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead>
-            <tr className="border-b border-slate-200">
-              <th className="pb-3 text-slate-500 font-medium uppercase text-xs">ID</th>
-              <th className="pb-3 text-slate-500 font-medium uppercase text-xs">Nombre</th>
-              <th className="pb-3 text-slate-500 font-medium uppercase text-xs">Detalle 1</th>
-              <th className="pb-3 text-slate-500 font-medium uppercase text-xs">Detalle 2</th>
-              <th className="pb-3 text-slate-500 font-medium uppercase text-xs">Estado</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {items.map((item) => (
-              <tr key={item.id}>
-                <td className="py-3 text-slate-500 font-mono">{item.id}</td>
-                <td className="py-3 text-slate-900 font-medium">{item.nombre}</td>
-                <td className="py-3 text-slate-500">{item.documento}</td>
-                <td className="py-3 text-slate-500">{item.correo}</td>
-                <td className="py-3">
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                    item.activo ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-600'
-                  }`}>
-                    {item.activo ? 'Activo' : 'Inactivo'}
-                  </span>
-                </td>
-              </tr>
-            ))}
-            {items.length === 0 && (
-              <tr>
-                <td colSpan={5} className="py-6 text-center text-slate-500">
-                  No hay registros.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
     </div>
   );
 }
